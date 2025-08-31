@@ -1,14 +1,18 @@
-FROM maven:3.9.6-eclipse-temurin-21 AS builder
+
+FROM eclipse-temurin:21-jdk AS builder
 WORKDIR /app
 
-
+COPY mvnw .
+COPY .mvn .mvn
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
+
+RUN ./mvnw dependency:go-offline -B
+
 
 COPY src ./src
 
 
-RUN mvn clean package -DskipTests
+RUN ./mvnw clean package -DskipTests
 
 
 FROM eclipse-temurin:21-jdk
@@ -19,4 +23,5 @@ COPY --from=builder /app/target/*.jar app.jar
 
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+
+ENTRYPOINT ["java","-jar","app.jar"]
