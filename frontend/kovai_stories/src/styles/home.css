@@ -1,7 +1,7 @@
 /* This is the main content area that holds your products */
 .main-content {
   /* This is the magic line! It adds space at the top so the navbar doesn't cover the content. */
-  padding-top: 80px; /* 60px for the navbar + 20px of space */
+  padding-top: 1450px; /* 60px for the navbar + 20px of space */
   padding-bottom: 40px; /* Adds some space at the very bottom */
   padding-left: 20px;
   padding-right: 20px;
@@ -14,12 +14,12 @@
   display: grid;
   /* This creates a responsive grid that fits as many columns as possible */
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2rem; /* The space between the product cards */
+  gap: 2rem; 
   max-width: 1200px;
-  margin: 0 auto; /* Centers the grid on the page */
+  margin: 0 auto; 
 }
 
-/* This styles each individual product card */
+
 .product-card {
   background-color: white;
   border-radius: 0.75rem;
