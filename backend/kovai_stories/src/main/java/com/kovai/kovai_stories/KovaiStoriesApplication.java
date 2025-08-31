@@ -9,8 +9,6 @@ public class KovaiStoriesApplication {
 	public static void main(String[] args) {
 
 		SpringApplication.run(KovaiStoriesApplication.class, args);
-		System.out.println("Karthi");
-		System.out.println("Karthi");
 	}
 
 }
