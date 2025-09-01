@@ -205,3 +205,46 @@ input {
 	transform: translateX(0);
 }
 
+/* === Add these styles for mobile responsiveness === */
+
+@media (max-width: 768px) {
+  .container {
+    min-height: 100vh;
+    border-radius: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .form-container {
+    width: 100%;
+    position: relative;
+    /* Reset transforms so they stack */
+    transform: none !important;
+  }
+  
+  .sign-in-container {
+    left: 0;
+  }
+  
+  .sign-up-container {
+    left: 0;
+    top: 100%; /* Initially position it below the sign-in */
+    opacity: 1;
+    z-index: 5;
+  }
+  
+  /* When signing up on mobile, we'll slide the sign-in container up */
+  .container.right-panel-active .sign-in-container {
+    transform: translateY(-100%) !important;
+  }
+  
+  .container.right-panel-active .sign-up-container {
+    top: 0;
+    transform: translateY(0) !important;
+  }
+
+  /* The overlay is not needed on mobile, so we hide it */
+  .overlay-container {
+    display: none;
+  }
+}

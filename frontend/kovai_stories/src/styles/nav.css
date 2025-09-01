@@ -66,3 +66,31 @@
 .logout-btn:hover {
   background: #f3f3f3;
 }
+/* === Add these styles for mobile responsiveness === */
+
+@media (max-width: 768px) {
+  .navbar {
+    /* Allow items to wrap and increase height if needed */
+    flex-direction: column;
+    height: auto;
+    padding: 10px 15px;
+  }
+
+  .nav-left {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .nav-user {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav-links {
+    gap: 15px;
+  }
+
+  .nav-logo {
+    font-size: 20px;
+  }
+}

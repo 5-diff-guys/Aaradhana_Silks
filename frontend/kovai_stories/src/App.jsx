@@ -1,9 +1,8 @@
 import Authpage from "./pages/Auth"; 
 import Home from "./component/Home";
-
 import {Routes , Route} from "react-router-dom";
 
-function APP() {
+function App() {
   return (
     <>
       <Routes>
@@ -14,4 +13,4 @@ function APP() {
   );
 }
 
-export default APP;
+export default App;
