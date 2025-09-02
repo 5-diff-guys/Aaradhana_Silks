@@ -11,17 +11,29 @@ function Authpage() {
   const [name, setName] = useState("");
   const navigate = useNavigate();
 
+  const apiUrl = "https://kovai-stories.onrender.com";
 
   const handleSignup = async (e) => {
     e.preventDefault();
     try {
       const userCred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCred.user, { displayName: name });
-      navigate("/home"); 
+
+      await fetch(`${apiUrl}/api/users/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: userCred.user.uid,
+          cart: []
+        })
+      });
+
+      navigate("/home");
     } catch (err) {
       alert(err.message);
     }
   };
+
 
   const handleSignin = async (e) => {
   e.preventDefault();

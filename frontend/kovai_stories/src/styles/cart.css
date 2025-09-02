@@ -1,0 +1,150 @@
+.cart-page {
+  padding: 100px 20px 40px; /* account for navbar */
+  min-height: 70vh;
+  min-width: 110vh;
+  background-color: #f7fafc;
+  border-radius: 10%;
+}
+
+.cart-title {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1a202c;
+  margin-bottom: 2rem;
+}
+
+.empty-cart {
+  text-align: center;
+  font-size: 1.25rem;
+  color: #4a5568;
+  margin-top: 50px;
+}
+
+.cart-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.cart-card {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cart-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+.cart-image {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  flex-shrink: 0;
+}
+
+.cart-info {
+  flex-grow: 1;
+}
+
+.cart-info h3 {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin: 0;
+  color: #1a202c;
+}
+
+.cart-brand {
+  font-size: 0.9rem;
+  color: #718096;
+  margin-top: 0.25rem;
+}
+
+.cart-category {
+  font-size: 0.95rem;
+  color: #4a5568;
+  margin-top: 0.5rem;
+}
+
+.cart-price {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1a202c;
+  margin-top: 0.75rem;
+  display: inline-block;
+}
+
+.remove-btn {
+  background: linear-gradient(135deg, #cc0022, #ff0044);
+  color: white;
+  font-weight: 600;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(255, 0, 68, 0.3);
+}
+
+/* --- RESPONSIVENESS --- */
+
+/* Tablet screens */
+@media (max-width: 992px) {
+  .cart-card {
+    gap: 1rem;
+  }
+
+  .cart-image {
+    width: 100px;
+    height: 100px;
+  }
+
+  .cart-info h3 {
+    font-size: 1.1rem;
+  }
+
+  .cart-price {
+    font-size: 1.1rem;
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 600px) {
+  .cart-card {
+    flex-direction: column;   /* stack image + info */
+    align-items: flex-start;
+  }
+
+  .cart-image {
+    width: 100%;
+    height: auto;
+  }
+
+  .cart-info {
+    width: 100%;
+  }
+
+  .remove-btn {
+    width: 100%;
+    text-align: center;
+    margin-top: 0.75rem;
+  }
+
+  .cart-title {
+    font-size: 1.5rem;
+  }
+}

@@ -1,15 +1,26 @@
 import { Link, useNavigate } from "react-router-dom";
-import { signOut } from "firebase/auth";
+import { signOut, onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase";
+import { useEffect, useState } from "react";
+import { useCart } from "../context/CartContext";
 import "../styles/nav.css";
 
 function Navbar() {
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+  const { cart } = useCart();
 
-    const navigate = useNavigate();
-    const onLogout = async () => {
-        await signOut(auth);
-        navigate("/");
-    };
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const onLogout = async () => {
+    await signOut(auth);
+    navigate("/");
+  };
 
   return (
     <nav className="navbar">
@@ -17,14 +28,21 @@ function Navbar() {
         <div className="nav-logo">Kovai Stories</div>
       </div>
 
-
       <div className="nav-user">
         <ul className="nav-links">
           <li><Link to="/home">HOME</Link></li>
           <li><Link to="#">PAYMENTS</Link></li>
-          <li><Link to="#">CART</Link></li>
+          <li>
+            <Link to="/cart">
+              CART ({cart.length})
+            </Link>
+          </li>
         </ul>
-        <button className="logout-btn" onClick={onLogout}>LOGOUT</button>
+        {user ? (
+          <button className="logout-btn" onClick={onLogout}>LOGOUT</button>
+        ) : (
+          <Link to="/">Login</Link>
+        )}
       </div>
     </nav>
   );
