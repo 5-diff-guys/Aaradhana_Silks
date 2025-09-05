@@ -1,6 +1,4 @@
 import { Link, useNavigate } from "react-router-dom";
-import { signOut, onAuthStateChanged } from "firebase/auth";
-import { auth } from "../firebase";
 import { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
 import "../styles/nav.css";
@@ -11,14 +9,16 @@ function Navbar() {
   const { cart } = useCart();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
   }, []);
 
-  const onLogout = async () => {
-    await signOut(auth);
+  const onLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("cart");
+    setUser(null);
     navigate("/");
   };
 

@@ -1,0 +1,522 @@
+main.jsx
+"import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <StrictMode>
+      <App />
+    </StrictMode>
+  </BrowserRouter>
+)
+"
+
+App.jsx
+"import Authpage from "./component/Auth"; 
+import Home from "./component/Home";
+import Cart from "./component/Cart"
+
+import {Routes , Route} from "react-router-dom";
+import { CartProvider } from "./context/CartContext";
+
+function APP() {
+  return (
+    <CartProvider>
+      <Routes>
+        <Route path="/" element={<Authpage />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/cart" element={<Cart />} />
+      </Routes>
+    </CartProvider>
+  );
+}
+
+export default APP;
+
+
+"
+
+component/Auth.jsx
+"
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "../styles/auth.css";
+
+function Authpage() {
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const navigate = useNavigate();
+
+  const apiUrl = "http://localhost:8081/";
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    try {
+      
+      await fetch(`${apiUrl}api/users/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          password: password,
+          cart: []
+        })
+      });
+
+      navigate("/Auth");
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+
+  const handleSignin = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch(`${apiUrl}api/users/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      });
+
+      if (!res.ok) 
+      {
+        throw new Error("Invalid credentials");
+      }
+
+      const data = await res.json();
+
+      localStorage.setItem("user", JSON.stringify(data));
+
+      navigate("/home");
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+
+  return (
+    <div className={`container ${isSignUp ? "right-panel-active" : ""}`} id="container">
+      <div className="form-container sign-up-container">
+        <form onSubmit={handleSignup}>
+          <h1>Create Account</h1>
+
+          <input
+            type="text"
+            placeholder="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button type="submit">Sign Up</button>
+        </form>
+      </div>
+
+      <div className="form-container sign-in-container">
+        <form onSubmit={handleSignin}>
+          <h1>Sign in</h1>
+
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button type="submit">Sign In</button>
+        </form>
+      </div>
+
+
+      <div className="overlay-container">
+        <div className="overlay">
+          <div className="overlay-panel overlay-left">
+            <h1>Welcome Back!</h1>
+            <p>To keep connected with us please login with your personal info</p>
+            <button className="ghost" type="button" onClick={() => setIsSignUp(false)}>
+              Sign In
+            </button>
+          </div>
+          <div className="overlay-panel overlay-right">
+            <h1>Hello, Friend!</h1>
+            <p>Enter your personal details and start journey with us</p>
+            <button className="ghost" type="button" onClick={() => setIsSignUp(true)}>
+              Sign Up
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Authpage;
+
+"
+
+component/home.jsx
+"
+import React, { useState, useEffect } from "react";
+import Navbar from "./nav";
+import { useCart } from "../context/CartContext";
+import "../styles/home.css";
+
+const Home = () => {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { addToCart } = useCart();
+
+  useEffect(() => {
+    const apiUrl = "http://localhost:8080/";
+
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch(apiUrl+"api/products");
+        if (!response.ok) {
+          throw new Error(`Connection failed! Status: ${response.status}`);
+        }
+        const data = await response.json();
+        setProducts(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <div className="loader-container">
+          <div className="loader"></div>
+        </div>
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <Navbar />
+        <div className="error-container">
+          <h2>Failed to Load Products</h2>
+          <p>{error}</p>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Navbar />
+      <div className="home">
+        <div className="main-content">
+          <div className="product-grid">
+            {products.map((product) => {
+              let imageSrc = "";
+
+              if (product.imageUrl) {
+                imageSrc = product.imageUrl;
+              } else if (product.images && product.images.front) {
+                imageSrc = `data:${product.images.front.contentType};base64,${product.images.front.data.data}`;
+              }
+
+              return (
+                <div key={product.id} className="product-card">
+                  <img
+                    src={imageSrc || "https://via.placeholder.com/200"}
+                    alt={product.name}
+                    className="product-image"
+                  />
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <p>{product.brand}</p>
+                    <p>Category: {product.category}</p>
+                    <div className="product-footer">
+                      <span>₹{product.price}</span>
+                      <button
+                        className="add-to-cart-btn"
+                        onClick={() => addToCart(product)}
+                      >
+                        Add to Cart
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Home;
+"
+
+component/nav.jsx
+"
+import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useCart } from "../context/CartContext";
+import "../styles/nav.css";
+
+function Navbar() {
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+  const { cart } = useCart();
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
+
+  const onLogout = async () => {
+    await signOut(auth);
+    navigate("/");
+  };
+
+  return (
+    <nav className="navbar">
+      <div className="nav-left">
+        <div className="nav-logo">Kovai Stories</div>
+      </div>
+
+      <div className="nav-user">
+        <ul className="nav-links">
+          <li><Link to="/home">HOME</Link></li>
+          <li><Link to="#">PAYMENTS</Link></li>
+          <li>
+            <Link to="/cart">
+              CART ({cart.length})
+            </Link>
+          </li>
+        </ul>
+        {user ? (
+          <button className="logout-btn" onClick={onLogout}>LOGOUT</button>
+        ) : (
+          <Link to="/">Login</Link>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+export default Navbar;
+
+"
+
+component/Cart.jsx
+"
+import React from "react";
+import Navbar from "./nav";
+import { useCart } from "../context/CartContext";
+import "../styles/cart.css";
+
+const Cart = () => {
+  const { cart, removeFromCart } = useCart();
+
+  return (
+    <>
+      <Navbar />
+      <div className="cart-page">
+        <h2 className="cart-title">Your Cart</h2>
+
+        {cart.length === 0 ? (
+          <div className="empty-cart">
+            <p>Your cart is empty 🛒</p>
+          </div>
+        ) : (
+          <div className="cart-container">
+            {cart.map((item) => {
+                const productId = item._id || item.id;
+
+                let imageSrc = "";
+                if (item.imageUrl) {
+                    imageSrc = item.imageUrl;
+                } else if (item.images && item.images.front) {
+                    imageSrc = `data:${item.images.front.contentType};base64,${item.images.front.data.data}`;
+                }
+
+                return (
+                    <div key={productId} className="cart-card">
+                    <img
+                        src={imageSrc || "https://via.placeholder.com/120"}
+                        alt={item.name || "Product"}
+                        className="cart-image"
+                    />
+                    <div className="cart-info">
+                        <h3>{item.name || "Unnamed Product"}</h3>
+                        <p className="cart-brand">{item.brand || "Unknown Brand"}</p>
+                        <p className="cart-category">
+                        Category: {item.category || "Misc"}
+                        </p>
+                        <span className="cart-price">
+                        ₹{item.price !== undefined ? item.price : "N/A"}
+                        </span>
+                    </div>
+                    <button
+                        className="remove-btn"
+                        onClick={() => removeFromCart(productId)}
+                    >
+                        Remove
+                    </button>
+                    </div>
+                );
+                })}
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default Cart;
+
+"
+
+context/CartContext.jsx
+"
+import { createContext, useContext, useState, useEffect } from "react";
+
+
+const CartContext = createContext();
+
+export const useCart = () => useContext(CartContext);
+
+export const CartProvider = ({ children }) => {
+
+    const apiUrl = "http://localhost:8080/";
+  const [cart, setCart] = useState([]);
+
+    const fetchProductDetails = async (ids) => {
+    try {
+        const res = await fetch(`${apiUrl}api/products/byIds`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ids), // ✅ send raw array, not { ids }
+        });
+        if (!res.ok) throw new Error("Failed to fetch product details");
+        return await res.json(); // full products
+    } catch (err) {
+        console.error("Error fetching product details:", err);
+        return [];
+    }
+    };
+
+
+  // Load cart on login
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        try {
+          const res = await fetch(`${apiUrl}api/users/${user.uid}/cart`);
+          if (res.ok) {
+            const dbUser = await res.json();
+            const cartIds = dbUser.cart || [];
+
+            // ✅ fetch full product objects
+            const products = await fetchProductDetails(cartIds);
+
+            setCart(products);
+            localStorage.setItem("cart", JSON.stringify(products));
+          }
+        } catch (err) {
+          console.error("Failed to sync cart:", err);
+        }
+      } else {
+        setCart([]);
+        localStorage.removeItem("cart");
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Add to cart
+  const addToCart = async (product) => {
+    if (!auth.currentUser) {
+      alert("Please login first!");
+      return;
+    }
+
+    try {
+      const userId = auth.currentUser.uid;
+      await fetch(`${apiUrl}api/users/${userId}/cart/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product._id || product.id }),
+      });
+
+      const newCart = [...cart, product];
+      setCart(newCart);
+      localStorage.setItem("cart", JSON.stringify(newCart));
+    } catch (err) {
+      console.error("Failed to add:", err);
+    }
+  };
+
+  // Remove from cart
+  const removeFromCart = async (productId) => {
+    if (!auth.currentUser) return;
+
+    try {
+      const userId = auth.currentUser.uid;
+      await fetch(`${apiUrl}api/users/${userId}/cart/remove`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId }),
+      });
+
+      const newCart = cart.filter((p) => (p._id || p.id) !== productId);
+      setCart(newCart);
+      localStorage.setItem("cart", JSON.stringify(newCart));
+    } catch (err) {
+      console.error("Failed to remove:", err);
+    }
+  };
+
+  return (
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart }}>
+      {children}
+    </CartContext.Provider>
+  );
+};
+
+"

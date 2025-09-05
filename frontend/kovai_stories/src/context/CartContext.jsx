@@ -1,74 +1,66 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { auth } from "../firebase";
 
 const CartContext = createContext();
 
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
-
-    const apiUrl = "https://kovai-stories.onrender.com";
+  const apiUrl = "http://localhost:8081/";
   const [cart, setCart] = useState([]);
 
-  // Fetch product details by ID
-// Fetch product details by ID
-    const fetchProductDetails = async (ids) => {
+  const fetchProductDetails = async (ids) => {
     try {
-        const res = await fetch(`${apiUrl}api/products/byIds`, {
+      const res = await fetch(`${apiUrl}api/products/byIds`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(ids), // ✅ send raw array, not { ids }
-        });
-        if (!res.ok) throw new Error("Failed to fetch product details");
-        return await res.json(); // full products
+        body: JSON.stringify(ids),
+      });
+      if (!res.ok) throw new Error("Failed to fetch product details");
+      return await res.json();
     } catch (err) {
-        console.error("Error fetching product details:", err);
-        return [];
+      console.error("Error fetching product details:", err);
+      return [];
     }
-    };
+  };
 
-
-  // Load cart on login
+  // Load cart when user logs in
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
-      if (user) {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (storedUser?.id) {
+      const fetchCart = async () => {
         try {
-          const res = await fetch(`${apiUrl}api/users/${user.uid}/cart`);
+          const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart`);
           if (res.ok) {
             const dbUser = await res.json();
             const cartIds = dbUser.cart || [];
-
-            // ✅ fetch full product objects
             const products = await fetchProductDetails(cartIds);
-
             setCart(products);
             localStorage.setItem("cart", JSON.stringify(products));
           }
         } catch (err) {
           console.error("Failed to sync cart:", err);
         }
-      } else {
-        setCart([]);
-        localStorage.removeItem("cart");
-      }
-    });
-
-    return () => unsubscribe();
+      };
+      fetchCart();
+    } else {
+      setCart([]);
+      localStorage.removeItem("cart");
+    }
   }, []);
 
   // Add to cart
   const addToCart = async (product) => {
-    if (!auth.currentUser) {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (!storedUser?.id) {
       alert("Please login first!");
       return;
     }
 
     try {
-      const userId = auth.currentUser.uid;
-      await fetch(`${apiUrl}api/users/${userId}/cart/add`, {
+      await fetch(`${apiUrl}api/users/${storedUser.id}/cart/add`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product._id || product.id }),
+        body: JSON.stringify({ productId: product.id }),
       });
 
       const newCart = [...cart, product];
@@ -81,17 +73,17 @@ export const CartProvider = ({ children }) => {
 
   // Remove from cart
   const removeFromCart = async (productId) => {
-    if (!auth.currentUser) return;
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (!storedUser?.id) return;
 
     try {
-      const userId = auth.currentUser.uid;
-      await fetch(`${apiUrl}api/users/${userId}/cart/remove`, {
+      await fetch(`${apiUrl}api/users/${storedUser.id}/cart/remove`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId }),
       });
 
-      const newCart = cart.filter((p) => (p._id || p.id) !== productId);
+      const newCart = cart.filter((p) => p.id !== productId);
       setCart(newCart);
       localStorage.setItem("cart", JSON.stringify(newCart));
     } catch (err) {

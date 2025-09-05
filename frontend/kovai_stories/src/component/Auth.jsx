@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { auth } from "../firebase";
 import "../styles/auth.css";
 
 function Authpage() {
@@ -11,22 +9,27 @@ function Authpage() {
   const [name, setName] = useState("");
   const navigate = useNavigate();
 
-  const apiUrl = "https://kovai-stories.onrender.com";
+  // ✅ unified API base
+  const apiUrl = "http://localhost:8081/";
 
   const handleSignup = async (e) => {
     e.preventDefault();
     try {
-      const userCred = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(userCred.user, { displayName: name });
-
-      await fetch(`${apiUrl}/api/users/create`, {
+      const res = await fetch(`${apiUrl}api/users/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: userCred.user.uid,
-          cart: []
-        })
+          name,
+          email,
+          password,
+          cart: [],
+        }),
       });
+
+      if (!res.ok) throw new Error("Signup failed");
+
+      const newUser = await res.json();
+      localStorage.setItem("user", JSON.stringify(newUser));
 
       navigate("/home");
     } catch (err) {
@@ -34,44 +37,52 @@ function Authpage() {
     }
   };
 
-
   const handleSignin = async (e) => {
-  e.preventDefault();
-  try {
-    const userCred = await signInWithEmailAndPassword(auth, email, password);
-    navigate("/home");
-  } catch (err) {
-    alert(err.message);
-  }
-};
+    e.preventDefault();
+    try {
+      const res = await fetch(`${apiUrl}api/users/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) throw new Error("Invalid credentials");
+
+      const data = await res.json();
+      localStorage.setItem("user", JSON.stringify(data));
+
+      navigate("/home");
+    } catch (err) {
+      alert(err.message);
+    }
+  };
 
   return (
-    <div className={`container ${isSignUp ? "right-panel-active" : ""}`} id="container">
+    <div
+      className={`container ${isSignUp ? "right-panel-active" : ""}`}
+      id="container"
+    >
       <div className="form-container sign-up-container">
         <form onSubmit={handleSignup}>
           <h1>Create Account</h1>
-
           <input
             type="text"
             placeholder="Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-
           <input
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-
           <input
             type="password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-
           <button type="submit">Sign Up</button>
         </form>
       </div>
@@ -79,14 +90,12 @@ function Authpage() {
       <div className="form-container sign-in-container">
         <form onSubmit={handleSignin}>
           <h1>Sign in</h1>
-
           <input
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-
           <input
             type="password"
             placeholder="Password"
@@ -97,20 +106,27 @@ function Authpage() {
         </form>
       </div>
 
-
       <div className="overlay-container">
         <div className="overlay">
           <div className="overlay-panel overlay-left">
             <h1>Welcome Back!</h1>
             <p>To keep connected with us please login with your personal info</p>
-            <button className="ghost" type="button" onClick={() => setIsSignUp(false)}>
+            <button
+              className="ghost"
+              type="button"
+              onClick={() => setIsSignUp(false)}
+            >
               Sign In
             </button>
           </div>
           <div className="overlay-panel overlay-right">
             <h1>Hello, Friend!</h1>
             <p>Enter your personal details and start journey with us</p>
-            <button className="ghost" type="button" onClick={() => setIsSignUp(true)}>
+            <button
+              className="ghost"
+              type="button"
+              onClick={() => setIsSignUp(true)}
+            >
               Sign Up
             </button>
           </div>

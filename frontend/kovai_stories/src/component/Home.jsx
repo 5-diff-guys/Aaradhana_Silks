@@ -9,12 +9,13 @@ const Home = () => {
   const [error, setError] = useState(null);
   const { addToCart } = useCart();
 
-  useEffect(() => {
-    const apiUrl = "https://kovai-stories.onrender.com";
+  // ✅ unified API base
+  const apiUrl = "http://localhost:8081/";
 
+  useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch(apiUrl+"api/products");
+        const response = await fetch(apiUrl + "api/products");
         if (!response.ok) {
           throw new Error(`Connection failed! Status: ${response.status}`);
         }

@@ -19,41 +19,41 @@ const Cart = () => {
         ) : (
           <div className="cart-container">
             {cart.map((item) => {
-                const productId = item._id || item.id;
+              const productId = item.id;
 
-                let imageSrc = "";
-                if (item.imageUrl) {
-                    imageSrc = item.imageUrl;
-                } else if (item.images && item.images.front) {
-                    imageSrc = `data:${item.images.front.contentType};base64,${item.images.front.data.data}`;
-                }
+              let imageSrc = "";
+              if (item.imageUrl) {
+                imageSrc = item.imageUrl;
+              } else if (item.images && item.images.front) {
+                imageSrc = `data:${item.images.front.contentType};base64,${item.images.front.data.data}`;
+              }
 
-                return (
-                    <div key={productId} className="cart-card">
-                    <img
-                        src={imageSrc || "https://via.placeholder.com/120"}
-                        alt={item.name || "Product"}
-                        className="cart-image"
-                    />
-                    <div className="cart-info">
-                        <h3>{item.name || "Unnamed Product"}</h3>
-                        <p className="cart-brand">{item.brand || "Unknown Brand"}</p>
-                        <p className="cart-category">
-                        Category: {item.category || "Misc"}
-                        </p>
-                        <span className="cart-price">
-                        ₹{item.price !== undefined ? item.price : "N/A"}
-                        </span>
-                    </div>
-                    <button
-                        className="remove-btn"
-                        onClick={() => removeFromCart(productId)}
-                    >
-                        Remove
-                    </button>
-                    </div>
-                );
-                })}
+              return (
+                <div key={productId} className="cart-card">
+                  <img
+                    src={imageSrc || "https://via.placeholder.com/120"}
+                    alt={item.name || "Product"}
+                    className="cart-image"
+                  />
+                  <div className="cart-info">
+                    <h3>{item.name || "Unnamed Product"}</h3>
+                    <p className="cart-brand">{item.brand || "Unknown Brand"}</p>
+                    <p className="cart-category">
+                      Category: {item.category || "Misc"}
+                    </p>
+                    <span className="cart-price">
+                      ₹{item.price !== undefined ? item.price : "N/A"}
+                    </span>
+                  </div>
+                  <button
+                    className="remove-btn"
+                    onClick={() => removeFromCart(productId)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
