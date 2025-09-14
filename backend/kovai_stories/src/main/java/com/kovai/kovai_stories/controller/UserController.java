@@ -2,12 +2,14 @@ package com.kovai.kovai_stories.controller;
 
 import com.kovai.kovai_stories.model.User;
 import com.kovai.kovai_stories.repository.UserRepository;
+import com.kovai.kovai_stories.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -20,118 +22,96 @@ public class UserController {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    // DTO for cart operations
     public static class ProductRequest {
         public String productId;
     }
 
-    // DTO for error messages
     public static class ApiResponse {
         public String message;
-        public ApiResponse(String message) {
-            this.message = message;
-        }
+        public ApiResponse(String message) { this.message = message; }
     }
 
-    // ✅ Register user
     @PostMapping("/create")
     public ResponseEntity<?> createUser(@RequestBody User user) {
-        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent())
             return new ResponseEntity<>(new ApiResponse("Email already exists"), HttpStatus.CONFLICT);
-        }
 
-        user.setPassword(passwordEncoder.encode(user.getPassword())); // always store bcrypt
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = userRepository.save(user);
         savedUser.setPassword(null);
 
-        return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
+        // ✅ Generate token for new user
+        String token = JwtUtil.generateToken(savedUser);
+
+        return new ResponseEntity<>(Map.of("user", savedUser, "token", token), HttpStatus.CREATED);
     }
 
-    // ✅ Login user
+
+    // ✅ Login user & return JWT
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User loginRequest) {
         Optional<User> opt = userRepository.findByEmail(loginRequest.getEmail());
-
-        if (opt.isEmpty()) {
-            return new ResponseEntity<>(new ApiResponse("Invalid email or password"), HttpStatus.UNAUTHORIZED);
-        }
+        if (opt.isEmpty())
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse("Invalid email or password"));
 
         User u = opt.get();
-        String rawPassword = loginRequest.getPassword();
-        String storedPassword = u.getPassword();
+        if (!passwordEncoder.matches(loginRequest.getPassword(), u.getPassword()))
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse("Invalid email or password"));
 
-        boolean match = false;
-
-        // If stored password is bcrypt hash
-        if (storedPassword != null && storedPassword.startsWith("$2a$")) {
-            match = passwordEncoder.matches(rawPassword, storedPassword);
-        } else {
-            // Legacy plain-text support
-            match = rawPassword.equals(storedPassword);
-            if (match) {
-                // Upgrade to bcrypt immediately
-                u.setPassword(passwordEncoder.encode(rawPassword));
-                userRepository.save(u);
-            }
-        }
-
-        if (!match) {
-            return new ResponseEntity<>(new ApiResponse("Invalid email or password"), HttpStatus.UNAUTHORIZED);
-        }
-
-        u.setPassword(null); // never expose password
-        return new ResponseEntity<>(u, HttpStatus.OK);
+        u.setPassword(null);
+        String token = JwtUtil.generateToken(u); // ✅ pass User object
+        return ResponseEntity.ok(Map.of("user", u, "token", token));
     }
 
     // ✅ Get user cart
     @GetMapping("/{id}/cart")
-    public ResponseEntity<?> getCart(@PathVariable String id) {
-        Optional<User> opt = userRepository.findById(id);
+    public ResponseEntity<?> getCart(@PathVariable String id, @RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        if (!JwtUtil.getUserId(token).equals(id)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
-        if (opt.isEmpty()) {
-            return new ResponseEntity<>(new ApiResponse("User not found"), HttpStatus.NOT_FOUND);
-        }
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User not found"));
 
         User u = opt.get();
         u.setPassword(null);
-        return new ResponseEntity<>(u, HttpStatus.OK);
+        return ResponseEntity.ok(u);
     }
 
     // ✅ Add to cart
     @PostMapping("/{id}/cart/add")
-    public ResponseEntity<?> addToCart(@PathVariable String id, @RequestBody ProductRequest request) {
-        Optional<User> opt = userRepository.findById(id);
+    public ResponseEntity<?> addToCart(@PathVariable String id,
+                                       @RequestBody ProductRequest request,
+                                       @RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        if (!JwtUtil.getUserId(token).equals(id)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
-        if (opt.isEmpty()) {
-            return new ResponseEntity<>(new ApiResponse("User not found"), HttpStatus.NOT_FOUND);
-        }
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         User user = opt.get();
-        if (!user.getCart().contains(request.productId)) {
-            user.getCart().add(request.productId);
-        }
-
+        if (!user.getCart().contains(request.productId)) user.getCart().add(request.productId);
         User updated = userRepository.save(user);
         updated.setPassword(null);
-
-        return new ResponseEntity<>(updated, HttpStatus.OK);
+        return ResponseEntity.ok(updated);
     }
 
     // ✅ Remove from cart
     @PostMapping("/{id}/cart/remove")
-    public ResponseEntity<?> removeFromCart(@PathVariable String id, @RequestBody ProductRequest request) {
-        Optional<User> opt = userRepository.findById(id);
+    public ResponseEntity<?> removeFromCart(@PathVariable String id,
+                                            @RequestBody ProductRequest request,
+                                            @RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        if (!JwtUtil.getUserId(token).equals(id)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
-        if (opt.isEmpty()) {
-            return new ResponseEntity<>(new ApiResponse("User not found"), HttpStatus.NOT_FOUND);
-        }
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         User user = opt.get();
         user.getCart().removeIf(p -> p.equals(request.productId));
-
         User updated = userRepository.save(user);
         updated.setPassword(null);
-
-        return new ResponseEntity<>(updated, HttpStatus.OK);
+        return ResponseEntity.ok(updated);
     }
 }

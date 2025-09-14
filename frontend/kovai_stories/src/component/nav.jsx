@@ -5,6 +5,7 @@ import "../styles/nav.css";
 
 function Navbar() {
   const [user, setUser] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { cart } = useCart();
 
@@ -13,35 +14,75 @@ function Navbar() {
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
+
+    const handleResize = () => {
+      if (window.innerWidth > 768) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const onLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("cart");
     setUser(null);
+    setMenuOpen(false);
     navigate("/");
   };
 
   return (
     <nav className="navbar">
+      {/* LEFT */}
       <div className="nav-left">
         <div className="nav-logo">Kovai Stories</div>
       </div>
 
-      <div className="nav-user">
+      {/* RIGHT (Desktop) */}
+      <div className="nav-right">
         <ul className="nav-links">
           <li><Link to="/home">HOME</Link></li>
-          <li><Link to="#">PAYMENTS</Link></li>
+          <li><Link to="/whatsapp-cart">ORDER</Link></li>
           <li>
-            <Link to="/cart">
-              CART ({cart.length})
-            </Link>
+            <Link to="/cart">CART ({cart.length})</Link>
           </li>
         </ul>
         {user ? (
-          <button className="logout-btn" onClick={onLogout}>LOGOUT</button>
+          <button className="desktop-logout-btn" onClick={onLogout}>
+            LOGOUT
+          </button>
         ) : (
           <Link to="/">Login</Link>
+        )}
+      </div>
+
+      {/* Hamburger Icon (Mobile) */}
+      <div
+        className="hamburger"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      {/* Mobile Menu */}
+      <div className={`mobile-menu ${menuOpen ? "active" : ""}`}>
+        <Link to="/home" onClick={() => setMenuOpen(false)}>HOME</Link>
+        <Link to="/whatsapp-cart" onClick={() => setMenuOpen(false)}>ORDER</Link>
+        <Link to="/cart" onClick={() => setMenuOpen(false)}>
+          CART ({cart.length})
+        </Link>
+        {user ? (
+          <button
+            className="logout-btn"
+            onClick={onLogout}
+          >
+            LOGOUT
+          </button>
+        ) : (
+          <Link to="/" onClick={() => setMenuOpen(false)}>Login</Link>
         )}
       </div>
     </nav>
