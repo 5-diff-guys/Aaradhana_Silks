@@ -9,16 +9,21 @@ const Home = () => {
   const [error, setError] = useState(null);
   const { addToCart } = useCart();
 
-  // ✅ unified API base
-  const apiUrl = "http://localhost:8081/";
+  const apiUrl = "http://localhost:8089/";
 
   useEffect(() => {
     const fetchProducts = async () => {
+      setLoading(true);
+      setError(null);
+
       try {
-        const response = await fetch(apiUrl + "api/products");
-        if (!response.ok) {
-          throw new Error(`Connection failed! Status: ${response.status}`);
-        }
+        const token = localStorage.getItem("token");
+        const response = await fetch(apiUrl + "api/products", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+
+        if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
+
         const data = await response.json();
         setProducts(data);
       } catch (err) {
@@ -31,28 +36,8 @@ const Home = () => {
     fetchProducts();
   }, []);
 
-  if (loading) {
-    return (
-      <>
-        <Navbar />
-        <div className="loader-container">
-          <div className="loader"></div>
-        </div>
-      </>
-    );
-  }
-
-  if (error) {
-    return (
-      <>
-        <Navbar />
-        <div className="error-container">
-          <h2>Failed to Load Products</h2>
-          <p>{error}</p>
-        </div>
-      </>
-    );
-  }
+  if (loading) return <div className="loader-container"><div className="loader"></div></div>;
+  if (error) return <div className="error-container"><h2>Error</h2><p>{error}</p></div>;
 
   return (
     <>
@@ -61,33 +46,20 @@ const Home = () => {
         <div className="main-content">
           <div className="product-grid">
             {products.map((product) => {
-              let imageSrc = "";
-
-              if (product.imageUrl) {
-                imageSrc = product.imageUrl;
-              } else if (product.images && product.images.front) {
-                imageSrc = `data:${product.images.front.contentType};base64,${product.images.front.data.data}`;
-              }
+              let imageSrc = product.imageUrl || (product.images?.front
+                ? `data:${product.images.front.contentType};base64,${product.images.front.data.data}`
+                : "https://via.placeholder.com/200");
 
               return (
                 <div key={product.id} className="product-card">
-                  <img
-                    src={imageSrc || "https://via.placeholder.com/200"}
-                    alt={product.name}
-                    className="product-image"
-                  />
+                  <img src={imageSrc} alt={product.name} className="product-image" />
                   <div className="product-info">
                     <h3>{product.name}</h3>
                     <p>{product.brand}</p>
                     <p>Category: {product.category}</p>
                     <div className="product-footer">
                       <span>₹{product.price}</span>
-                      <button
-                        className="add-to-cart-btn"
-                        onClick={() => addToCart(product)}
-                      >
-                        Add to Cart
-                      </button>
+                      <button className="add-to-cart-btn" onClick={() => addToCart(product)}>Add to Cart</button>
                     </div>
                   </div>
                 </div>

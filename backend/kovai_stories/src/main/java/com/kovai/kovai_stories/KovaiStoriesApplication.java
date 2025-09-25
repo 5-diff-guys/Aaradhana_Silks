@@ -10,5 +10,4 @@ public class KovaiStoriesApplication {
 
 		SpringApplication.run(KovaiStoriesApplication.class, args);
 	}
-
 }
