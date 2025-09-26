@@ -31,7 +31,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/login", "/api/users/create").permitAll()
                         .requestMatchers("/api/admin/login").permitAll()
                         // ✅ Allow read operations on products (GET, POST for byIds)
-                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/products/byIds").permitAll()
                         .requestMatchers("/api/dashboard/stats").permitAll()
                         // ✅ Allow admin to get all users

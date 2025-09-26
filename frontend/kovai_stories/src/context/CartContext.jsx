@@ -80,33 +80,37 @@ export const CartProvider = ({ children }) => {
     }
 
     try {
-      const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/add`, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}` 
-        },
-        body: JSON.stringify({ productId: product.id }),
-      });
+      // Add product to cart the specified number of times for quantity
+      const quantity = product.quantity || 1;
+      
+      for (let i = 0; i < quantity; i++) {
+        const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/add`, {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}` 
+          },
+          body: JSON.stringify({ productId: product.id }),
+        });
 
-      if (res.status === 403) {
-        alert("Session expired. Please login again.");
-        localStorage.removeItem("user");
-        localStorage.removeItem("token");
-        localStorage.removeItem("cart");
-        setUser(null);
-        setCart([]);
-        return;
+        if (res.status === 403) {
+          alert("Session expired. Please login again.");
+          localStorage.removeItem("user");
+          localStorage.removeItem("token");
+          localStorage.removeItem("cart");
+          setUser(null);
+          setCart([]);
+          return;
+        }
+
+        if (!res.ok) {
+          alert("Failed to add item to cart. Please try again.");
+          return;
+        }
       }
 
-      if (!res.ok) {
-        alert("Failed to add item to cart. Please try again.");
-        return;
-      }
-
-      const newCart = [...cart, product];
-      setCart(newCart);
-      localStorage.setItem("cart", JSON.stringify(newCart));
+      // Refresh cart to show updated quantities
+      await fetchCart();
     } catch (err) {
       console.error("Failed to add:", err);
       alert("Network error. Please check your connection.");

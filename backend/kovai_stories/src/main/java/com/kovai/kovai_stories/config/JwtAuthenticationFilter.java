@@ -14,14 +14,30 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        
+        // Skip JWT processing for public endpoints
+        String requestPath = request.getRequestURI();
+        String method = request.getMethod();
+        
+        logger.info("Processing request: {} {}", method, requestPath);
+        
+        if (isPublicEndpoint(requestPath, method)) {
+            logger.info("Skipping JWT for public endpoint: {} {}", method, requestPath);
+            filterChain.doFilter(request, response);
+            return;
+        }
         
         String authHeader = request.getHeader("Authorization");
         
@@ -53,6 +69,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         
         filterChain.doFilter(request, response);
+    }
+    
+    private boolean isPublicEndpoint(String path, String method) {
+        // Define public endpoints that don't need JWT authentication
+        boolean isPublic = (path.startsWith("/api/products") && "GET".equals(method)) ||
+               (path.equals("/api/products/byIds") && "POST".equals(method)) ||
+               path.equals("/api/users/login") ||
+               path.equals("/api/users/create") ||
+               path.equals("/api/admin/login") ||
+               path.equals("/api/dashboard/stats");
+        
+        logger.info("Checking if {} {} is public: {}", method, path, isPublic);
+        return isPublic;
     }
     
     // Simple principal class to hold user ID

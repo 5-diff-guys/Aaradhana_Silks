@@ -51,7 +51,16 @@ public class ProductController {
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
         List<Product> products = productRepository.findAll(pageable).getContent();
+        
+        // Process products to handle base64 images properly
+        products.forEach(this::processProductImages);
+        
         return ResponseEntity.ok(products);
+    }
+    
+    private void processProductImages(Product product) {
+        // This method can be used to convert Binary data to proper base64 strings if needed
+        // For now, we'll let Jackson handle the serialization
     }
 
     // ✅ Add new product (Admin only)
@@ -84,4 +93,6 @@ public class ProductController {
         productRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "./nav";
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
@@ -8,6 +9,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { addToCart } = useCart();
+  const navigate = useNavigate();
 
   const apiUrl = "http://localhost:8089/";
 
@@ -46,20 +48,47 @@ const Home = () => {
         <div className="main-content">
           <div className="product-grid">
             {products.map((product) => {
-              let imageSrc = product.imageUrl || (product.images?.front
-                ? `data:${product.images.front.contentType};base64,${product.images.front.data.data}`
-                : "https://via.placeholder.com/200");
+              // Handle different image formats
+              let imageSrc = "https://via.placeholder.com/200?text=No+Image";
+              
+              try {
+                if (product.imageUrl) {
+                  imageSrc = product.imageUrl;
+                } else if (product.images?.front?.data) {
+                  // Handle base64 images stored in MongoDB Binary format
+                  let base64Data = product.images.front.data;
+                  
+                  // Handle different base64 data formats
+                  if (typeof base64Data === 'object' && base64Data.data) {
+                    base64Data = base64Data.data;
+                  }
+                  
+                  imageSrc = `data:${product.images.front.contentType};base64,${base64Data}`;
+                } else if (product.images && Array.isArray(product.images) && product.images.length > 0) {
+                  imageSrc = product.images[0]; // Use first image from array
+                }
+              } catch (error) {
+                console.error('Error processing image for product:', product.name, error);
+                imageSrc = "https://via.placeholder.com/200?text=Image+Error";
+              }
 
               return (
                 <div key={product.id} className="product-card">
-                  <img src={imageSrc} alt={product.name} className="product-image" />
+                  <div className="product-image-container" onClick={() => navigate(`/product/${product.id}`)}>
+                    <img src={imageSrc} alt={product.name} className="product-image" />
+                    <div className="image-overlay">
+                      <span>View Details</span>
+                    </div>
+                  </div>
                   <div className="product-info">
-                    <h3>{product.name}</h3>
-                    <p>{product.brand}</p>
-                    <p>Category: {product.category}</p>
-                    <div className="product-footer">
-                      <span>₹{product.price}</span>
-                      <button className="add-to-cart-btn" onClick={() => addToCart(product)}>Add to Cart</button>
+                    <h3 onClick={() => navigate(`/product/${product.id}`)} className="product-title-clickable">{product.name}</h3>
+                    <p className="product-brand">{product.brand}</p>
+                    <p className="product-category">Category: {product.category}</p>
+                    <div className="product-price-section">
+                      <span className="product-price">₹{product.price}</span>
+                      <button className="view-details-btn" onClick={() => navigate(`/product/${product.id}`)}>
+                        View Details
+                      </button>
                     </div>
                   </div>
                 </div>
