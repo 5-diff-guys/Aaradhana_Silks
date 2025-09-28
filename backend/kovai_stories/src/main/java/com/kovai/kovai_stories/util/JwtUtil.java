@@ -10,11 +10,12 @@ import java.util.Date;
 
 public class JwtUtil {
 
-    // ✅ Use a secure, random key for HS256
-    private static final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    // ✅ Use a fixed secret key to prevent invalidation on server restart
+    private static final String SECRET_KEY = "mySecretKeyForJWTTokensThatIs256BitsLongAndSecureEnoughForHMACAlgorithm";
+    private static final Key key = Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
 
-    // Token validity (e.g., 24 hours)
-    private static final long EXPIRATION_TIME = 1000 * 60 * 60 * 24;
+    // Token validity - Extended to 7 days for better user experience
+    private static final long EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 7;
 
     // Generate token from User object
     public static String generateToken(User user) {

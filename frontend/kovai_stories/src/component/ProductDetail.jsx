@@ -40,7 +40,7 @@ function ProductDetail() {
     }
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!selectedSize && product.size && product.size.length > 0) {
       alert("Please select a size");
       return;
@@ -53,8 +53,32 @@ function ProductDetail() {
       quantity
     };
 
-    addToCart(productToAdd);
-    alert(`Added ${quantity} item(s) to cart!`);
+    // Only show success message if addToCart succeeds
+    const success = await addToCart(productToAdd);
+    // The addToCart function already shows its own success/error messages
+    // so we don't need to show additional messages here
+  };
+
+  const handleBuyNow = async () => {
+    if (!selectedSize && product.size && product.size.length > 0) {
+      alert("Please select a size");
+      return;
+    }
+
+    const productToAdd = {
+      ...product,
+      selectedSize,
+      selectedColor,
+      quantity
+    };
+
+    // Add to cart first and wait for completion
+    const success = await addToCart(productToAdd);
+    
+    // Only navigate if the item was successfully added to cart
+    if (success) {
+      navigate('/cart');
+    }
   };
 
   const handleSizeSelect = (size) => {
@@ -140,7 +164,7 @@ function ProductDetail() {
         <div className="product-images-section">
           <div className="main-image-container">
             <img
-              src={productImages[selectedImageIndex] || "/placeholder-image.jpg"}
+              src={productImages[selectedImageIndex] || "https://via.placeholder.com/400x300?text=Product+Image"}
               alt={product.name}
               className="main-product-image"
             />
@@ -228,6 +252,29 @@ function ProductDetail() {
             </select>
           </div>
 
+          {/* Selection Summary */}
+          <div className="selection-summary">
+            <h4>Your Selection:</h4>
+            <div className="selection-details">
+              <span className="selection-item">
+                <strong>Quantity:</strong> {quantity}
+              </span>
+              {selectedSize && (
+                <span className="selection-item">
+                  <strong>Size:</strong> {selectedSize}
+                </span>
+              )}
+              {selectedColor && (
+                <span className="selection-item">
+                  <strong>Color:</strong> {selectedColor}
+                </span>
+              )}
+              <span className="selection-item">
+                <strong>Total:</strong> ₹{(product.price * quantity).toLocaleString()}
+              </span>
+            </div>
+          </div>
+
           {/* Action Buttons */}
           <div className="product-actions">
             <button
@@ -235,6 +282,12 @@ function ProductDetail() {
               className="add-to-cart-btn"
             >
               ADD TO CART
+            </button>
+            <button
+              onClick={handleBuyNow}
+              className="buy-now-btn"
+            >
+              BUY NOW
             </button>
             <button className="wishlist-btn">
               ♡ ADD TO WISHLIST

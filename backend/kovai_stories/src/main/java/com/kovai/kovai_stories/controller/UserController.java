@@ -25,10 +25,30 @@ public class UserController {
     public static class ProductRequest {
         public String productId;
     }
+    
+    // Enhanced request classes for cart operations
+    public static class CartItemRequest {
+        public String productId;
+        public int quantity = 1;
+        public String selectedSize;
+        public String selectedColor;
+    }
+    
+    public static class CartUpdateRequest {
+        public String productId;
+        public int quantity;
+        public String selectedSize;
+        public String selectedColor;
+    }
 
     public static class ApiResponse {
         public String message;
         public ApiResponse(String message) { this.message = message; }
+    }
+    
+    // Helper method to normalize null and empty strings
+    private String normalizeString(String value) {
+        return (value == null || value.trim().isEmpty()) ? "" : value.trim();
     }
 
 
@@ -36,6 +56,12 @@ public class UserController {
     @GetMapping
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+    
+    // Test endpoint to verify code reload
+    @GetMapping("/test-reload")
+    public ResponseEntity<String> testReload() {
+        return ResponseEntity.ok("Code reloaded successfully - " + System.currentTimeMillis());
     }
     @PostMapping("/create")
     public ResponseEntity<?> createUser(@RequestBody User user) {
@@ -71,6 +97,30 @@ public class UserController {
         return ResponseEntity.ok(Map.of("user", u, "token", token));
     }
 
+    // ✅ Refresh JWT token
+    @PostMapping("/refresh-token")
+    public ResponseEntity<?> refreshToken(Authentication authentication) {
+        try {
+            // Get the authenticated user's ID from the JWT token
+            String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+            
+            Optional<User> opt = userRepository.findById(authenticatedUserId);
+            if (opt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ApiResponse("User not found"));
+            }
+
+            User user = opt.get();
+            user.setPassword(null);
+            String newToken = JwtUtil.generateToken(user);
+            
+            return ResponseEntity.ok(Map.of("user", user, "token", newToken));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ApiResponse("Invalid token"));
+        }
+    }
+
     @GetMapping("/{id}/cart")
     public ResponseEntity<?> getCartForAdmin(@PathVariable String id, Authentication authentication) {
         // Get the authenticated user's ID from the JWT token
@@ -90,15 +140,13 @@ public class UserController {
         return ResponseEntity.ok(u);
     }
 
-    // ✅ Add to cart
+    // ✅ Add to cart (Enhanced with quantity, size, color support)
     @PostMapping("/{id}/cart/add")
     public ResponseEntity<?> addToCart(@PathVariable String id,
-                                       @RequestBody ProductRequest request,
+                                       @RequestBody CartItemRequest request,
                                        Authentication authentication) {
-        // Get the authenticated user's ID from the JWT token
         String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
         
-        // Only allow users to modify their own cart
         if (!authenticatedUserId.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -107,21 +155,52 @@ public class UserController {
         if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         User user = opt.get();
-        if (!user.getCart().contains(request.productId)) user.getCart().add(request.productId);
+        List<User.CartItem> cart = user.getCart();
+        
+        // Check if item with same product, size, and color already exists
+        Optional<User.CartItem> existingItem = cart.stream()
+            .filter(item -> item.getProductId().equals(request.productId)
+                    && Objects.equals(item.getSelectedSize(), request.selectedSize)
+                    && Objects.equals(item.getSelectedColor(), request.selectedColor))
+            .findFirst();
+        
+        if (existingItem.isPresent()) {
+            // Update quantity of existing item
+            existingItem.get().setQuantity(existingItem.get().getQuantity() + request.quantity);
+        } else {
+            // Add new cart item
+            User.CartItem newItem = new User.CartItem(
+                request.productId, 
+                request.quantity, 
+                request.selectedSize, 
+                request.selectedColor
+            );
+            cart.add(newItem);
+        }
+        
         User updated = userRepository.save(user);
         updated.setPassword(null);
         return ResponseEntity.ok(updated);
     }
+    
+    // ✅ Legacy add to cart (for backward compatibility)
+    @PostMapping("/{id}/cart/add-legacy")
+    public ResponseEntity<?> addToCartLegacy(@PathVariable String id,
+                                             @RequestBody ProductRequest request,
+                                             Authentication authentication) {
+        CartItemRequest enhancedRequest = new CartItemRequest();
+        enhancedRequest.productId = request.productId;
+        enhancedRequest.quantity = 1;
+        return addToCart(id, enhancedRequest, authentication);
+    }
 
-    // ✅ Remove from cart
-    @PostMapping("/{id}/cart/remove")
+    // ✅ Remove from cart (Enhanced) - Completely removes the item
+    @PostMapping("/{id}/cart/remove-complete")
     public ResponseEntity<?> removeFromCart(@PathVariable String id,
-                                            @RequestBody ProductRequest request,
+                                            @RequestBody CartItemRequest request,
                                             Authentication authentication) {
-        // Get the authenticated user's ID from the JWT token
         String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
         
-        // Only allow users to modify their own cart
         if (!authenticatedUserId.equals(id)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -130,10 +209,126 @@ public class UserController {
         if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         User user = opt.get();
-        user.getCart().removeIf(p -> p.equals(request.productId));
-        User updated = userRepository.save(user);
-        updated.setPassword(null);
-        return ResponseEntity.ok(updated);
+        List<User.CartItem> cart = user.getCart();
+        
+        // Debug: Log the request and current cart contents
+        System.out.println("Remove request: productId=" + request.productId + 
+                         ", selectedSize=" + request.selectedSize + 
+                         ", selectedColor=" + request.selectedColor);
+        System.out.println("Current cart items:");
+        for (User.CartItem item : cart) {
+            System.out.println("  - productId=" + item.getProductId() + 
+                             ", selectedSize=" + item.getSelectedSize() + 
+                             ", selectedColor=" + item.getSelectedColor());
+        }
+        
+        // Find and completely remove the specific item
+        boolean removed = cart.removeIf(item -> 
+            item.getProductId().equals(request.productId)
+            && normalizeString(item.getSelectedSize()).equals(normalizeString(request.selectedSize))
+            && normalizeString(item.getSelectedColor()).equals(normalizeString(request.selectedColor))
+        );
+        
+        if (removed) {
+            User updated = userRepository.save(user);
+            updated.setPassword(null);
+            return ResponseEntity.ok(updated);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Item not found in cart"));
+        }
+    }
+    
+    // ✅ Decrease cart item quantity by 1
+    @PostMapping("/{id}/cart/decrease")
+    public ResponseEntity<?> decreaseCartItemQuantity(@PathVariable String id,
+                                                     @RequestBody CartItemRequest request,
+                                                     Authentication authentication) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+        
+        if (!authenticatedUserId.equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        User user = opt.get();
+        List<User.CartItem> cart = user.getCart();
+        
+        // Find and decrease quantity by 1 of the specific item
+        Optional<User.CartItem> itemToUpdate = cart.stream()
+            .filter(item -> item.getProductId().equals(request.productId)
+                    && normalizeString(item.getSelectedSize()).equals(normalizeString(request.selectedSize))
+                    && normalizeString(item.getSelectedColor()).equals(normalizeString(request.selectedColor)))
+            .findFirst();
+        
+        if (itemToUpdate.isPresent()) {
+            User.CartItem item = itemToUpdate.get();
+            if (item.getQuantity() > 1) {
+                // Decrease quantity by 1
+                item.setQuantity(item.getQuantity() - 1);
+            } else {
+                // Remove item completely if quantity becomes 0
+                cart.remove(item);
+            }
+            
+            User updated = userRepository.save(user);
+            updated.setPassword(null);
+            return ResponseEntity.ok(updated);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Item not found in cart"));
+        }
+    }
+    
+    // ✅ Legacy remove from cart (for backward compatibility)
+    @PostMapping("/{id}/cart/remove-legacy")
+    public ResponseEntity<?> removeFromCartLegacy(@PathVariable String id,
+                                                 @RequestBody ProductRequest request,
+                                                 Authentication authentication) {
+        CartItemRequest enhancedRequest = new CartItemRequest();
+        enhancedRequest.productId = request.productId;
+        return removeFromCart(id, enhancedRequest, authentication);
+    }
+    
+    // ✅ Update cart item quantity
+    @PostMapping("/{id}/cart/update")
+    public ResponseEntity<?> updateCartItemQuantity(@PathVariable String id,
+                                                   @RequestBody CartUpdateRequest request,
+                                                   Authentication authentication) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+        
+        if (!authenticatedUserId.equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        User user = opt.get();
+        List<User.CartItem> cart = user.getCart();
+        
+        // Find the specific cart item to update
+        Optional<User.CartItem> itemToUpdate = cart.stream()
+            .filter(item -> item.getProductId().equals(request.productId)
+                    && normalizeString(item.getSelectedSize()).equals(normalizeString(request.selectedSize))
+                    && normalizeString(item.getSelectedColor()).equals(normalizeString(request.selectedColor)))
+            .findFirst();
+        
+        if (itemToUpdate.isPresent()) {
+            if (request.quantity <= 0) {
+                // Remove item if quantity is 0 or negative
+                cart.remove(itemToUpdate.get());
+            } else {
+                // Update quantity
+                itemToUpdate.get().setQuantity(request.quantity);
+            }
+            
+            User updated = userRepository.save(user);
+            updated.setPassword(null);
+            return ResponseEntity.ok(updated);
+        }
+        
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Item not found in cart"));
     }
 }
 
