@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kovai Stories - We Tell Your Story</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="overflow-x-hidden  text-gray-200 ">
+
+    <header class="main-header fixed top-0 left-0 right-0 z-50 p-4 flex justify-between items-center">
+        <a href="https://kovai-stories.web.app/" target="_blank" class="logo-link">
+            <img src="logo.jpg" alt="Kovai Stories Logo" class="h-16">
+        </a>
+        <nav>
+            <ul class="flex space-x-6">
+                <li><a href="#about" class="text-white hover:text-orange-500 transition-colors duration-300">Home</a></li>
+                <li><a href="https://kovai-stories.web.app/" target="_blank" class="text-white hover:text-orange-500 transition-colors duration-300">Ecommerce</a></li>
+                <li><a href="#login" class="text-white hover:text-orange-500 transition-colors duration-300">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+    <section class="hero-section pt-16" style="background-image: url('converted_image.jpg');">
+        <div class="hero-content p-4">
+            <h1 class="text-6xl md:text-8xl font-bold font-playfair-display mb-4 tracking-tight">
+                <span>K</span><span>o</span><span>v</span><span>a</span><span>i</span>
+                <span>S</span><span>t</span><span>o</span><span>r</span><span>i</span><span>e</span><span>s</span>
+            </h1>
+            <p class="text-lg md:text-2xl font-light mb-8">
+                <span>Your Brand's Voice. Your City's Narrative.</span>
+            </p>
+            <a href="#portfolio" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold rounded-full shadow-lg hover:from-blue-600 hover:to-purple-700 transition duration-300">
+                Let's Create
+            </a>
+        </div>
+    </section>
+
+    <section class="card-stack-container relative flex flex-col items-center justify-start py-20">
+    <h2 class="text-4xl font-bold mb-10">Our Services</h2>
+    <div id="card-stack" class="relative w-full max-w-md h-[500px]"></div>
+    <div class="flex space-x-6 mt-6 z-20">
+        <button id="prev-btn" class="px-4 py-2 bg-white text-black rounded-full shadow hover:bg-gray-200">←</button>
+        <button id="next-btn" class="px-4 py-2 bg-white text-black rounded-full shadow hover:bg-gray-200">→</button>
+    </div>
+    </section>
+    
+    <section id="split-section" class="section min-h-[100vh] flex flex-col items-center justify-center relative overflow-hidden text-center">
+    <div class="split-container absolute inset-0 flex">
+        <div id="split-left" class="w-1/2 h-full flex items-center justify-center p-8 transition-transform duration-1000 ease-out z-10">            <div class="content">
+                <h3 class="text-4xl font-bold mb-4">Our Services</h3>
+                <p class="text-lg mb-4">We craft bespoke digital experiences tailored to your brand's unique story.</p>
+                <ul class="list-disc list-inside space-y-2 text-left mx-auto max-w-sm">
+                    <li>Innovative Branding Solutions</li>
+                    <li>Stunning Web Design & Development</li>
+                    <li>Strategic Digital Marketing</li>
+                    <li>Powerful E-commerce Platforms</li>
+                </ul>
+            </div>
+        </div>
+        <div id="split-right" class="w-1/2 h-full flex items-center justify-center p-8 transition-transform duration-1000 ease-out z-10">
+            <div class="content">
+                <h3 class="text-4xl font-bold mb-4">Creative Storytelling</h3>
+                <p class="text-lg mb-4">Beyond design, we tell your story through captivating Vlogs, engaging Podcasts, and impactful News.</p>
+                <ul class="list-disc list-inside space-y-2 text-left mx-auto max-w-sm">
+                    <li>Dynamic Kovai Vlogs</li>
+                    <li>Exclusive Industrial Podcasts</li>
+                    <li>Hyper-local Kovai News</li>
+                    <li>Entertaining Channel Content</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+    <section id="who-we-are" class="section min-h-screen flex flex-col items-center justify-center bg-gray-900">
+    <h2 class="text-4xl font-bold mb-10 text-white">Who We Are</h2>
+    <div class="relative w-full max-w-4xl mx-auto">
+        <div id="who-we-are-carousel" class="flex overflow-hidden relative rounded-lg shadow-lg">
+            </div>
+        <button id="carousel-prev" class="absolute top-1/2 left-2 -translate-y-1/2 bg-gray-800 text-white p-3 rounded-full hover:bg-gray-700 transition-colors z-20">
+            &#10094;
+        </button>
+        <button id="carousel-next" class="absolute top-1/2 right-2 -translate-y-1/2 bg-gray-800 text-white p-3 rounded-full hover:bg-gray-700 transition-colors z-20">
+            &#10095;
+        </button>
+    </div>
+    <div class="mt-8 flex justify-center">
+        <img src="https://via.placeholder.com/800x400/1e1e1e/ffffff?text=Inclusion+of+Vlogs%2C+Podcasts%2C+News+%26+Entertainment" alt="Creative Content Types" class="rounded-lg shadow-lg" />
+    </div>
+</section>
+
+
+
+    <section class="w-full max-w-full overflow-x-hidden flex justify-center items-center mt-8 relative" style="height: 90vh;">
+        <img
+            src="Ecommers.jpg"
+            alt="Kovai Stories Collection"
+            class="w-[90vw] h-[83vh] object-cover rounded-lg shadow-lg m-2"
+        >
+        <div class="container px-4 bg-black/50 py-4 px-6 rounded-lg absolute inset-0 flex flex-col justify-center items-center m-8 max-w-2xl mx-auto h-auto max-h-[290px]">
+            <h2 class="text-4xl md:text-5xl font-bold font-playfair-display mb-4 text-white">
+                <span>E</span><span>x</span><span>p</span><span>l</span><span>o</span><span>r</span>
+                <span>O</span><span>u</span><span>r</span> <span>F</span><span>u</span><span>l</span><span>l</span>
+                <span>C</span><span>o</span><span>l</span><span>l</span><span>e</span><span>c</span><span>t</span><span>i</span><span>o</span><span>n</span>
+            </h2>
+            <p class="text-lg md:text-xl font-light mb-4 text-white">
+                Ready to wear a piece of our story? Visit our online store to discover more designs.
+            </p>
+            <a href="https://kovai-stories.web.app/" target="_blank" 
+                class="px-8 py-4 bg-white text-gray-900 font-bold rounded-full shadow-lg hover:bg-gray-200 transition duration-300">
+                Shop Now
+            </a>
+        </div>
+    </section>
+
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
