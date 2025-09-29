@@ -3,10 +3,11 @@ import Home from "./component/Home";
 import Cart from "./component/Cart";
 import WhatsAppCart from "./component/WhatsAppCart";
 import ProductDetail from "./component/ProductDetail";
+import Checkout from './component/Checkout'; // lowercase file name
 import {Routes , Route} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 
-function APP() {
+function App() {
   return (
     <CartProvider>
       <Routes>
@@ -15,11 +16,12 @@ function APP() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/whatsapp-cart" element={<WhatsAppCart />} />
         <Route path="/product/:id" element={<ProductDetail />} />
+        <Route path="/checkout" element={<Checkout />} />
       </Routes>
     </CartProvider>
   );
 }
 
-export default APP;
+export default App;
 
 

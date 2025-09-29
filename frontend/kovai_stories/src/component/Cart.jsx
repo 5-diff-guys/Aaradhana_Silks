@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "./nav";
 import { useCart } from "../context/CartContext";
+import { useNavigate } from "react-router-dom"; // ✅ Add this import
 import "../styles/cart.css";
 
 const Cart = () => {
   const { cart, removeFromCart, fetchCart, updateQuantity, decreaseQuantity } = useCart();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate(); // ✅ Add this
 
   const handleQuantityChange = (productId, change, selectedSize, selectedColor) => {
     if (change === -1) {
@@ -27,6 +29,16 @@ const Cart = () => {
     if (quantity < 1 || isNaN(quantity)) return;
     
     updateQuantity(productId, quantity, selectedSize, selectedColor);
+  };
+
+  // ✅ Add this function to handle checkout navigation
+  const handleProceedToPay = (item) => {
+    navigate('/Checkout', { 
+      state: { 
+        selectedItem: item, 
+        fromCart: true 
+      } 
+    }); 
   };
 
   useEffect(() => {
@@ -85,7 +97,7 @@ const Cart = () => {
                   : "https://via.placeholder.com/120");
 
               return (
-                <div key={item.id} className="cart-card">
+                <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="cart-card">
                   <img
                     src={imageSrc}
                     alt={item.name || "Product"}
@@ -144,7 +156,11 @@ const Cart = () => {
                       </button>
                     </div>
                     <div className="action-buttons">
-                      <button className="proceed-btn">
+                      {/* ✅ Updated button with onClick handler */}
+                      <button 
+                        className="proceed-btn"
+                        onClick={() => handleProceedToPay(item)}
+                      >
                         Proceed to Pay
                       </button>
                       <button
