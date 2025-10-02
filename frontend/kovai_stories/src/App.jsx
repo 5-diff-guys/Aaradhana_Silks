@@ -4,6 +4,8 @@ import Cart from "./component/Cart";
 import WhatsAppCart from "./component/WhatsAppCart";
 import ProductDetail from "./component/ProductDetail";
 import Checkout from './component/Checkout'; // lowercase file name
+import OrderDetails from './component/OrderDetails';
+import MyOrders from './component/MyOrders';
 import {Routes , Route} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 
@@ -16,7 +18,9 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/whatsapp-cart" element={<WhatsAppCart />} />
         <Route path="/product/:id" element={<ProductDetail />} />
+        <Route path="/my-orders" element={<MyOrders />} />
         <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-details/:orderId" element={<OrderDetails />} />
       </Routes>
     </CartProvider>
   );

@@ -2,7 +2,6 @@ package com.kovai.kovai_stories.util;
 import com.kovai.kovai_stories.model.Admin;
 import com.kovai.kovai_stories.model.User;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
 import java.security.Key;

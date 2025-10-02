@@ -10,6 +10,7 @@ import org.springframework.data.mongodb.core.convert.DefaultMongoTypeMapper;
 import org.springframework.data.mongodb.core.convert.DefaultDbRefResolver;
 import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 import org.springframework.data.mongodb.MongoDatabaseFactory;
+import org.springframework.lang.NonNull;
 
 import java.util.Arrays;
 
@@ -46,8 +47,7 @@ public class MongoConfig {
      * This handles backward compatibility for existing users with old cart format
      */
     public static class StringToCartItemConverter implements Converter<String, User.CartItem> {
-        @Override
-        public User.CartItem convert(String source) {
+        public User.CartItem convert(@NonNull String source) {
             // Convert old string format to new CartItem format
             User.CartItem cartItem = new User.CartItem();
             cartItem.setProductId(source);
@@ -56,5 +56,5 @@ public class MongoConfig {
             cartItem.setSelectedColor(null);
             return cartItem;
         }
+        }
     }
-}

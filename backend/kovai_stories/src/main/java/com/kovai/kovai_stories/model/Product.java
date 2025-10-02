@@ -23,6 +23,10 @@ public class Product {
 
     private Integer price;
 
+    public String getTitle() {
+        return this.name;
+    }
+
     @Field("size")
     private ArrayList<String> size = new ArrayList<>();
 

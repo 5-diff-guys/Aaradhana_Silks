@@ -47,6 +47,12 @@ function Navbar() {
           <li>
             <Link to="/cart">CART ({cart.length})</Link>
           </li>
+          {/* ✅ ADD My Orders link - only show when user is logged in */}
+          {user && (
+            <li>
+              <Link to="/my-orders" className="my-orders-link">My Orders</Link>
+            </li>
+          )}
         </ul>
         {user ? (
           <button className="desktop-logout-btn" onClick={onLogout}>
@@ -74,6 +80,12 @@ function Navbar() {
         <Link to="/cart" onClick={() => setMenuOpen(false)}>
           CART ({cart.length})
         </Link>
+        {/* ✅ ADD My Orders link in mobile menu - only show when user is logged in */}
+        {user && (
+          <Link to="/my-orders" className="my-orders-link" onClick={() => setMenuOpen(false)}>
+            My Orders
+          </Link>
+        )}
         {user ? (
           <button
             className="logout-btn"
