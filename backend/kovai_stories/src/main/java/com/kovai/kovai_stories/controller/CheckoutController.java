@@ -31,9 +31,8 @@ public class CheckoutController {
     @PostMapping("/place-order")
     public ResponseEntity<?> placeOrder(@RequestBody Map<String, Object> orderData) {
         try {
-            // ✅ ADDED: Debug logging to see incoming data
-            System.out.println("=== CHECKOUT DEBUG ===");
-            System.out.println("Received order data: " + orderData);
+            System.out.println("=== PLACE ORDER DEBUG ===");
+            System.out.println("Full order data received: " + orderData);
             
             String userId = extractString(orderData.get("userId"));
             String customerName = extractString(orderData.get("customerName"));
@@ -81,64 +80,52 @@ public class CheckoutController {
             if (orderItemsData != null) {
                 for (Map<String, Object> itemData : orderItemsData) {
                     String productId = extractString(itemData.get("productId"));
+                    String productName = extractString(itemData.get("productName"));
                     Integer quantity = extractInteger(itemData.get("quantity"));
                     BigDecimal price = extractBigDecimal(itemData.get("price"));
+                    String selectedSize = extractString(itemData.get("selectedSize"));
                     
-                    // ✅ ADDED: Debug item data
-                    System.out.println("Processing item - ID: " + productId + ", Qty: " + quantity + ", Price: " + price);
+                    System.out.println("Processing item - ID: " + productId + ", Name: " + productName + ", Qty: " + quantity + ", Price: " + price + ", Size: " + selectedSize);
                     
                     if (productId != null && quantity != null && price != null) {
-                        Optional<Product> productOpt = productRepository.findById(productId);
-                        
                         OrderItem orderItem = new OrderItem();
-                        orderItem.setId("ITEM" + System.currentTimeMillis() + "_" + Math.random());
+                        orderItem.setId("ITEM_" + System.currentTimeMillis() + "_" + Math.random());
                         orderItem.setProductId(productId);
                         orderItem.setQuantity(quantity);
+                        orderItem.setPrice(price.doubleValue());
                         
-                        // ✅ FIXED: Ensure price is set correctly
-                        if (price instanceof BigDecimal) {
-                            orderItem.setPrice(price);
+                        // ✅ ENSURE product name is set properly
+                        if (productName != null && !productName.isEmpty()) {
+                            orderItem.setProductName(productName);
                         } else {
-                            orderItem.setPrice(price);
-                        }
-                        
-                        // ✅ IMPROVED: Better product name handling
-                        if (productOpt.isPresent()) {
-                            Product product = productOpt.get();
-                            orderItem.setProductName(product.getTitle());
-                            System.out.println("Found product: " + product.getTitle());
-                        } else {
-                            // ✅ ADDED: Fallback for product name
-                            String fallbackName = extractString(itemData.get("productName"));
-                            if (fallbackName != null) {
-                                orderItem.setProductName(fallbackName);
+                            // Fallback: fetch from database
+                            Optional<Product> productOpt = productRepository.findById(productId);
+                            if (productOpt.isPresent()) {
+                                orderItem.setProductName(productOpt.get().getTitle());
                             } else {
                                 orderItem.setProductName("Product " + productId);
                             }
-                            System.out.println("Product not found, using fallback name");
                         }
                         
-                        String size = extractString(itemData.get("size"));
-                        if (size != null) {
-                            orderItem.setSize(size);
+                        // ✅ ENSURE size is set
+                        if (selectedSize != null && !selectedSize.isEmpty()) {
+                            orderItem.setSize(selectedSize);
                         }
                         
                         orderItems.add(orderItem);
-                        System.out.println("Added item: " + orderItem.getProductName() + " x " + orderItem.getQuantity());
+                        System.out.println("Successfully added item: " + orderItem.getProductName() + " x" + orderItem.getQuantity());
                     }
                 }
             }
             
             order.setItems(orderItems);
             
-            // ✅ ADDED: Debug before saving
-            System.out.println("Order before saving:");
-            System.out.println("- Items count: " + orderItems.size());
-            System.out.println("- Payment method: " + order.getPaymentMethod());
-            System.out.println("- Payment status: " + order.getPaymentStatus());
-            System.out.println("- Customer: " + order.getCustomerName());
+            System.out.println("Order before saving - Items count: " + orderItems.size());
             
             Order savedOrder = orderRepository.save(order);
+            
+            System.out.println("Order saved with " + savedOrder.getItems().size() + " items");
+            System.out.println("=== END PLACE ORDER DEBUG ===");
             
             // ✅ IMPROVED: Better response with all details
             Map<String, Object> response = new HashMap<>();
@@ -150,13 +137,10 @@ public class CheckoutController {
             response.put("paymentStatus", savedOrder.getPaymentStatus());
             response.put("itemsCount", orderItems.size());
             
-            System.out.println("Order saved successfully with ID: " + savedOrder.getId());
-            System.out.println("=== END CHECKOUT DEBUG ===");
-            
             return ResponseEntity.ok(response);
             
         } catch (Exception e) {
-            System.out.println("=== CHECKOUT ERROR ===");
+            System.err.println("Error in place order: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.badRequest()
                 .body(Map.of("message", "Error creating order: " + e.getMessage()));

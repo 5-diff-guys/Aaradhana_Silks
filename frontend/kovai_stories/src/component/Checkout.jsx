@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import Navbar from './nav';
 import '../styles/Checkout.css';
+import OrderConfirmation from './OrderConfirmation';
 
 const Checkout = () => {
     const navigate = useNavigate();
@@ -27,6 +28,8 @@ const Checkout = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [showOrderConfirmation, setShowOrderConfirmation] = useState(false);
+    const [orderConfirmationData, setOrderConfirmationData] = useState(null);
 
     useEffect(() => {
         // Get user from localStorage
@@ -108,26 +111,32 @@ const Checkout = () => {
     const handleCashOnDelivery = async () => {
         setLoading(true);
         try {
+            console.log('=== CHECKOUT DEBUG - COD ===');
+            console.log('Selected item:', selectedItem);
+            console.log('Order data:', orderData);
+
+            // ✅ FIXED - Proper order payload structure
             const orderPayload = {
-                userId: user?.id || user?.email, // Use email as fallback ID
-                userEmail: user?.email, // Store user email for reference
-                items: [{
-                    productId: selectedItem.id,
-                    productName: selectedItem.name,
-                    quantity: selectedItem.quantity,
-                    price: selectedItem.price,
-                    selectedSize: selectedItem.selectedSize || '',
-                    selectedColor: selectedItem.selectedColor || ''
-                }],
+                userId: user?.id,
+                customerName: orderData.shippingAddress.fullName,
+                customerEmail: orderData.shippingAddress.email,
+                customerPhone: orderData.shippingAddress.phone,
+                shippingAddress: `{fullName=${orderData.shippingAddress.fullName}, email=${orderData.shippingAddress.email}, phone=${orderData.shippingAddress.phone}, address=${orderData.shippingAddress.address}, city=${orderData.shippingAddress.city}, state=${orderData.shippingAddress.state}, pincode=${orderData.shippingAddress.pincode}, landmark=${orderData.shippingAddress.landmark}}`,
+                paymentMethod: 'COD',
                 totalAmount: (selectedItem.price * selectedItem.quantity) + 50,
-                shippingAddress: orderData.shippingAddress,
-                paymentMethod: 'Cash on Delivery',
-                paymentStatus: 'Pending',
-                orderStatus: 'Confirmed',
-                orderDate: new Date().toISOString()
+                orderItems: [{ // ✅ CRITICAL - Ensure this is sent correctly
+                    productId: selectedItem.id,
+                    productName: selectedItem.name || selectedItem.title,
+                    quantity: selectedItem.quantity || 1,
+                    price: selectedItem.price,
+                    selectedSize: selectedItem.selectedSize || 'S',
+                    selectedColor: selectedItem.selectedColor || ''
+                }]
             };
 
-            console.log('Sending order payload:', orderPayload); // Debug log
+            console.log('Final order payload being sent:', JSON.stringify(orderPayload, null, 2));
+            console.log('OrderItems array:', orderPayload.orderItems);
+            console.log('OrderItems count:', orderPayload.orderItems.length);
 
             const response = await fetch('http://localhost:8089/api/orders/create', {
                 method: 'POST',
@@ -139,26 +148,29 @@ const Checkout = () => {
             });
 
             if (response.ok) {
-                const order = await response.json();
-                console.log('Order created successfully:', order); // Debug log
+                const result = await response.json();
+                console.log('✅ Order creation response:', result);
+                
+                // Show order confirmation
+                setOrderConfirmationData({
+                    orderId: result.orderId,
+                    totalAmount: orderPayload.totalAmount,
+                    paymentMethod: 'COD',
+                    customerName: orderPayload.customerName,
+                    shippingAddress: orderPayload.shippingAddress,
+                    orderItems: orderPayload.orderItems
+                });
+                setShowOrderConfirmation(true);
                 
                 // Remove item from cart
                 removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
-                
-                // Show success message
-                setSuccess('Order placed successfully! Order ID: ' + order.id);
-                
-                // Redirect to cart after 2 seconds
-                setTimeout(() => {
-                    navigate('/cart');
-                }, 2000);
             } else {
                 const errorData = await response.text();
-                console.error('Order creation failed:', errorData);
+                console.error('❌ Order creation failed:', errorData);
                 setError('Failed to place order. Please try again.');
             }
         } catch (error) {
-            console.error('Order error:', error);
+            console.error('❌ Order error:', error);
             setError('Network error. Please check your connection.');
         } finally {
             setLoading(false);
@@ -168,55 +180,144 @@ const Checkout = () => {
     const handleOnlinePayment = async () => {
         setLoading(true);
         try {
-            // Simulate online payment processing
-            setTimeout(async () => {
-                const orderPayload = {
-                    userId: user?.id || user?.email,
-                    userEmail: user?.email,
-                    items: [{
-                        productId: selectedItem.id,
-                        productName: selectedItem.name,
-                        quantity: selectedItem.quantity,
-                        price: selectedItem.price,
-                        selectedSize: selectedItem.selectedSize || '',
-                        selectedColor: selectedItem.selectedColor || ''
-                    }],
-                    totalAmount: (selectedItem.price * selectedItem.quantity) + 50,
-                    shippingAddress: orderData.shippingAddress,
-                    paymentMethod: 'Online Payment',
-                    paymentStatus: 'Paid',
-                    orderStatus: 'Confirmed',
-                    orderDate: new Date().toISOString()
-                };
+            console.log('=== CHECKOUT DEBUG - ONLINE ===');
+            console.log('Selected item:', selectedItem);
 
-                const response = await fetch('http://localhost:8089/api/orders/create', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
-                    },
-                    body: JSON.stringify(orderPayload)
+            const orderPayload = {
+                userId: user?.id,
+                customerName: orderData.shippingAddress.fullName,
+                customerEmail: orderData.shippingAddress.email,
+                customerPhone: orderData.shippingAddress.phone,
+                shippingAddress: `{fullName=${orderData.shippingAddress.fullName}, email=${orderData.shippingAddress.email}, phone=${orderData.shippingAddress.phone}, address=${orderData.shippingAddress.address}, city=${orderData.shippingAddress.city}, state=${orderData.shippingAddress.state}, pincode=${orderData.shippingAddress.pincode}, landmark=${orderData.shippingAddress.landmark}}`,
+                paymentMethod: 'ONLINE',
+                totalAmount: (selectedItem.price * selectedItem.quantity) + 50,
+                orderItems: [{
+                    productId: selectedItem.id,
+                    productName: selectedItem.name || selectedItem.title,
+                    quantity: selectedItem.quantity || 1,
+                    price: selectedItem.price,
+                    selectedSize: selectedItem.selectedSize || 'S',
+                    selectedColor: selectedItem.selectedColor || ''
+                }]
+            };
+
+            console.log('Online payment payload:', JSON.stringify(orderPayload, null, 2));
+
+            const response = await fetch('http://localhost:8089/api/orders/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify(orderPayload)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('✅ Online payment order created:', result);
+                
+                setOrderConfirmationData({
+                    orderId: result.orderId,
+                    totalAmount: orderPayload.totalAmount,
+                    paymentMethod: 'ONLINE',
+                    customerName: orderPayload.customerName,
+                    shippingAddress: orderPayload.shippingAddress,
+                    orderItems: orderPayload.orderItems
                 });
-
-                if (response.ok) {
-                    const order = await response.json();
-                    removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
-                    setSuccess('Payment successful! Order placed.');
-                    
-                    setTimeout(() => {
-                        navigate('/cart');
-                    }, 2000);
-                } else {
-                    setError('Payment failed. Please try again.');
-                }
-                setLoading(false);
-            }, 2000);
-
+                setShowOrderConfirmation(true);
+                
+                removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
+            } else {
+                const errorData = await response.text();
+                console.error('❌ Online payment failed:', errorData);
+                setError('Payment failed. Please try again.');
+            }
         } catch (error) {
-            console.error('Payment error:', error);
+            console.error('❌ Payment error:', error);
             setError('Payment failed. Please try again.');
+        } finally {
             setLoading(false);
         }
+    };
+
+    const handlePlaceOrder = async () => {
+        if (!validateForm()) return;
+
+        setLoading(true);
+        try {
+            // ✅ DEBUG - Let's see what cart data looks like
+            console.log('=== CHECKOUT DEBUG ===');
+            console.log('Current cart:', cart);
+            console.log('User:', user);
+            
+            const orderData = {
+                userId: user.id,
+                customerName: shippingDetails.fullName,
+                customerEmail: shippingDetails.email,
+                customerPhone: shippingDetails.phone,
+                shippingAddress: `${shippingDetails.address}, ${shippingDetails.city}, ${shippingDetails.state} - ${shippingDetails.pincode}, ${shippingDetails.landmark}`,
+                paymentMethod: paymentMethod,
+                totalAmount: totalAmount,
+                orderItems: cart.map(item => {
+                    console.log('Processing cart item:', item); // Debug each item
+                    return {
+                        productId: item.id,
+                        productName: item.name || item.title, // Try both name and title
+                        quantity: item.quantity || 1,
+                        price: item.price,
+                        selectedSize: item.selectedSize || 'S',
+                        selectedColor: item.selectedColor || ''
+                    };
+                })
+            };
+
+            console.log('Final order data being sent:', orderData);
+            console.log('Number of items in order:', orderData.orderItems.length);
+
+            const response = await fetch('http://localhost:8089/api/orders/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify(orderData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('Order placement response:', result);
+                
+                // ✅ Show order confirmation modal
+                setOrderConfirmationData({
+                    orderId: result.orderId,
+                    totalAmount: totalAmount,
+                    paymentMethod: paymentMethod,
+                    customerName: shippingDetails.fullName,
+                    shippingAddress: `${shippingDetails.address}, ${shippingDetails.city}, ${shippingDetails.state} - ${shippingDetails.pincode}`,
+                    orderItems: cart
+                });
+                setShowOrderConfirmation(true);
+
+                // Clear cart after successful order
+                // Clear cart logic here if needed
+            } else {
+                const error = await response.text();
+                console.error('Order placement failed:', error);
+                alert('Failed to place order. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error placing order:', error);
+            alert('Error placing order. Please check your connection.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCloseConfirmation = () => {
+        setShowOrderConfirmation(false);
+        setOrderConfirmationData(null);
+        // Optionally redirect to home or orders page
+        navigate('/home');
     };
 
     if (!user) {
@@ -450,6 +551,14 @@ const Checkout = () => {
                         className="dropdown-overlay" 
                         onClick={() => setShowPaymentDropdown(false)}
                     ></div>
+                )}
+
+                {/* ✅ Add Order Confirmation Modal */}
+                {showOrderConfirmation && (
+                    <OrderConfirmation 
+                        orderData={orderConfirmationData}
+                        onClose={handleCloseConfirmation}
+                    />
                 )}
             </div>
         </>

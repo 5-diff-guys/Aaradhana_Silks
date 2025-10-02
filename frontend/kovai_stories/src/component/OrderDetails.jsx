@@ -16,6 +16,9 @@ const OrderDetails = () => {
     const fetchOrderDetails = async () => {
         try {
             const token = localStorage.getItem('token');
+            
+            console.log('Fetching order details for ID:', orderId);
+            
             const response = await fetch(`http://localhost:8089/api/orders/${orderId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -25,10 +28,10 @@ const OrderDetails = () => {
 
             if (response.ok) {
                 const orderData = await response.json();
-                console.log('Order details:', orderData);
+                console.log('Order details fetched:', orderData);
                 setOrder(orderData);
             } else {
-                console.error('Failed to fetch order details');
+                console.error('Failed to fetch order details:', response.status);
             }
         } catch (error) {
             console.error('Error fetching order details:', error);
@@ -37,61 +40,126 @@ const OrderDetails = () => {
         }
     };
 
-    const handleCancelOrder = async () => {
-        if (window.confirm('Are you sure you want to cancel this order?')) {
-            try {
-                const token = localStorage.getItem('token');
-                const response = await fetch(`http://localhost:8089/api/admin/orders/${orderId}/update-status`, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ status: 'CANCELLED' })
-                });
-
-                if (response.ok) {
-                    alert('Order cancelled successfully!');
-                    navigate('/my-orders');
-                } else {
-                    alert('Failed to cancel order');
-                }
-            } catch (error) {
-                console.error('Error cancelling order:', error);
-                alert('Error cancelling order');
-            }
-        }
-    };
-
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-IN', {
             day: 'numeric',
-            month: 'short',
+            month: 'long',
             year: 'numeric'
         });
     };
 
     const getPaymentMethod = (order) => {
-        if (order.paymentMethod === 'CASH_ON_DELIVERY') {
-            return 'Cash on Delivery (COD)';
+        if (order.paymentMethod === 'COD' || order.paymentMethod === 'CASH_ON_DELIVERY') {
+            return 'Cash on Delivery';
         }
-        return 'Online Payment';
+        if (order.paymentMethod === 'ONLINE') {
+            return 'Online Payment';
+        }
+        return 'Cash on Delivery';
     };
 
     const getPaymentStatus = (order) => {
         if (order.paymentStatus) {
             return order.paymentStatus.toUpperCase();
         }
-        if (order.paymentMethod === 'CASH_ON_DELIVERY') {
-            return 'PENDING';
-        }
-        return 'COMPLETED';
+        return 'PENDING';
     };
 
+    // ✅ FIXED - Parse shipping address into individual fields
+    const parseShippingInfo = (order) => {
+        console.log('Parsing shipping info for order:', order.id);
+        console.log('Raw shipping address:', order.shippingAddress);
+        
+        const shippingInfo = {
+            name: order.customerName || 'Not provided',
+            email: order.customerEmail || 'Not provided',
+            phone: order.customerPhone || 'Not provided',
+            address: 'Not provided'
+        };
+
+        // Parse the shipping address string
+        if (order.shippingAddress) {
+            const addressStr = order.shippingAddress;
+            
+            // Try to extract structured data from the address string
+            if (addressStr.includes('fullName=')) {
+                // Parse the complex address format
+                const fullNameMatch = addressStr.match(/fullName=([^,]+)/);
+                const emailMatch = addressStr.match(/email=([^,]+)/);
+                const phoneMatch = addressStr.match(/phone=([^,]+)/);
+                const addressMatch = addressStr.match(/address=([^,]+)/);
+                const cityMatch = addressStr.match(/city=([^,]+)/);
+                const stateMatch = addressStr.match(/state=([^,]+)/);
+                const pincodeMatch = addressStr.match(/pincode=([^,]+)/);
+                const landmarkMatch = addressStr.match(/landmark=([^}]+)/);
+
+                if (fullNameMatch) shippingInfo.name = fullNameMatch[1].trim();
+                if (emailMatch) shippingInfo.email = emailMatch[1].trim();
+                if (phoneMatch) shippingInfo.phone = phoneMatch[1].trim();
+                
+                // Construct clean address
+                let addressParts = [];
+                if (addressMatch) addressParts.push(addressMatch[1].trim());
+                if (cityMatch) addressParts.push(cityMatch[1].trim());
+                if (stateMatch) addressParts.push(stateMatch[1].trim());
+                if (pincodeMatch) addressParts.push(pincodeMatch[1].trim());
+                if (landmarkMatch) addressParts.push('Landmark: ' + landmarkMatch[1].trim());
+                
+                if (addressParts.length > 0) {
+                    shippingInfo.address = addressParts.join(', ');
+                }
+            } else {
+                // Simple address format
+                shippingInfo.address = addressStr;
+            }
+        }
+
+        console.log('Parsed shipping info:', shippingInfo);
+        return shippingInfo;
+    };
+
+    // ✅ FIXED - Show order items properly
     const getOrderItems = (order) => {
+        console.log('Getting order items for order:', order.id);
+        console.log('Order.items:', order.items);
+        console.log('Order.orderItems:', order.orderItems);
+        
         const items = order.items || order.orderItems || [];
-        return items;
+        
+        if (!items || items.length === 0) {
+            return (
+                <div className="no-items">
+                    <p>No items found in this order</p>
+                    <p style={{fontSize: '12px', color: '#666', marginTop: '10px'}}>
+                        Debug Info: Items array is empty in database
+                    </p>
+                </div>
+            );
+        }
+
+        return items.map((item, index) => {
+            const productName = item.productName || item.name || `Product ${item.productId}`;
+            const quantity = item.quantity || 1;
+            const price = item.price || 0;
+            const size = item.size || item.selectedSize || '';
+            const color = item.color || item.selectedColor || '';
+            
+            return (
+                <div key={`${item.id || item.productId || index}`} className="item-card">
+                    <div className="item-details">
+                        <h4 className="item-name">{productName}</h4>
+                        {size && <p className="item-size">Size: {size}</p>}
+                        {color && <p className="item-color">Color: {color}</p>}
+                        <div className="item-pricing">
+                            <span className="item-qty">Qty: {quantity}</span>
+                            <span className="item-price">₹{price}</span>
+                            <span className="item-total">Total: ₹{price * quantity}</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        });
     };
 
     if (loading) {
@@ -106,43 +174,38 @@ const OrderDetails = () => {
         return (
             <div className="order-details-container">
                 <div className="error">Order not found</div>
-                <button onClick={() => navigate('/my-orders')} className="back-btn">
-                    ← Back to My Orders
-                </button>
             </div>
         );
     }
 
-    const items = getOrderItems(order);
+    const shippingInfo = parseShippingInfo(order);
 
     return (
         <div className="order-details-container">
             {/* Header */}
             <div className="order-details-header">
-                <button className="back-btn" onClick={() => navigate('/my-orders')}>
-                    ← Back to My Orders
-                </button>
                 <h1>Order Details</h1>
+                <button className="back-btn" onClick={() => navigate('/my-orders')}>
+                    ← Back to Orders
+                </button>
             </div>
 
             {/* Order Details Card */}
             <div className="order-details-card">
                 {/* Order Header */}
                 <div className="order-header">
-                    <div className="order-info">
-                        <h2 className="order-id">Order ID: {order.id}</h2>
-                        <p className="order-date">{formatDate(order.createdAt)}</p>
-                    </div>
-                    <div className="order-total">
-                        <h3>₹{order.total || order.totalAmount}</h3>
-                    </div>
+                    <h3 className="order-id">Order ID: {order.id}</h3>
+                    <span className="order-date">{formatDate(order.createdAt)}</span>
+                </div>
+
+                {/* Order Total */}
+                <div className="order-total">
+                    <h3>₹{order.total || order.totalAmount}</h3>
                 </div>
 
                 {/* Status Badges */}
                 <div className="status-badges">
-                    <span className={`status-badge ${order.status?.toLowerCase() || 'confirmed'}`}>
-                        {order.status || 'CONFIRMED'}
-                    </span>
+                    <span className="status-badge confirmed">CONFIRMED</span>
                     <span className={`payment-badge ${getPaymentStatus(order).toLowerCase()}`}>
                         PAYMENT: {getPaymentStatus(order)}
                     </span>
@@ -153,103 +216,43 @@ const OrderDetails = () => {
                     <h4>Payment Method:</h4>
                     <div className="payment-method-info">
                         <span className="payment-text">{getPaymentMethod(order)}</span>
-                        {order.paymentMethod === 'CASH_ON_DELIVERY' && (
-                            <span className="cod-note">💰 Pay ₹{order.total || order.totalAmount} on delivery</span>
+                        {(order.paymentMethod === 'COD' || order.paymentMethod === 'CASH_ON_DELIVERY') && (
+                            <div className="cod-note">
+                                💰 Pay ₹{order.total || order.totalAmount} on delivery
+                            </div>
                         )}
                     </div>
                 </div>
 
-                {/* Items Section */}
+                {/* Items */}
                 <div className="details-section">
                     <h4>Items:</h4>
-                    <div className="items-list">
-                        {items.length === 0 ? (
-                            <p className="no-items">No items found</p>
-                        ) : (
-                            items.map((item, index) => (
-                                <div key={index} className="item-card">
-                                    <div className="item-image">
-                                        {/* Placeholder image - you can add actual product images here */}
-                                        <div className="image-placeholder">
-                                            <span>📦</span>
-                                        </div>
-                                    </div>
-                                    <div className="item-details">
-                                        <h5 className="item-name">
-                                            {item.productName || `Product ${item.productId}`}
-                                        </h5>
-                                        {item.size && (
-                                            <p className="item-size">Size: {item.size}</p>
-                                        )}
-                                        <div className="item-pricing">
-                                            <span className="item-qty">Qty: {item.quantity}</span>
-                                            <span className="item-price">₹{item.price}</span>
-                                            <span className="item-total">
-                                                Total: ₹{(item.quantity * item.price).toFixed(2)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))
-                        )}
+                    <div className="items-container">
+                        {getOrderItems(order)}
                     </div>
                 </div>
 
-                {/* Shipping Information */}
+                {/* ✅ FIXED - Shipping Information with proper parsing */}
                 <div className="details-section">
                     <h4>Shipping Information:</h4>
-                    <div className="shipping-card">
+                    <div className="shipping-info">
                         <div className="shipping-row">
-                            <strong>Name:</strong>
-                            <span>{order.customerName || 'Not provided'}</span>
+                            <span className="shipping-label">Name:</span>
+                            <span className="shipping-value">{shippingInfo.name}</span>
                         </div>
                         <div className="shipping-row">
-                            <strong>Email:</strong>
-                            <span>{order.customerEmail || 'Not provided'}</span>
+                            <span className="shipping-label">Email:</span>
+                            <span className="shipping-value">{shippingInfo.email}</span>
                         </div>
                         <div className="shipping-row">
-                            <strong>Phone:</strong>
-                            <span>{order.customerPhone || 'Not provided'}</span>
+                            <span className="shipping-label">Phone:</span>
+                            <span className="shipping-value">{shippingInfo.phone}</span>
                         </div>
                         <div className="shipping-row">
-                            <strong>Address:</strong>
-                            <span>{order.shippingAddress || 'Not provided'}</span>
+                            <span className="shipping-label">Address:</span>
+                            <span className="shipping-value">{shippingInfo.address}</span>
                         </div>
                     </div>
-                </div>
-
-                {/* Order Summary */}
-                <div className="details-section">
-                    <h4>Order Summary:</h4>
-                    <div className="order-summary">
-                        <div className="summary-row">
-                            <span>Subtotal:</span>
-                            <span>₹{order.total || order.totalAmount}</span>
-                        </div>
-                        <div className="summary-row">
-                            <span>Shipping:</span>
-                            <span>Free</span>
-                        </div>
-                        <div className="summary-row total-row">
-                            <strong>Total:</strong>
-                            <strong>₹{order.total || order.totalAmount}</strong>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="order-actions">
-                    {order.status !== 'CANCELLED' && order.status !== 'DELIVERED' && (
-                        <button className="cancel-btn" onClick={handleCancelOrder}>
-                            CANCEL ORDER
-                        </button>
-                    )}
-                    <button className="track-btn" onClick={() => alert('Tracking feature coming soon!')}>
-                        TRACK ORDER
-                    </button>
-                    <button className="print-btn" onClick={() => window.print()}>
-                        PRINT INVOICE
-                    </button>
                 </div>
             </div>
         </div>

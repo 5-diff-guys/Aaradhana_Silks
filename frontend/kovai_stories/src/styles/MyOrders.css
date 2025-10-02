@@ -1,5 +1,5 @@
 .my-orders-container {
-    max-width: 1000px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 20px;
     background-color: #f8f9fa;
@@ -45,71 +45,63 @@
     gap: 20px;
 }
 
-.order-card {
+/* ✅ NEW - Order Card Design to match your screenshot */
+.order-card-summary {
     background: white;
-    border-radius: 12px;
-    padding: 24px;
+    border-radius: 15px;
+    padding: 25px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     border: 1px solid #e9ecef;
     transition: all 0.3s ease;
 }
 
-.order-card:hover {
+.order-card-summary:hover {
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
     transform: translateY(-2px);
 }
 
-.order-card-header {
+/* ✅ Order Header - Blue ID and Gray Date */
+.order-summary-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid #f8f9fa;
+    align-items: center;
+    margin-bottom: 15px;
 }
 
-.order-info h3 {
+.order-id-blue {
     color: #007bff;
-    margin: 0 0 8px 0;
+    margin: 0;
     font-size: 18px;
     font-weight: 600;
 }
 
-.order-date {
+.order-date-gray {
     color: #6c757d;
-    margin: 0;
     font-size: 14px;
     font-weight: 500;
 }
 
-.order-total h3 {
+/* ✅ Large Green Total Amount */
+.order-total-large {
+    text-align: right;
+    margin-bottom: 15px;
+}
+
+.order-total-large h2 {
     color: #28a745;
     margin: 0;
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 700;
 }
 
-.status-badges {
+/* ✅ Status Badges Row */
+.status-badges-row {
     display: flex;
     gap: 12px;
     margin-bottom: 20px;
 }
 
-.status-badge {
-    padding: 8px 16px;
-    border-radius: 25px;
-    font-weight: 600;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.status-badge.confirmed {
-    background-color: #28a745;
-    color: white;
-}
-
-.payment-badge {
+.status-confirmed {
     background-color: #28a745;
     color: white;
     padding: 8px 16px;
@@ -120,114 +112,117 @@
     letter-spacing: 0.5px;
 }
 
-.order-section {
-    margin-bottom: 20px;
-    padding: 15px;
+.payment-status {
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.payment-status.pending {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.payment-status.completed {
+    background-color: #28a745;
+    color: white;
+}
+
+/* ✅ Payment Method Section */
+.payment-method-section {
     background-color: #f8f9fa;
+    padding: 15px;
     border-radius: 8px;
     border-left: 4px solid #007bff;
+    margin-bottom: 15px;
 }
 
-.order-section h4 {
+.payment-method-section strong {
     color: #333;
-    margin: 0 0 10px 0;
-    font-size: 16px;
     font-weight: 600;
 }
 
-.order-section p {
+.cod-payment-note {
+    background: #fff3cd;
+    color: #856404;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* ✅ Items Section */
+.items-section {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #28a745;
+    margin-bottom: 15px;
+}
+
+.items-section strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+}
+
+.items-display {
     color: #555;
-    margin: 5px 0;
     font-size: 14px;
     line-height: 1.5;
 }
 
-/* ✅ FIXED: Items styling */
-.items-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.item-detail {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px;
-    background: white;
-    border-radius: 6px;
-    border: 1px solid #e9ecef;
-}
-
-.item-name {
-    font-weight: 600;
-    color: #333;
-    flex: 1;
-}
-
-.item-qty {
-    color: #6c757d;
-    font-size: 14px;
-    margin: 0 15px;
-}
-
-.item-price {
-    color: #28a745;
-    font-weight: 600;
-    font-size: 16px;
-}
-
-/* ✅ FIXED: Shipping details styling */
-.shipping-details {
-    background: white;
+/* ✅ NEW - Items section for summary view */
+.items-section-summary {
+    background-color: #f8f9fa;
     padding: 15px;
-    border-radius: 6px;
-    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    border-left: 4px solid #28a745;
+    margin-bottom: 15px;
 }
 
-.shipping-details p {
-    margin: 8px 0;
+.items-section-summary strong {
+    display: block;
+    margin-bottom: 8px;
     color: #333;
-    display: flex;
-    align-items: center;
-}
-
-.shipping-details strong {
-    color: #007bff;
     font-weight: 600;
-    min-width: 80px;
-    margin-right: 10px;
 }
 
-.order-actions {
+.items-count {
+    color: #555;
+    font-size: 14px;
+    font-style: italic;
+}
+
+/* ✅ Shipping Section */
+.shipping-section {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #6c757d;
+    margin-bottom: 20px;
+}
+
+.shipping-section strong {
+    color: #333;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+/* ✅ Action Buttons Row */
+.order-actions-row {
     display: flex;
     gap: 15px;
-    margin-top: 25px;
     padding-top: 20px;
     border-top: 2px solid #f8f9fa;
 }
 
-.cancel-btn {
-    background: linear-gradient(135deg, #dc3545, #c82333);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 14px;
-    text-transform: uppercase;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
-}
-
-.cancel-btn:hover {
-    background: linear-gradient(135deg, #c82333, #a71e2a);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
-}
-
-.view-details-btn {
+.view-details-btn-blue {
     background: linear-gradient(135deg, #007bff, #0056b3);
     color: white;
     border: none;
@@ -239,19 +234,41 @@
     text-transform: uppercase;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+    flex: 1;
 }
 
-.view-details-btn:hover {
+.view-details-btn-blue:hover {
     background: linear-gradient(135deg, #0056b3, #004085);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+}
+
+.track-order-btn-green {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    flex: 1;
+}
+
+.track-order-btn-green:hover {
+    background: linear-gradient(135deg, #20c997, #17a2b8);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
 }
 
 .no-orders {
     text-align: center;
     padding: 60px 20px;
     background: white;
-    border-radius: 12px;
+    border-radius: 15px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
@@ -293,7 +310,7 @@
     color: #6c757d;
     font-size: 18px;
     background: white;
-    border-radius: 12px;
+    border-radius: 15px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
@@ -318,40 +335,31 @@
         align-self: center;
     }
 
-    .order-card {
+    .order-card-summary {
         padding: 20px;
     }
 
-    .order-card-header {
+    .order-summary-header {
         flex-direction: column;
-        gap: 15px;
+        gap: 8px;
+        align-items: flex-start;
     }
 
-    .order-total h3 {
-        font-size: 24px;
+    .order-total-large h2 {
+        font-size: 28px;
+        text-align: left;
     }
 
-    .status-badges {
+    .status-badges-row {
         flex-wrap: wrap;
     }
 
-    .item-detail {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-    }
-
-    .item-qty,
-    .item-price {
-        margin: 0;
-    }
-
-    .order-actions {
+    .order-actions-row {
         flex-direction: column;
     }
 
-    .cancel-btn,
-    .view-details-btn {
+    .view-details-btn-blue,
+    .track-order-btn-green {
         width: 100%;
         padding: 15px;
     }
@@ -362,7 +370,7 @@
         padding: 10px;
     }
 
-    .order-card {
+    .order-card-summary {
         padding: 15px;
     }
 
@@ -370,11 +378,11 @@
         font-size: 20px;
     }
 
-    .order-info h3 {
+    .order-id-blue {
         font-size: 16px;
     }
 
-    .order-total h3 {
-        font-size: 20px;
+    .order-total-large h2 {
+        font-size: 24px;
     }
 }

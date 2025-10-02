@@ -1,34 +1,38 @@
 package com.kovai.kovai_stories.model;
 
 import lombok.Data;
-import java.time.Instant;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 import java.util.List;
 
 @Data
+@Document(collection = "orders")
 public class Order {
+    @Id
     private String id;
     private String userId;
+    
+    @Field("items")
     private List<OrderItem> items;
+    
     private double total;
-    private String status;
-    private Instant createdAt;
-    private Instant updatedAt;
+    private OrderStatus status;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     private String paymentStatus;
-
-    // ✅ ADD - New fields for enhanced functionality (won't break existing)
     private String customerName;
     private String customerEmail; 
     private String customerPhone;
     private String shippingAddress;
     private BigDecimal totalAmount;
     private PaymentMethod paymentMethod;
-    private LocalDateTime orderDate;
-    private User user; // For JPA compatibility
-    private List<OrderItem> orderItems; // Alternative name
+    private List<OrderItem> orderItems; // Keep for compatibility
 
-    // ✅ ADD - Enums for better structure
+    // ✅ Enums for better structure
     public enum OrderStatus {
         PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
     }
@@ -37,55 +41,59 @@ public class Order {
         COD, ONLINE, UPI
     }
     
-    // ✅ ADD - Helper methods for backward compatibility
-    public void setUser(User user) {
-        this.user = user;
-        if (user != null) {
-            this.userId = user.getId().toString();
-        }
-    }
-    
-    public User getUser() {
-        return this.user;
-    }
-    
+    // ✅ FIXED - Helper methods for compatibility without conflicts
     public void setOrderItems(List<OrderItem> orderItems) {
         this.orderItems = orderItems;
-        this.items = orderItems; // Keep both for compatibility
+        this.items = orderItems; // Keep both synchronized
     }
     
     public List<OrderItem> getOrderItems() {
         return this.orderItems != null ? this.orderItems : this.items;
     }
     
+    // ✅ FIXED - Remove conflicting setters
     public void setTotalAmount(BigDecimal amount) {
         this.totalAmount = amount;
-        this.total = amount.doubleValue(); // Keep both for compatibility
+        if (amount != null) {
+            this.total = amount.doubleValue();
+        }
     }
     
     public BigDecimal getTotalAmount() {
         return this.totalAmount != null ? this.totalAmount : BigDecimal.valueOf(this.total);
     }
     
-    public void setCreatedAt(LocalDateTime dateTime) {
-        this.orderDate = dateTime;
-        this.createdAt = dateTime != null ? dateTime.atZone(java.time.ZoneOffset.UTC).toInstant() : null;
-    }
-    
-    public void setUpdatedAt(LocalDateTime dateTime) {
-        this.updatedAt = dateTime != null ? dateTime.atZone(java.time.ZoneOffset.UTC).toInstant() : null;
-    }
-    
-    // Convert string status to enum
+    // ✅ FIXED - Simplified status handling
     public void setStatus(OrderStatus status) {
-        this.status = status.name();
+        this.status = status;
     }
     
-    public OrderStatus getStatusEnum() {
-        try {
-            return OrderStatus.valueOf(this.status);
-        } catch (Exception e) {
-            return OrderStatus.PENDING;
+    public void setStatus(String statusStr) {
+        if (statusStr != null) {
+            try {
+                this.status = OrderStatus.valueOf(statusStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                this.status = OrderStatus.PENDING;
+            }
+        }
+    }
+    
+    public String getStatusString() {
+        return this.status != null ? this.status.name() : "PENDING";
+    }
+    
+    // ✅ FIXED - Payment method handling
+    public void setPaymentMethod(PaymentMethod method) {
+        this.paymentMethod = method;
+    }
+    
+    public void setPaymentMethod(String methodStr) {
+        if (methodStr != null) {
+            try {
+                this.paymentMethod = PaymentMethod.valueOf(methodStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                this.paymentMethod = PaymentMethod.COD;
+            }
         }
     }
 }

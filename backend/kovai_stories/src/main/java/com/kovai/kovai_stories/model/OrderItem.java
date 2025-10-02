@@ -1,50 +1,35 @@
 package com.kovai.kovai_stories.model;
 
 import lombok.Data;
-import java.math.BigDecimal;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class OrderItem {
+    @Field("id")
     private String id;
+    
+    @Field("productId")
     private String productId;
-    private int quantity;
-    private double price;
+    
+    @Field("productName")
     private String productName;
     
-    // ✅ ADD - New fields for enhanced functionality
-    private Product product; // For JPA-style access
-    private Order order; // For JPA-style access
-    private BigDecimal priceDecimal;
+    @Field("quantity")
+    private int quantity;
+    
+    @Field("price")
+    private double price;
+    
+    @Field("size")
     private String size;
+    
+    @Field("color")
     private String color;
     
-    // ✅ ADD - Helper methods for compatibility
-    public void setProduct(Product product) {
-        this.product = product;
-        if (product != null) {
-            this.productId = product.getId().toString();
-            this.productName = product.getTitle();
-        }
-    }
-    
-    public Product getProduct() {
-        return this.product;
-    }
-    
-    public void setOrder(Order order) {
-        this.order = order;
-    }
-    
-    public Order getOrder() {
-        return this.order;
-    }
-    
-    public void setPrice(BigDecimal price) {
-        this.priceDecimal = price;
-        this.price = price.doubleValue();
-    }
-    
-    public BigDecimal getPriceDecimal() {
-        return this.priceDecimal != null ? this.priceDecimal : BigDecimal.valueOf(this.price);
-    }
+    // ✅ Optional - Reference to full product (don't save this, just for processing)
+    private transient Product product;
 }
