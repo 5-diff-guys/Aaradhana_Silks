@@ -1,5 +1,6 @@
 import React from 'react';
 import { Eye, Mail, XCircle } from 'lucide-react';
+import '../../../styles/UserManagement.css';
 
 const UserTable = ({ users }) => {
   return (

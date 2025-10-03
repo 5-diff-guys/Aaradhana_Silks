@@ -6,6 +6,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -16,6 +19,7 @@ import java.util.List;
 
 @Configuration
 @EnableMethodSecurity
+@EnableWebSecurity
 public class SecurityConfig {
 
     @Autowired
@@ -29,11 +33,15 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // ✅ Allow specific public endpoints first
                         .requestMatchers("/api/users/login", "/api/users/create").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/login").permitAll()
+                        .requestMatchers("/api/admin/**").permitAll()
                         // ✅ Allow read operations on products (GET, POST for byIds)
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/products/byIds").permitAll()
                         .requestMatchers("/api/dashboard/stats").permitAll()
+                        // ✅ IMPORTANT - Allow admin endpoints for authenticated admins
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")  // This line is crucial
                         // ✅ Allow admin to get all users
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                         // ⚠️ All other requests require authentication (including cart operations)
@@ -58,5 +66,11 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", config);
 
         return new CorsFilter(source);
+    }
+
+    // Password encoder bean
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

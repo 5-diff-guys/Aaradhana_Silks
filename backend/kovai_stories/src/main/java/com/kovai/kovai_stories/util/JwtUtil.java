@@ -21,17 +21,20 @@ public class JwtUtil {
         return Jwts.builder()
                 .setSubject(user.getId())           // use user ID as subject
                 .claim("email", user.getEmail())    // custom claim
+                .claim("role", "USER")              // Add USER role for regular users
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(key)
                 .compact();
     }
 
+    // ✅ FIXED - Generate token from Admin object with proper role
     public static String generateToken(Admin admin) {
         return Jwts.builder()
                 .setSubject(admin.getId())
                 .claim("email", admin.getEmail())
-                .claim("role", admin.getRole()) // Optional: add role claim
+                .claim("role", "ADMIN")             // Force ADMIN role for admin tokens
+                .claim("name", admin.getName())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(key)
@@ -58,7 +61,7 @@ public class JwtUtil {
                     .getBody()
                     .get("role", String.class);
         } catch (Exception e) {
-            return null; // No role claim (regular user token)
+            return "USER"; // Default to USER if no role claim
         }
     }
 

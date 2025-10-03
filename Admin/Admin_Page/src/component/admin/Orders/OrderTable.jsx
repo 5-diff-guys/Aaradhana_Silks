@@ -1,5 +1,6 @@
 import React from 'react';
 import { Eye, CheckCircle, Download } from 'lucide-react';
+import '../../../styles/OrderManagement.css'; 
 
 const OrderTable = ({ orders }) => {
   return (

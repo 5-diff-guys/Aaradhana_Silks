@@ -9,6 +9,7 @@ import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -262,6 +263,34 @@ public class OrderController {
             System.err.println("Error fetching order: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.badRequest().build();
+        }
+    }
+    
+    @PutMapping("/{orderId}/update-payment-status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> updatePaymentStatus(
+        @PathVariable String orderId,
+        @RequestBody Map<String, String> request
+    ) {
+        try {
+            String newStatus = request.get("paymentStatus");
+            String remarks = request.get("remarks");
+            
+            Optional<Order> orderOpt = orderRepository.findById(orderId);
+            if (orderOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            Order order = orderOpt.get();
+            order.setPaymentStatus(newStatus);
+            order.setUpdatedAt(LocalDateTime.now());
+            
+            Order updatedOrder = orderRepository.save(order);
+            
+            return ResponseEntity.ok(updatedOrder);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "Failed to update payment status"));
         }
     }
     

@@ -1,5 +1,6 @@
 import React from 'react';
 import { TrendingUp, Package } from 'lucide-react';
+import '../../../styles/Dashboard.css';
 
 const RecentActivity = ({ products, orders }) => {
   return (

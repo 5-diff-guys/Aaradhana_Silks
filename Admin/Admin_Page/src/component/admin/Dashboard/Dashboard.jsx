@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import '../../../styles/Dashboard.css';
 
 const admin = JSON.parse(localStorage.getItem('admin'));
 

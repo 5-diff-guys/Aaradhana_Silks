@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ProductForm from './ProductForm';
 import Modal from '../../../shared/Modal';
+import '../../../styles/ProductManagement.css';
 
 const ProductManagement = () => {
   const [products, setProducts] = useState([]);
@@ -88,17 +89,65 @@ const ProductManagement = () => {
     }
   };
 
-  const handleDiscountChange = (id, discount) => {
-    // Update in backend
-    fetch(`http://localhost:8089/api/products/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ discount }) // send only the changed field or the whole product object as needed
-    })
-      .then(res => res.json())
-      .then(updatedProduct => {
-        setProducts(products.map(p => p.id === id ? { ...p, discount: updatedProduct.discount } : p));
+  const handleDiscountChange = async (productId, discount) => {
+    try {
+      const token = localStorage.getItem("token");
+      
+      // ✅ Debug: Check if token exists
+      if (!token) {
+        alert('No authentication token found. Please login again.');
+        return;
+      }
+
+      console.log('Token:', token); // Debug log
+      console.log('Product ID:', productId); // Debug log
+      console.log('Discount:', discount); // Debug log
+
+      const response = await fetch(`http://localhost:8089/api/products/${productId}/discount`, {
+        method: 'PUT',
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ discount: discount })
       });
+
+      // ✅ Better error handling
+      if (response.status === 403) {
+        alert('Access denied. Admin privileges required.');
+        return;
+      }
+
+      if (response.status === 401) {
+        alert('Session expired. Please login again.');
+        // Redirect to login
+        localStorage.removeItem('token');
+        localStorage.removeItem('admin');
+        window.location.href = '/admin/login';
+        return;
+      }
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(`Server error: ${errorData}`);
+      }
+
+      const result = await response.json();
+      console.log('Success:', result);
+
+      // Update local state
+      setProducts(products.map(product => 
+        product.id === productId 
+          ? { ...product, discount: discount }
+          : product
+      ));
+
+      alert(`Discount updated successfully!`);
+
+    } catch (error) {
+      console.error('Error updating discount:', error);
+      alert('Failed to update discount: ' + error.message);
+    }
   };
   
   return (

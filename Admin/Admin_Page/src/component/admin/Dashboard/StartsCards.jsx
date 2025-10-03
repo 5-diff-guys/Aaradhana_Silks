@@ -1,5 +1,6 @@
 import React from 'react';
 import { DollarSign, Package, Users, ShoppingCart, AlertTriangle } from 'lucide-react';
+import '../../../styles/Dashboard.css';
 
 const StatsCards = ({ stats }) => {
   return (
