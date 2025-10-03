@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -170,7 +171,7 @@ public class AdminController {
         try {
             List<Order> allOrders = orderRepository.findAll();
             System.out.println("Processing " + allOrders.size() + " orders for user summary");
-
+            
             // Group orders by customer email
             Map<String, List<Order>> ordersByCustomer = new HashMap<>();
             for (Order order : allOrders) {
@@ -179,52 +180,161 @@ public class AdminController {
                     ordersByCustomer.computeIfAbsent(customerEmail, k -> new ArrayList<>()).add(order);
                 }
             }
-
+            
             // Create summary for each customer
             List<Map<String, Object>> usersSummary = new ArrayList<>();
             for (Map.Entry<String, List<Order>> entry : ordersByCustomer.entrySet()) {
                 String customerEmail = entry.getKey();
                 List<Order> customerOrders = entry.getValue();
-
+                
                 // Calculate totals
                 int totalOrders = customerOrders.size();
                 double totalAmount = customerOrders.stream()
-                        .mapToDouble(Order::getTotal)
-                        .sum();
-
+                    .mapToDouble(Order::getTotal)
+                    .sum();
+                
                 long pendingOrders = customerOrders.stream()
-                        .filter(order -> "PENDING".equals(order.getPaymentStatus()))
-                        .count();
-
-                // Get customer name from first order
-                String customerName = customerOrders.get(0).getCustomerName();
-
+                    .filter(order -> "PENDING".equals(order.getPaymentStatus()))
+                    .count();
+                
+                // Get customer details from most recent order
+                Order latestOrder = customerOrders.stream()
+                    .max((o1, o2) -> {
+                        if (o1.getCreatedAt() == null) return -1;
+                        if (o2.getCreatedAt() == null) return 1;
+                        return o1.getCreatedAt().compareTo(o2.getCreatedAt());
+                    })
+                    .orElse(customerOrders.get(0));
+                
+                String customerName = latestOrder.getCustomerName();
+                String customerPhone = latestOrder.getCustomerPhone();
+                String shippingAddress = latestOrder.getShippingAddress();
+                
                 // Get last order date
                 LocalDateTime lastOrderDate = customerOrders.stream()
-                        .map(Order::getCreatedAt)
-                        .filter(Objects::nonNull)
-                        .max(LocalDateTime::compareTo)
-                        .orElse(null);
-
+                    .map(Order::getCreatedAt)
+                    .filter(Objects::nonNull)
+                    .max(LocalDateTime::compareTo)
+                    .orElse(null);
+                
                 Map<String, Object> summary = new HashMap<>();
                 summary.put("customerEmail", customerEmail);
                 summary.put("customerName", customerName != null ? customerName : "N/A");
+                summary.put("customerPhone", customerPhone != null ? customerPhone : "N/A");
+                summary.put("shippingAddress", shippingAddress != null ? shippingAddress : "N/A");
                 summary.put("totalOrders", totalOrders);
                 summary.put("totalAmount", totalAmount);
                 summary.put("pendingOrders", pendingOrders);
-                summary.put("pendingPayments", pendingOrders); // Same as pending orders for now
+                summary.put("pendingPayments", pendingOrders);
                 summary.put("lastOrderDate", lastOrderDate);
-
+                
                 usersSummary.add(summary);
             }
-
+            
             System.out.println("Generated summary for " + usersSummary.size() + " customers");
             return ResponseEntity.ok(usersSummary);
-
+            
         } catch (Exception e) {
             System.err.println("Error fetching users summary: " + e.getMessage());
             e.printStackTrace();
-            return ResponseEntity.ok(new ArrayList<>()); // Return empty list instead of error
+            return ResponseEntity.ok(new ArrayList<>());
+        }
+    }
+
+    // Add this method to your existing AdminController
+
+    @GetMapping("/user-orders/email/{email}")
+    public ResponseEntity<Map<String, Object>> getUserOrdersByEmail(@PathVariable String email) {
+        try {
+            List<Order> allOrders = orderRepository.findAll();
+            List<Order> userOrders = allOrders.stream()
+                .filter(order -> email.equals(order.getCustomerEmail()))
+                .sorted((o1, o2) -> {
+                    if (o1.getCreatedAt() == null) return 1;
+                    if (o2.getCreatedAt() == null) return -1;
+                    return o2.getCreatedAt().compareTo(o1.getCreatedAt());
+                })
+                .collect(Collectors.toList());
+
+            double totalAmount = userOrders.stream()
+                .mapToDouble(order -> {
+                    Double total = order.getTotal();
+                    return total != null ? total : 0.0;
+                })
+                .sum();
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("orders", userOrders);
+            response.put("totalOrders", userOrders.size());
+            response.put("totalAmount", totalAmount);
+            response.put("customerEmail", email);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "Failed to fetch user orders: " + e.getMessage()));
+        }
+    }
+
+    @PutMapping("/user-orders/{orderId}/payment-status")
+    public ResponseEntity<?> updateUserOrderPaymentStatus(
+        @PathVariable String orderId,
+        @RequestBody Map<String, String> request
+    ) {
+        try {
+            Optional<Order> orderOpt = orderRepository.findById(orderId);
+            if (orderOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            Order order = orderOpt.get();
+            String newStatus = request.get("paymentStatus");
+            String remarks = request.get("remarks");
+
+            order.setPaymentStatus(newStatus);
+            order.setUpdatedAt(LocalDateTime.now());
+
+            orderRepository.save(order);
+
+            return ResponseEntity.ok(Map.of(
+                "message", "Payment status updated successfully",
+                "orderId", orderId,
+                "newStatus", newStatus
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "Failed to update payment status"));
+        }
+    }
+
+    @PutMapping("/user-orders/{orderId}/order-status")
+    public ResponseEntity<?> updateUserOrderStatus(
+        @PathVariable String orderId,
+        @RequestBody Map<String, String> request
+    ) {
+        try {
+            Optional<Order> orderOpt = orderRepository.findById(orderId);
+            if (orderOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            Order order = orderOpt.get();
+            String newStatus = request.get("orderStatus");
+            String remarks = request.get("remarks");
+
+            order.setStatus(Order.OrderStatus.valueOf(newStatus));
+            order.setUpdatedAt(LocalDateTime.now());
+
+            orderRepository.save(order);
+
+            return ResponseEntity.ok(Map.of(
+                "message", "Order status updated successfully",
+                "orderId", orderId,
+                "newStatus", newStatus
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "Failed to update order status"));
         }
     }
 }

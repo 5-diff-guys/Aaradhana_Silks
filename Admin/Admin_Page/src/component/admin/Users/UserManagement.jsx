@@ -7,6 +7,7 @@ const UserManagement = () => {
   const [usersWithOrders, setUsersWithOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedUser, setSelectedUser] = useState(null); // ✅ ADD THIS
 
   useEffect(() => {
     testAuthentication();
@@ -107,6 +108,31 @@ const UserManagement = () => {
     }
   };
 
+  // ✅ ADD THIS FUNCTION
+  const handleViewOrders = (user) => {
+    setSelectedUser({
+      email: user.customerEmail,
+      name: user.customerName,
+      ...user
+    });
+  };
+
+  // ✅ ADD THIS FUNCTION
+  const handleBackToUsers = () => {
+    setSelectedUser(null);
+  };
+
+  // ✅ CONDITIONAL RENDERING
+  if (selectedUser) {
+    return (
+      <UserOrderHistory
+        userEmail={selectedUser.email}
+        userName={selectedUser.name}
+        onBack={handleBackToUsers}
+      />
+    );
+  }
+
   if (loading) {
     return (
       <div className="loading-container">
@@ -167,14 +193,26 @@ const UserManagement = () => {
               <tbody>
                 {usersWithOrders.map((user, index) => (
                   <tr key={index}>
-                    <td>{user.customerName || 'N/A'}</td>
-                    <td>{user.totalOrders}</td>
-                    <td>₹{user.totalAmount?.toFixed(2) || '0.00'}</td>
-                    <td>{user.pendingOrders || 0}</td>
-                    <td>{user.pendingPayments || 0}</td>
-                    <td>{user.lastOrderDate ? new Date(user.lastOrderDate).toLocaleDateString() : 'N/A'}</td>
                     <td>
-                      <button className="btn btn-primary">View Orders</button>
+                      <div className="customer-info">
+                        <div className="customer-name">{user.customerName || 'N/A'}</div>
+                        <div className="customer-email">{user.customerEmail}</div>
+                      </div>
+                    </td>
+                    <td className="orders-count">{user.totalOrders}</td>
+                    <td className="amount-spent">₹{user.totalAmount?.toFixed(2) || '0.00'}</td>
+                    <td className="pending-orders">{user.pendingOrders || 0}</td>
+                    <td className="pending-payments">{user.pendingPayments || 0}</td>
+                    <td className="last-order">
+                      {user.lastOrderDate ? new Date(user.lastOrderDate).toLocaleDateString() : 'N/A'}
+                    </td>
+                    <td className="actions-cell">
+                      <button 
+                        className="btn btn-primary view-orders-btn"
+                        onClick={() => handleViewOrders(user)}
+                      >
+                        View Orders
+                      </button>
                     </td>
                   </tr>
                 ))}

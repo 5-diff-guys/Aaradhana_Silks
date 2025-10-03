@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Package, CreditCard, Edit, Check, X } from 'lucide-react';
+import { ArrowLeft, Package, CreditCard, User, Phone, MapPin } from 'lucide-react';
 import '../../../styles/UserOrderHistory.css';
 
 const UserOrderHistory = ({ userEmail, userName, onBack }) => {
   const [orders, setOrders] = useState([]);
-  const [userSummary, setUserSummary] = useState({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [userDetails, setUserDetails] = useState(null); // ✅ ADD THIS
 
   useEffect(() => {
-    if (userEmail) {
-      fetchUserOrders();
-    }
+    fetchUserOrders();
   }, [userEmail]);
 
   const fetchUserOrders = async () => {
@@ -18,249 +19,222 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
       setLoading(true);
       const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:8089/api/admin/user-orders/email/${encodeURIComponent(userEmail)}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setOrders(data.orders || []);
+      setTotalOrders(data.totalOrders || 0);
+      setTotalAmount(data.totalAmount || 0);
       
-      if (response.ok) {
-        const data = await response.json();
-        setOrders(data.orders);
-        setUserSummary({
-          totalOrders: data.totalOrders,
-          totalAmount: data.totalAmount,
-          customerEmail: data.customerEmail
+      // ✅ SET USER DETAILS FROM FIRST ORDER
+      if (data.orders && data.orders.length > 0) {
+        const firstOrder = data.orders[0];
+        setUserDetails({
+          name: firstOrder.customerName,
+          email: firstOrder.customerEmail,
+          phone: firstOrder.customerPhone,
+          address: firstOrder.shippingAddress
         });
       }
+      
+      setError(null);
     } catch (error) {
       console.error('Error fetching user orders:', error);
-      alert('Error fetching user orders: ' + error.message);
+      setError(error.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // ADMIN UPDATES PAYMENT STATUS - THIS IS THE KEY FUNCTION
-  const updatePaymentStatus = async (orderId, newStatus) => {
-    const remarks = prompt(`Enter remarks for updating payment status to ${newStatus}:`);
-    
+  const handlePaymentStatusChange = async (orderId, newStatus) => {
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:8089/api/admin/user-orders/${orderId}/payment-status`, {
         method: 'PUT',
         headers: {
+          'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          paymentStatus: newStatus,
-          remarks: remarks || ''
-        })
+        body: JSON.stringify({ paymentStatus: newStatus }),
       });
 
       if (response.ok) {
-        alert('Payment status updated successfully!');
-        fetchUserOrders(); // Refresh orders
+        // Refresh orders after update
+        fetchUserOrders();
       } else {
-        const error = await response.json();
-        alert('Error: ' + error.error);
+        console.error('Failed to update payment status');
       }
     } catch (error) {
       console.error('Error updating payment status:', error);
-      alert('Error updating payment status');
-    }
-  };
-
-  // ADMIN UPDATES ORDER STATUS - THIS IS THE KEY FUNCTION
-  const updateOrderStatus = async (orderId, newStatus) => {
-    const remarks = prompt(`Enter remarks for updating order status to ${newStatus}:`);
-    
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:8089/api/admin/user-orders/${orderId}/order-status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          orderStatus: newStatus,
-          remarks: remarks || ''
-        })
-      });
-
-      if (response.ok) {
-        alert('Order status updated successfully!');
-        fetchUserOrders(); // Refresh orders
-      } else {
-        const error = await response.json();
-        alert('Error: ' + error.error);
-      }
-    } catch (error) {
-      console.error('Error updating order status:', error);
-      alert('Error updating order status');
-    }
-  };
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR'
-    }).format(amount || 0);
-  };
-
-  const getStatusBadgeClass = (status, type) => {
-    const baseClass = `status-badge ${type}-status`;
-    
-    switch (status?.toLowerCase()) {
-      case 'pending': return `${baseClass} status-pending`;
-      case 'processing': return `${baseClass} status-processing`;
-      case 'shipped': return `${baseClass} status-shipped`;
-      case 'delivered': return `${baseClass} status-delivered`;
-      case 'completed': return `${baseClass} status-completed`;
-      case 'failed': return `${baseClass} status-failed`;
-      case 'cancelled': return `${baseClass} status-cancelled`;
-      default: return `${baseClass} status-unknown`;
     }
   };
 
   if (loading) {
-    return <div className="loading">Loading user orders...</div>;
+    return (
+      <div className="user-order-history-container">
+        <div className="loading">Loading orders...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="user-order-history-container">
+        <div className="error">Error: {error}</div>
+        <button onClick={onBack} className="back-button">
+          <ArrowLeft size={20} />
+          Back to Users
+        </button>
+      </div>
+    );
   }
 
   return (
     <div className="user-order-history-container">
-      {/* Header */}
-      <div className="user-order-header">
-        <button onClick={onBack} className="back-btn">
+      {/* ✅ SIMPLE HEADER WITHOUT USER DETAILS */}
+      <div className="header">
+        <button onClick={onBack} className="back-button">
           <ArrowLeft size={20} />
           Back to Users
         </button>
-        
-        <div className="user-info">
-          <h2>{userName}'s Orders</h2>
-          <p className="user-email">{userEmail}</p>
+        <div className="page-title">
+          <h2>Order Management</h2>
         </div>
       </div>
 
-      {/* Summary */}
-      <div className="user-summary-cards">
-        <div className="summary-card">
-          <div className="card-content">
-            <h3>Total Orders</h3>
-            <p className="summary-number">{userSummary.totalOrders}</p>
+      {/* ✅ USER DETAILS CARD */}
+      {userDetails && (
+        <div className="user-details-card">
+          <div className="user-details-header">
+            <User className="user-icon" />
+            <h3>Customer Information</h3>
           </div>
+          <div className="user-details-content">
+            <div className="detail-row">
+              <User size={16} />
+              <span className="detail-label">Name:</span>
+              <span className="detail-value">{userDetails.name || 'N/A'}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Email:</span>
+              <span className="detail-value">{userDetails.email}</span>
+            </div>
+            <div className="detail-row">
+              <Phone size={16} />
+              <span className="detail-label">Phone:</span>
+              <span className="detail-value">{userDetails.phone || 'N/A'}</span>
+            </div>
+            <div className="detail-row">
+              <MapPin size={16} />
+              <span className="detail-label">Address:</span>
+              <span className="detail-value">{userDetails.address || 'N/A'}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Summary Cards */}
+      <div className="summary-cards">
+        <div className="summary-card">
           <Package className="card-icon" />
-        </div>
-        
-        <div className="summary-card">
           <div className="card-content">
-            <h3>Total Spent</h3>
-            <p className="summary-number">{formatCurrency(userSummary.totalAmount)}</p>
+            <h3>TOTAL ORDERS</h3>
+            <p className="card-value">{totalOrders}</p>
           </div>
+        </div>
+        <div className="summary-card">
           <CreditCard className="card-icon" />
+          <div className="card-content">
+            <h3>TOTAL SPENT</h3>
+            <p className="card-value">₹{totalAmount.toFixed(2)}</p>
+          </div>
         </div>
       </div>
 
-      {/* Orders Table - WITH ADMIN CONTROLS */}
-      <div className="user-orders-table-section">
+      {/* Orders Table */}
+      <div className="orders-section">
         <h3>Order History & Management</h3>
         
-        <div className="orders-table-container">
-          <table className="orders-table">
-            <thead>
-              <tr>
-                <th>Order #</th>
-                <th>Date</th>
-                <th>Items</th>
-                <th>Amount</th>
-                <th>Order Status</th>
-                <th>Payment Status</th>
-                <th>Payment Method</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.length === 0 ? (
+        {orders.length === 0 ? (
+          <div className="no-orders">
+            <Package size={48} />
+            <p>No orders found</p>
+          </div>
+        ) : (
+          <div className="orders-table-container">
+            <table className="orders-table">
+              <thead>
                 <tr>
-                  <td colSpan="8" className="no-orders">No orders found</td>
+                  <th>ORDER #</th>
+                  <th>DATE</th>
+                  <th>ITEMS</th>
+                  <th>AMOUNT</th>
+                  <th>ORDER STATUS</th>
+                  <th>PAYMENT STATUS</th>
+                  <th>PAYMENT METHOD</th>
+                  <th>ACTIONS</th>
                 </tr>
-              ) : (
-                orders.map(order => (
+              </thead>
+              <tbody>
+                {orders.map((order) => (
                   <tr key={order.id}>
-                    <td className="order-number">
-                      <strong>#{order.orderNumber || order.id.slice(-8)}</strong>
+                    <td className="order-id-cell">#{order.id?.substring(0, 8) || 'N/A'}</td>
+                    <td className="date-cell">
+                      {order.createdAt 
+                        ? new Date(order.createdAt).toLocaleDateString('en-GB')
+                        : 'N/A'
+                      }
                     </td>
-                    <td className="order-date">
-                      {new Date(order.createdAt).toLocaleDateString('en-IN')}
-                    </td>
-                    <td className="order-items">
-                      <span className="items-count">{order.items?.length || 0} items</span>
-                    </td>
-                    <td className="order-amount">
-                      <strong>{formatCurrency(order.totalAmount)}</strong>
-                    </td>
-                    
-                    {/* ADMIN CAN CHANGE ORDER STATUS */}
-                    <td className="order-status-cell">
-                      <select
-                        value={order.orderStatus}
-                        onChange={(e) => updateOrderStatus(order.id, e.target.value)}
-                        className={getStatusBadgeClass(order.orderStatus, 'order')}
-                      >
-                        <option value="PENDING">Pending</option>
-                        <option value="PROCESSING">Processing</option>
-                        <option value="SHIPPED">Shipped</option>
-                        <option value="DELIVERED">Delivered</option>
-                        <option value="CANCELLED">Cancelled</option>
-                      </select>
-                    </td>
-                    
-                    {/* ADMIN CAN CHANGE PAYMENT STATUS */}
-                    <td className="payment-status-cell">
-                      <select
-                        value={order.paymentStatus}
-                        onChange={(e) => updatePaymentStatus(order.id, e.target.value)}
-                        className={getStatusBadgeClass(order.paymentStatus, 'payment')}
-                      >
-                        <option value="PENDING">Pending</option>
-                        <option value="COMPLETED">Completed</option>
-                        <option value="FAILED">Failed</option>
-                        <option value="REFUNDED">Refunded</option>
-                      </select>
-                    </td>
-                    
-                    <td className="payment-method">
-                      <span className={`method-badge ${order.paymentMethod?.toLowerCase()}`}>
-                        {order.paymentMethod}
+                    <td className="items-cell">{order.items?.length || 0} items</td>
+                    <td className="amount-cell">₹{order.total?.toFixed(2) || '0.00'}</td>
+                    <td className="status-cell">
+                      <span className="status-badge confirmed">
+                        {order.status || 'CONFIRMED'}
                       </span>
                     </td>
-                    
-                    <td className="order-actions">
-                      {/* Quick Action Buttons */}
-                      {order.paymentStatus === 'PENDING' && (
-                        <>
-                          <button
-                            onClick={() => updatePaymentStatus(order.id, 'COMPLETED')}
-                            className="quick-action-btn success-btn"
-                            title="Mark Payment Complete"
-                          >
-                            <Check size={12} />
-                          </button>
-                          <button
-                            onClick={() => updatePaymentStatus(order.id, 'FAILED')}
-                            className="quick-action-btn danger-btn"
-                            title="Mark Payment Failed"
-                          >
-                            <X size={12} />
-                          </button>
-                        </>
+                    <td className="payment-status-cell">
+                      {order.paymentMethod === 'COD' ? (
+                        <select
+                          className={`payment-status-select ${order.paymentStatus?.toLowerCase() || 'pending'}`}
+                          value={order.paymentStatus || 'PENDING'}
+                          onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
+                        >
+                          <option value="PENDING">PENDING</option>
+                          <option value="COMPLETED">COMPLETED</option>
+                          <option value="FAILED">FAILED</option>
+                        </select>
+                      ) : (
+                        <span className="status-badge completed">
+                          COMPLETED
+                        </span>
                       )}
                     </td>
+                    <td className="payment-method-cell">
+                      <span className="payment-method cod">
+                        {order.paymentMethod || 'COD'}
+                      </span>
+                    </td>
+                    <td className="actions-cell">
+                      <div className="action-buttons">
+                        <button className="btn-view" title="View Details">👁️</button>
+                        <button className="btn-edit" title="Edit Order">✏️</button>
+                      </div>
+                    </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

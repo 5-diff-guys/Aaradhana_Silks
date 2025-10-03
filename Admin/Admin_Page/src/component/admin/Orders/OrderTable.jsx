@@ -4,57 +4,80 @@ import '../../../styles/OrderManagement.css';
 
 const OrderTable = ({ orders }) => {
   return (
-    <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className="orders-table-container">
+      <table className="orders-table">
+        <thead>
           <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Products</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Products</th>
+            <th>Total</th>
+            <th>Payment Method</th>
+            <th>Payment Status</th>
+            <th>Order Status</th>
+            <th>Date</th>
+            <th>Actions</th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
+        <tbody>
           {orders.map(order => (
             <tr key={order.id}>
-              <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
-                #{order.id}
+              <td>
+                <a href="#" className="order-id">#{order.id}</a>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {order.customer}
+              <td>
+                <span className="customer-name">{order.customerName || 'N/A'}</span>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {order.products} items
+              <td>
+                <span className="products-count">{order.items?.length || 0} items</span>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                ${order.total}
+              <td>
+                <span className="total-amount">₹{order.total}</span>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap">
-                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                  order.status === 'completed' ? 'bg-green-100 text-green-800' :
-                  order.status === 'processing' ? 'bg-yellow-100 text-yellow-800' :
-                  order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
-                  'bg-gray-100 text-gray-800'
-                }`}>
+              <td>
+                <span className={`payment-method ${order.paymentMethod?.toLowerCase()}`}>
+                  {order.paymentMethod || 'N/A'}
+                </span>
+              </td>
+              <td>
+                {order.paymentMethod === 'COD' ? (
+                  <select
+                    className={`payment-status ${order.paymentStatus?.toLowerCase()}`}
+                    value={order.paymentStatus || 'PENDING'}
+                    onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
+                  >
+                    <option value="PENDING">Pending</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="FAILED">Failed</option>
+                  </select>
+                ) : (
+                  <span className={`payment-status ${order.paymentStatus?.toLowerCase() || 'completed'}`}>
+                    {order.paymentStatus || 'COMPLETED'}
+                  </span>
+                )}
+              </td>
+              <td>
+                <span className={`order-status ${order.status?.toLowerCase()}`}>
                   {order.status}
                 </span>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {order.date}
+              <td>
+                <span className="order-date">
+                  {new Date(order.createdAt).toLocaleDateString()}
+                </span>
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                <button className="text-blue-600 hover:text-blue-900">
-                  <Eye className="w-4 h-4" />
-                </button>
-                <button className="text-green-600 hover:text-green-900">
-                  <CheckCircle className="w-4 h-4" />
-                </button>
-                <button className="text-orange-600 hover:text-orange-900">
-                  <Download className="w-4 h-4" />
-                </button>
+              <td>
+                <div className="order-actions">
+                  <button className="action-btn view" title="View Details">
+                    <Eye className="w-4 h-4" />
+                  </button>
+                  <button className="action-btn edit" title="Edit Order">
+                    <CheckCircle className="w-4 h-4" />
+                  </button>
+                  <button className="action-btn download" title="Download Invoice">
+                    <Download className="w-4 h-4" />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
