@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
+import UserProfileDropdown from './UserProfileDropdown'; // ✅ Add this import
 import "../styles/nav.css";
 
 function Navbar() {
@@ -27,6 +28,8 @@ function Navbar() {
   const onLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("cart");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
     setUser(null);
     setMenuOpen(false);
     navigate("/");
@@ -43,23 +46,17 @@ function Navbar() {
       <div className="nav-right">
         <ul className="nav-links">
           <li><Link to="/home">HOME</Link></li>
-          <li><Link to="/whatsapp-cart">ORDER</Link></li>
+          <li><Link to="/whatsapp-cart">ORDER</Link></li> {/* ✅ Keep your WhatsApp cart link */}
           <li>
             <Link to="/cart">CART ({cart.length})</Link>
           </li>
-          {/* ✅ ADD My Orders link - only show when user is logged in */}
-          {user && (
-            <li>
-              <Link to="/my-orders" className="my-orders-link">My Orders</Link>
-            </li>
-          )}
         </ul>
+        
+        {/* ✅ Replace logout button with profile dropdown */}
         {user ? (
-          <button className="desktop-logout-btn" onClick={onLogout}>
-            LOGOUT
-          </button>
+          <UserProfileDropdown user={user} onLogout={onLogout} />
         ) : (
-          <Link to="/">Login</Link>
+          <Link to="/" className="desktop-login-btn">Login</Link>
         )}
       </div>
 
@@ -76,23 +73,27 @@ function Navbar() {
       {/* Mobile Menu */}
       <div className={`mobile-menu ${menuOpen ? "active" : ""}`}>
         <Link to="/home" onClick={() => setMenuOpen(false)}>HOME</Link>
-        <Link to="/whatsapp-cart" onClick={() => setMenuOpen(false)}>ORDER</Link>
+        <Link to="/whatsapp-cart" onClick={() => setMenuOpen(false)}>ORDER</Link> {/* ✅ Keep WhatsApp cart */}
         <Link to="/cart" onClick={() => setMenuOpen(false)}>
           CART ({cart.length})
         </Link>
-        {/* ✅ ADD My Orders link in mobile menu - only show when user is logged in */}
-        {user && (
-          <Link to="/my-orders" className="my-orders-link" onClick={() => setMenuOpen(false)}>
-            My Orders
-          </Link>
-        )}
+        
+        {/* ✅ Mobile menu options when logged in */}
         {user ? (
-          <button
-            className="logout-btn"
-            onClick={onLogout}
-          >
-            LOGOUT
-          </button>
+          <>
+            <Link to="/my-orders" onClick={() => setMenuOpen(false)}>
+              My Orders
+            </Link>
+            <Link to="/my-profile" onClick={() => setMenuOpen(false)}>
+              My Profile
+            </Link>
+            <button
+              className="logout-btn"
+              onClick={onLogout}
+            >
+              LOGOUT
+            </button>
+          </>
         ) : (
           <Link to="/" onClick={() => setMenuOpen(false)}>Login</Link>
         )}
