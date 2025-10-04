@@ -488,6 +488,25 @@
   background: #c0392b;
 }
 
+/* Product Rating */
+.product-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.reviews-count {
+  color: #666;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reviews-count:hover {
+  color: #e74c3c;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .product-detail-content {

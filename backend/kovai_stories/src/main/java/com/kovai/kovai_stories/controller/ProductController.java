@@ -1,7 +1,9 @@
 package com.kovai.kovai_stories.controller;
 
 import com.kovai.kovai_stories.model.Product;
+import com.kovai.kovai_stories.model.Review;
 import com.kovai.kovai_stories.repository.ProductRepository;
+import com.kovai.kovai_stories.repository.ReviewRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,9 @@ public class ProductController {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private ReviewRepository reviewRepository;
+
     // ✅ Get all products
    // @GetMapping
    // public ResponseEntity<List<Product>> getAllProducts() {
@@ -30,8 +35,23 @@ public class ProductController {
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductById(@PathVariable String id) {
         Optional<Product> product = productRepository.findById(id);
-        return product.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        if (product.isPresent()) {
+            Product prod = product.get();
+            
+            // Calculate review stats
+            List<Review> reviews = reviewRepository.findByProductIdOrderByCreatedAtDesc(id);
+            if (!reviews.isEmpty()) {
+                double avgRating = reviews.stream()
+                    .mapToInt(Review::getRating)
+                    .average()
+                    .orElse(0.0);
+                prod.setAverageRating(Math.round(avgRating * 10.0) / 10.0);
+                prod.setTotalReviews(reviews.size());
+            }
+            
+            return ResponseEntity.ok(prod);
+        }
+        return ResponseEntity.notFound().build();
     }
 
     // ✅ Get products by IDs (for cart functionality)

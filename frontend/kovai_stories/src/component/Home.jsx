@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "./nav";
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
+import StarRating from "../review_components/StarRating/StarRating";
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -84,6 +85,15 @@ const Home = () => {
                     <h3 onClick={() => navigate(`/product/${product.id}`)} className="product-title-clickable">{product.name}</h3>
                     <p className="product-brand">{product.brand}</p>
                     <p className="product-category">Category: {product.category}</p>
+                    
+                    {/* ADD RATING HERE */}
+                    <div className="product-rating">
+                      <StarRating rating={product.averageRating || 0} size="small" />
+                      <span className="reviews-count">
+                        ({product.totalReviews || 0})
+                      </span>
+                    </div>
+                    
                     <div className="product-price-section">
                       <span className="product-price">₹{product.price}</span>
                       <button className="view-details-btn" onClick={() => navigate(`/product/${product.id}`)}>

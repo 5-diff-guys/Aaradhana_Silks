@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import "../styles/productDetail.css";
+import StarRating from "../review_components/StarRating/StarRating";
+import ReviewDisplay from "../review_components/ReviewDisplay/ReviewDisplay";
 
 function ProductDetail() {
   const { id } = useParams();
@@ -190,7 +192,15 @@ function ProductDetail() {
           <div className="product-header">
             <h1 className="product-title">{product.name}</h1>
             <p className="product-category">{product.category}</p>
-            {product.brand && <p className="product-brand">Brand: {product.brand}</p>}
+            <p className="product-brand">{product.brand}</p>
+            
+            {/* ADD RATING HERE */}
+            <div className="product-rating">
+              <StarRating rating={product.averageRating || 0} size="medium" />
+              <span className="reviews-count">
+                ({product.totalReviews || 0} reviews)
+              </span>
+            </div>
           </div>
 
           <div className="product-price">
@@ -346,6 +356,9 @@ function ProductDetail() {
           </div>
         </div>
       </div>
+
+      {/* Reviews Section */}
+      <ReviewDisplay productId={product.id} />
 
       {/* Back Button */}
       <button

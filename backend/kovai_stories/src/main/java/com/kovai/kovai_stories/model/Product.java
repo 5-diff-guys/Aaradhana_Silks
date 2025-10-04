@@ -66,5 +66,26 @@ public class Product {
 
     @Field("__v")
     private Integer version;
+
+    // New fields for product ratings and reviews
+    private Double averageRating = 0.0;
+    private Integer totalReviews = 0;
+
+    // Getters and setters for new fields
+    public Double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(Double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public Integer getTotalReviews() {
+        return totalReviews;
+    }
+
+    public void setTotalReviews(Integer totalReviews) {
+        this.totalReviews = totalReviews;
+    }
 }
 
