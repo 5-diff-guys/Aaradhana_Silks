@@ -183,6 +183,158 @@ body {
   }
 }
 
+/* ====== SEARCH SECTION ====== */
+.home-search-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 60px 20px 40px 20px;
+  margin-top: 60px; /* Account for navbar */
+  color: white;
+  text-align: center;
+}
+
+.search-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.search-header p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin-bottom: 40px;
+}
+
+.quick-search-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.search-input-wrapper {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.quick-search-input {
+  width: 100%;
+  padding: 15px 60px 15px 20px;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  outline: none;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.search-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.quick-filters {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.category-filter {
+  padding: 10px 20px;
+  border: 2px solid white;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+.category-filter option {
+  color: #333;
+}
+
+.advanced-search-btn {
+  padding: 10px 25px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2px solid white;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.advanced-search-btn:hover {
+  background: white;
+  color: #667eea;
+}
+
+.search-results-info {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.clear-search-btn {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid white;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.clear-search-btn:hover {
+  background: white;
+  color: #667eea;
+}
+
+.no-products-message {
+  text-align: center;
+  padding: 80px 20px;
+  color: #666;
+}
+
+.no-products-message h3 {
+  font-size: 2rem;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.browse-all-btn {
+  padding: 15px 30px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: all 0.3s ease;
+}
+
+.browse-all-btn:hover {
+  background: #5a6fd8;
+  transform: translateY(-2px);
+}
+
 /* ====== RESPONSIVE BREAKPOINTS ====== */
 
 /* Tablets and small laptops */
@@ -211,6 +363,29 @@ body {
   .add-to-cart-btn {
     padding: 0.3rem 0.6rem; /* even smaller on tablets */
     font-size: 0.75rem;
+  }
+
+  .search-header h1 {
+    font-size: 2rem;
+  }
+
+  .search-header p {
+    font-size: 1rem;
+  }
+
+  .quick-filters {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .category-filter,
+  .advanced-search-btn {
+    width: 200px;
+  }
+
+  .search-results-info {
+    flex-direction: column;
+    text-align: center;
   }
 }
 
