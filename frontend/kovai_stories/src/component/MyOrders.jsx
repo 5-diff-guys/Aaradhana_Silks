@@ -169,18 +169,18 @@ const MyOrders = () => {
                                 </div>
 
                                 {/* Action Buttons */}
-                                <div className="order-actions-row">
+                                <div className="order-actions">
                                     <button 
-                                        className="view-details-btn-blue"
-                                        onClick={() => navigate(`/order-details/${order.id}`)}
+                                        onClick={() => navigate(`/order/${order.id}`)}
+                                        className="view-details-btn"
                                     >
                                         VIEW DETAILS
                                     </button>
                                     <button 
-                                        className="track-order-btn-green"
-                                        onClick={() => navigate(`/order-details/${order.id}`)}
+                                        onClick={() => navigate(`/track/${order.id}`)}
+                                        className="track-order-btn"
                                     >
-                                        TRACK ORDER
+                                        📍 TRACK ORDER
                                     </button>
                                 </div>
                             </div>

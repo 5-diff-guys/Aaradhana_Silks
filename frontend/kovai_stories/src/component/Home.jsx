@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./nav";
+import TrendingCarousel from "./TrendingCarousel"; // ✅ ADD THIS IMPORT ONLY
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
 import StarRating from "../review_components/StarRating/StarRating";
 
 const Home = () => {
   const [products, setProducts] = useState([]);
-  const [allProducts, setAllProducts] = useState([]); // Store all products
+  const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState(''); // Add search state
-  const [selectedCategory, setSelectedCategory] = useState('all'); // Add category filter
-  const [categories, setCategories] = useState([]); // Store categories
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [categories, setCategories] = useState([]);
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
@@ -88,7 +89,8 @@ const Home = () => {
     <>
       <Navbar />
       <div className="home">
-        {/* ADD SEARCH SECTION */}
+        
+        {/* ✅ KEEP YOUR EXISTING PURPLE SEARCH SECTION - NO CHANGES */}
         <div className="home-search-section">
           <div className="search-header">
             <h1>Discover Amazing Products</h1>
@@ -157,8 +159,15 @@ const Home = () => {
           )}
         </div>
 
+        {/* ✅ ADD CAROUSEL ONLY HERE - AFTER SEARCH SECTION */}
+        <TrendingCarousel products={allProducts} />
+        
+        {/* ✅ KEEP YOUR EXISTING MAIN CONTENT - NO CHANGES */}
         <div className="main-content">
-          {/* Show message if no products found */}
+          <div className="section-title">
+            <h2>All Products</h2>
+          </div>
+          
           {products.length === 0 && !loading ? (
             <div className="no-products-message">
               <h3>No products found</h3>
@@ -234,6 +243,7 @@ const Home = () => {
             </div>
           )}
         </div>
+        
       </div>
     </>
   );
