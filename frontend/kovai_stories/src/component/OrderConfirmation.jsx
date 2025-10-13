@@ -1,96 +1,78 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import Navbar from './nav';
 import '../styles/OrderConfirmation.css';
 
-const OrderConfirmation = ({ orderData, onClose }) => {
-    const navigate = useNavigate();
+const OrderConfirmation = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [orderData, setOrderData] = useState(null);
 
-    const formatDate = (dateString) => {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-IN', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    };
+  useEffect(() => {
+    const order = location.state?.order;
+    if (order) {
+      setOrderData(order);
+    } else {
+      // Redirect if no order data
+      navigate('/my-orders');
+    }
+  }, [location, navigate]);
 
-    const getPaymentMethodDisplay = (order) => {
-        if (order.paymentMethod === 'COD') return 'Cash on Delivery';
-        if (order.paymentMethod === 'ONLINE') return 'Online Payment';
-        return order.paymentMethod || 'Cash on Delivery';
-    };
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
 
-    const handleViewDetails = () => {
-        onClose();
-        navigate(`/order-details/${orderData.orderId}`);
-    };
+  const getPaymentMethodDisplay = (order) => {
+    if (order.paymentMethod === 'COD') return 'Cash on Delivery';
+    if (order.paymentMethod === 'ONLINE') return 'Online Payment';
+    return order.paymentMethod || 'Cash on Delivery';
+  };
 
-    const handleTrackOrder = () => {
-        onClose();
-        navigate(`/order-details/${orderData.orderId}`);
-    };
-
-    if (!orderData) return null;
-
+  if (!orderData) {
     return (
-        <div className="order-confirmation-overlay">
-            <div className="order-confirmation-modal">
-                <div className="confirmation-header">
-                    <h2>Order Placed Successfully!</h2>
-                    <button className="close-btn" onClick={onClose}>×</button>
-                </div>
-
-                <div className="order-summary-card">
-                    <div className="order-header">
-                        <h3 className="order-id">Order ID: {orderData.orderId}</h3>
-                        <span className="order-date">{formatDate(new Date())}</span>
-                    </div>
-
-                    <div className="order-total">
-                        <h3>₹{orderData.totalAmount}</h3>
-                    </div>
-
-                    <div className="status-badges">
-                        <span className="status-badge confirmed">CONFIRMED</span>
-                        <span className="payment-badge pending">PAYMENT: PENDING</span>
-                    </div>
-
-                    <div className="payment-info">
-                        <strong>Payment: </strong>
-                        <span>{getPaymentMethodDisplay(orderData)}</span>
-                        {orderData.paymentMethod === 'COD' && (
-                            <div className="cod-note">
-                                💰 Pay ₹{orderData.totalAmount} on delivery
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="items-summary">
-                        <strong>Items:</strong>
-                        {orderData.orderItems && orderData.orderItems.map((item, index) => (
-                            <div key={index} className="item-summary">
-                                {item.productName} ({item.selectedSize || 'S'}) - Qty: {item.quantity}
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="shipping-summary">
-                        <strong>Shipping to:</strong>
-                        <p>{orderData.customerName}, {orderData.shippingAddress}</p>
-                    </div>
-
-                    <div className="confirmation-actions">
-                        <button className="view-details-btn" onClick={handleViewDetails}>
-                            VIEW DETAILS
-                        </button>
-                        <button className="track-order-btn" onClick={handleTrackOrder}>
-                            TRACK ORDER
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <>
+        <Navbar />
+        <div className="loading">Loading order confirmation...</div>
+      </>
     );
+  }
+
+  return (
+    <>
+      <Navbar />
+      <div className="order-confirmation-container">
+        <div className="confirmation-card">
+          <div className="success-icon">✅</div>
+          <h1>Order Placed Successfully!</h1>
+          <p>Thank you for your order. We'll send you a confirmation email shortly.</p>
+          
+          <div className="order-summary">
+            <h3>Order Details</h3>
+            <div className="order-info">
+              <p><strong>Order ID:</strong> {orderData.id}</p>
+              <p><strong>Total Amount:</strong> ₹{orderData.total}</p>
+              <p><strong>Payment Method:</strong> {orderData.paymentMethod}</p>
+              <p><strong>Estimated Delivery:</strong> 3-5 business days</p>
+            </div>
+          </div>
+          
+          <div className="action-buttons">
+            <button onClick={() => navigate('/my-orders')} className="track-btn">
+              📦 View My Orders
+            </button>
+            <button onClick={() => navigate('/home')} className="continue-btn">
+              🛍️ Continue Shopping
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default OrderConfirmation;

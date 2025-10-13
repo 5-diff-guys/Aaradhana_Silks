@@ -16,6 +16,60 @@ document.addEventListener('DOMContentLoaded', () => {
         portfolioObserver.observe(card);
     });
 
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const closeMenuBtn = document.getElementById('close-menu-btn');
+    const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+
+    if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('translate-x-full');
+        });
+    }
+
+    if (closeMenuBtn && mobileMenu) {
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('translate-x-full');
+        });
+    }
+
+    // Close mobile menu when clicking a link
+    mobileMenuLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.add('translate-x-full');
+        });
+    });
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+            mobileMenu.classList.add('translate-x-full');
+        }
+    });
+
+    // Back to Top Button
+    const backToTopBtn = document.getElementById('back-to-top');
+    
+    if (backToTopBtn) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+                backToTopBtn.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                backToTopBtn.classList.remove('opacity-100', 'pointer-events-auto');
+                backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+
     // NEW: Scroll-Driven Split-Screen Animation
     const splitSection = document.getElementById('split-section');
     const splitLeft = document.getElementById('split-left');
@@ -35,17 +89,23 @@ document.addEventListener('DOMContentLoaded', () => {
         splitObserver.observe(splitSection);
 
         function handleSplitScroll() {
-    const sectionTop = splitSection.offsetTop;
-    const sectionHeight = splitSection.offsetHeight;
-    const scrollPos = window.scrollY;
+            const sectionTop = splitSection.offsetTop;
+            const sectionHeight = splitSection.offsetHeight;
+            const scrollPos = window.scrollY;
 
-    const scrollPercentage = Math.max(0, Math.min(1, (scrollPos - sectionTop + window.innerHeight / 2) / (sectionHeight)*2));
+            const scrollPercentage = Math.max(0, Math.min(1, (scrollPos - sectionTop + window.innerHeight / 2) / (sectionHeight)*2));
 
-    // Calculate the translation from the outside towards the center
-    const translateX = 50 - (50 * scrollPercentage);
-    splitLeft.style.transform = `translateX(-${translateX}%)`;
-    splitRight.style.transform = `translateX(${translateX}%)`;
-}
+            // Calculate the translation from the outside towards the center
+            // On mobile, disable the transform
+            if (window.innerWidth < 768) {
+                splitLeft.style.transform = 'translateX(0)';
+                splitRight.style.transform = 'translateX(0)';
+            } else {
+                const translateX = 50 - (50 * scrollPercentage);
+                splitLeft.style.transform = `translateX(-${translateX}%)`;
+                splitRight.style.transform = `translateX(${translateX}%)`;
+            }
+        }
     }
 
     // --- Card Stack Animation Logic (FROM PREVIOUS CODE) ---
@@ -108,57 +168,16 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCards();
     }
 
-    // --- "Who We Are" Carousel Logic (FROM PREVIOUS CODE) ---
-    const carouselData = [
-        {
-            title: "Vlogs",
-            text: "Dive into the stories of Coimbatore with our engaging video blogs. We capture the pulse of the city, one narrative at a time.",
-            color: "bg-blue-600"
-        },
-        {
-            title: "Industrial Podcasts",
-            text: "Gain insights from industry leaders in our exclusive podcasts. We explore innovation and business trends shaping Coimbatore's future.",
-            color: "bg-orange-600"
-        },
-        {
-            title: "Kovai News",
-            text: "Stay informed with local news that matters. From breaking stories to community highlights, we're your source for what's happening in Kovai.",
-            color: "bg-green-600"
-        },
-        {
-            title: "Entertainment Channel",
-            text: "Unwind with our curated entertainment channel. We bring you the best of local art, culture, and events to keep you entertained.",
-            color: "bg-purple-600"
-        }
-    ];
-
+    // --- "Who We Are" Carousel Logic ---
     const carouselContainer = document.getElementById('who-we-are-carousel');
+    const carouselSlides = document.querySelectorAll('.carousel-slide');
     let carouselIndex = 0;
 
-    function renderCarousel() {
-        if (!carouselContainer) return;
-        carouselContainer.innerHTML = '';
-        carouselData.forEach((item, index) => {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = `carousel-item absolute inset-0 ${item.color} rounded-lg p-8 transform transition-transform duration-500 ease-in-out`;
-            itemDiv.style.display = 'none'; // Hide all initially
-            itemDiv.innerHTML = `
-                <div class="carousel-content text-white flex flex-col items-center">
-                    <h3 class="text-4xl font-bold mb-4">${item.title}</h3>
-                    <p class="text-xl font-light">${item.text}</p>
-                </div>
-            `;
-            if (index === carouselIndex) {
-                itemDiv.classList.add('active');
-                itemDiv.style.display = 'flex'; // Show the active one
-                itemDiv.style.transform = 'translateX(0)';
-            } else if (index < carouselIndex) {
-                itemDiv.style.transform = 'translateX(-100%)';
-            } else {
-                itemDiv.style.transform = 'translateX(100%)';
-            }
-            carouselContainer.appendChild(itemDiv);
-        });
+    function updateCarousel() {
+        if (!carouselContainer || carouselSlides.length === 0) return;
+        
+        const offset = -carouselIndex * 100;
+        carouselContainer.style.transform = `translateX(${offset}%)`;
     }
 
     const prevCarouselBtn = document.getElementById('carousel-prev');
@@ -166,17 +185,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (prevCarouselBtn) {
         prevCarouselBtn.addEventListener('click', () => {
-            carouselIndex = (carouselIndex - 1 + carouselData.length) % carouselData.length;
-            renderCarousel();
+            carouselIndex = (carouselIndex - 1 + carouselSlides.length) % carouselSlides.length;
+            updateCarousel();
         });
     }
 
     if (nextCarouselBtn) {
         nextCarouselBtn.addEventListener('click', () => {
-            carouselIndex = (carouselIndex + 1) % carouselData.length;
-            renderCarousel();
+            carouselIndex = (carouselIndex + 1) % carouselSlides.length;
+            updateCarousel();
         });
     }
 
-    renderCarousel();
+    // Auto-advance carousel every 5 seconds
+    setInterval(() => {
+        if (carouselSlides.length > 0) {
+            carouselIndex = (carouselIndex + 1) % carouselSlides.length;
+            updateCarousel();
+        }
+    }, 5000);
+
+    updateCarousel();
 });

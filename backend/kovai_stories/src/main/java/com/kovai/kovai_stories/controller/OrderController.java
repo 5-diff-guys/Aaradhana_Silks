@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -291,6 +292,54 @@ public class OrderController {
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                 .body(Map.of("error", "Failed to update payment status"));
+        }
+    }
+    
+    // ✅ ADD THIS NEW METHOD - Don't change existing methods
+    @PutMapping("/{orderId}/cancel")
+    public ResponseEntity<?> cancelOrder(@PathVariable String orderId, @RequestBody Map<String, String> payload) {
+        try {
+            Optional<Order> orderOpt = orderRepository.findById(orderId);
+            
+            if (!orderOpt.isPresent()) {
+                return ResponseEntity.status(404).body(Map.of(
+                    "success", false,
+                    "message", "Order not found"
+                ));
+            }
+
+            Order order = orderOpt.get();
+            
+            // Check if order can be cancelled
+            String currentStatus = order.getStatusString();
+            List<String> cancellableStatuses = Arrays.asList("PENDING", "CONFIRMED", "PROCESSING");
+            
+            if (!cancellableStatuses.contains(currentStatus.toUpperCase())) {
+                return ResponseEntity.status(400).body(Map.of(
+                    "success", false,
+                    "message", "Order cannot be cancelled. Current status: " + currentStatus
+                ));
+            }
+
+            // Update order status
+            order.setStatus("CANCELLED");
+            String cancellationReason = payload.getOrDefault("reason", "Customer requested cancellation");
+            order.setCancellationReason(cancellationReason);
+            order.setCancelledAt(LocalDateTime.now());
+            
+            orderRepository.save(order);
+
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Order cancelled successfully",
+                "order", order
+            ));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                "success", false,
+                "message", "Error cancelling order: " + e.getMessage()
+            ));
         }
     }
     

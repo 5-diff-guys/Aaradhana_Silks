@@ -25,18 +25,15 @@ const Home = () => {
       setError(null);
 
       try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(apiUrl + "api/products", {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
+        // ✅ REMOVED: No token check - everyone can view products
+        const response = await fetch(apiUrl + "api/products");
 
         if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
 
         const data = await response.json();
         setProducts(data);
-        setAllProducts(data); // Store all products for filtering
+        setAllProducts(data);
         
-        // Extract categories
         const uniqueCategories = [...new Set(data.map(p => p.category).filter(Boolean))];
         setCategories(uniqueCategories);
         
@@ -80,6 +77,36 @@ const Home = () => {
     } else {
       navigate('/search');
     }
+  };
+
+  // ✅ NEW: Check login before adding to cart
+  const handleAddToCart = async (product) => {
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      alert('Please login to add items to cart');
+      navigate('/login', { 
+        state: { 
+          from: '/', 
+          message: 'Please login to add items to cart',
+          returnProduct: product.id 
+        } 
+      });
+      return;
+    }
+    
+    // If logged in, add to cart
+    try {
+      await addToCart(product);
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+    }
+  };
+
+  // ✅ NEW: Check login before viewing product details for purchase
+  const handleViewDetails = (productId) => {
+    // Anyone can view product details
+    navigate(`/product/${productId}`);
   };
 
   if (loading) return <div className="loader-container"><div className="loader"></div></div>;
@@ -211,14 +238,14 @@ const Home = () => {
 
                 return (
                   <div key={product.id} className="product-card">
-                    <div className="product-image-container" onClick={() => navigate(`/product/${product.id}`)}>
+                    <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>
                       <img src={imageSrc} alt={product.name} className="product-image" />
                       <div className="image-overlay">
                         <span>View Details</span>
                       </div>
                     </div>
                     <div className="product-info">
-                      <h3 onClick={() => navigate(`/product/${product.id}`)} className="product-title-clickable">{product.name}</h3>
+                      <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
                       <p className="product-brand">{product.brand}</p>
                       <p className="product-category">Category: {product.category}</p>
                       
@@ -230,11 +257,17 @@ const Home = () => {
                         </span>
                       </div>
                       
-                      <div className="product-price-section">
-                        <span className="product-price">₹{product.price}</span>
-                        <button className="view-details-btn" onClick={() => navigate(`/product/${product.id}`)}>
-                          View Details
-                        </button>
+                      <div className="product-bottom">
+                        <div className="product-price-section">
+                          <span className="product-price">₹{product.price}</span>
+                          {/* ✅ CHANGED: Add to cart now checks login */}
+                          <button 
+                            className="view-details-btn" 
+                            onClick={() => handleAddToCart(product)}
+                          >
+                            Add to Cart
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>

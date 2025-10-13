@@ -32,7 +32,7 @@ function Navbar() {
     localStorage.removeItem("userId");
     setUser(null);
     setMenuOpen(false);
-    navigate("/");
+    navigate("/"); // ✅ CHANGED: Go to home instead of login
   };
 
   return (
@@ -56,7 +56,7 @@ function Navbar() {
         {user ? (
           <UserProfileDropdown user={user} onLogout={onLogout} />
         ) : (
-          <Link to="/" className="desktop-login-btn">Login</Link>
+          <Link to="/login" className="desktop-logout-btn">Login</Link>
         )}
       </div>
 
@@ -87,6 +87,9 @@ function Navbar() {
             <Link to="/my-profile" onClick={() => setMenuOpen(false)}>
               My Profile
             </Link>
+            <Link to="/wishlist" className="nav-link" onClick={() => setMenuOpen(false)}>
+              ❤️ Wishlist
+            </Link>
             <button
               className="logout-btn"
               onClick={onLogout}
@@ -95,7 +98,7 @@ function Navbar() {
             </button>
           </>
         ) : (
-          <Link to="/" onClick={() => setMenuOpen(false)}>Login</Link>
+          <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
         )}
       </div>
     </nav>

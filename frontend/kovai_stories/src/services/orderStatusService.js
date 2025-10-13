@@ -30,7 +30,19 @@ class OrderStatusService {
 
   // Start automation for an order
   startAutomation(orderId, initialStatus = 'PENDING') {
+    // ✅ CHECK: Don't start if already running
+    if (this.intervals.has(orderId)) {
+      console.log(`⚠️ Automation already running for order ${orderId}`);
+      return;
+    }
+    
     console.log(`🚀 Starting automation for order ${orderId} from status: ${initialStatus}`);
+    
+    // Don't start automation for completed orders
+    if (initialStatus === 'DELIVERED' || initialStatus === 'CANCELLED') {
+      console.log(`✅ Order ${orderId} is complete, no automation needed`);
+      return;
+    }
     
     // Clear any existing automation for this order
     this.stopAutomation(orderId);

@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kovai Stories - We Tell Your Story</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #000000;
+            color: #fff;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 87, 34, 0.8);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hover {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 87, 34, 0.1);
+            border-color: rgba(255, 152, 0, 1);
+        }
+
+        /* Loading Screen */
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000000 0%, #1a0600 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loader-wrapper.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff5722 0%, #ff6f00 30%, #ff9800 70%, #ffa726 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 87, 34, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 30px auto;
+        }
+
+        .loader-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ff5722, #ff6f00, #ff9800);
+            border-radius: 10px;
+            animation: loadProgress 2s ease-in-out forwards;
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 87, 34, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 152, 0, 0.8)); }
+        }
+
+        /* Animated Background */
+        .bg-gradient-animated {
+            background: linear-gradient(-45deg, #000000, #1a0600, #330a00, #000000);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #ff5722, #ff6f00);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #ff9800, #ffa726);
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 5s;
+        }
+
+        .orb-3 {
+            width: 450px;
+            height: 450px;
+            background: linear-gradient(135deg, #ff6f00, #ff9800);
+            top: 50%;
+            right: 30%;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(100px, -100px) scale(1.1); }
+            66% { transform: translate(-100px, 100px) scale(0.9); }
+        }
+
+        /* Glassmorphism Header - ALWAYS TRANSPARENT */
+        .glass-header {
+            background: transparent;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 87, 34, 0.1);
+        }
+
+        /* Logo Animation */
+        .logo-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255, 152, 0, 0.4), transparent 30%);
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .logo-container:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .logo-img {
+            position: relative;
+            z-index: 2;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border-radius: 50%;
+            object-fit: cover;
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(255, 87, 34, 0.3);
+            clip-path: circle(50% at 50% 50%);
+        }
+
+        .logo-container:hover .logo-img {
+            transform: scale(1.1) translateY(-5px);
+            filter: drop-shadow(0 10px 30px rgba(255, 152, 0, 0.6));
+            border-color: rgba(255, 152, 0, 0.6);
+        }
+
+        /* Nav Links */
+        .nav-link {
+            position: relative;
+            padding: 10px 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 152, 0, 0.2), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ff5722, #ff9800);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .nav-link:hover::after {
+            width: 80%;
+        }
+
+        .nav-link:hover {
+            color: #ff9800;
+        }
+
+        /* Hero Section */
+        .hero-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            line-height: 1;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-title span {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff5722 0%, #ff6f00 30%, #ff9800 70%, #ffa726 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleWave 2s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.1s);
+            filter: drop-shadow(0 0 30px rgba(255, 152, 0, 0.5));
+        }
+
+        @keyframes titleWave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            font-weight: 300;
+            text-align: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards 0.5s;
+            color: rgba(255, 255, 255, 0.9);
+            transform: translateY(30px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CTA Button */
+        .cta-button {
+            position: relative;
+            padding: 18px 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff5722, #ff9800);
+            color: #fff;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(255, 87, 34, 0.4);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 167, 38, 0.5);
+            transition: width 0.6s, height 0.6s;
+            transform: translate(-50%, -50%);
+        }
+
+        .cta-button:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(255, 152, 0, 0.6);
+        }
+
+        .cta-button span {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Services Section */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 50px 0;
+            perspective: 1000px;
+        }
+
+        .service-card {
+            background: rgba(255, 87, 34, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 87, 34, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.1), rgba(255, 152, 0, 0.1));
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-card.reveal-3d {
+            opacity: 0;
+            transform: translateY(100px) rotateX(-15deg) scale(0.95);
+        }
+
+        .service-card.reveal-3d.active {
+            opacity: 1;
+            transform: translateY(0) rotateX(0) scale(1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-20px) rotateX(5deg) scale(1.02);
+            border-color: rgba(255, 152, 0, 0.6);
+            box-shadow: 0 40px 80px rgba(255, 87, 34, 0.4);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ff5722, #ff9800);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            transition: all 0.5s ease;
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.4);
+            transform: translateZ(50px);
+        }
+
+        .service-card:hover .service-icon {
+            transform: translateZ(50px) rotateY(360deg) scale(1.1);
+            box-shadow: 0 20px 50px rgba(255, 152, 0, 0.6);
+        }
+
+        .service-card h3 {
+            transform: translateZ(30px);
+        }
+
+        .service-card p {
+            transform: translateZ(20px);
+        }
+
+        /* Split Content Section */
+        .split-section {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+
+        .split-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        .split-panel {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            transform: translateX(0);
+            transition: transform 1.2s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        /* Initial state: panels start from center */
+        .split-panel.left {
+            transform: translateX(100%);
+        }
+
+        .split-panel.right {
+            transform: translateX(-100%);
+        }
+
+        /* Animated state: panels move to their positions */
+        .split-panel.left.animate {
+            transform: translateX(0);
+        }
+
+        .split-panel.right.animate {
+            transform: translateX(0);
+        }
+
+        .split-panel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.2);
+            transition: transform 0.8s ease;
+        }
+
+        .split-panel:hover img {
+            transform: scale(1.1);
+        }
+
+        .split-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            transition: background 0.3s ease;
+        }
+
+        .split-panel:hover .split-overlay {
+            background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.3));
+        }
+
+        .split-content {
+            text-align: center;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.8s ease 0.6s;
+        }
+
+        .split-panel.animate .split-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .split-content h3 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ff5722, #ffa726);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .split-content p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .split-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .split-content ul li {
+            font-size: 1.1rem;
+            margin: 0.8rem 0;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Carousel */
+        .carousel-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(255, 87, 34, 0.3);
+            border: 1px solid rgba(255, 87, 34, 0.3);
+        }
+
+        .carousel-slide {
+            display: none;
+            padding: 100px 60px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.1), rgba(255, 152, 0, 0.1));
+            min-height: 400px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide.active {
+            display: flex;
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .carousel-slide h3 {
+            background: linear-gradient(135deg, #ff5722, #ffa726);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #ff5722, #ff9800);
+            border: none;
+            color: #fff;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.4);
+        }
+
+        .carousel-btn:hover {
+            background: linear-gradient(135deg, #ff9800, #ffa726);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 152, 0, 0.6);
+        }
+
+        .carousel-btn.prev { left: 20px; }
+        .carousel-btn.next { right: 20px; }
+
+        /* Parallax Image Section - FIXED STABLE VERSION */
+        .parallax-section {
+            height: 90vh;
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            margin: 50px 20px;
+            border: 2px solid rgba(255, 87, 34, 0.3);
+        }
+
+        .parallax-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .parallax-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 87, 34, 0.3), rgba(0, 0, 0, 0.7));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .parallax-content {
+            text-align: center;
+            max-width: 800px;
+            background: transparent;
+            backdrop-filter: blur(10px);
+            padding: 60px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 87, 34, 0.2);
+        }
+
+        .parallax-content h2 {
+            background: linear-gradient(135deg, #ff5722, #ffa726);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Section Titles */
+        .section-title {
+            background: linear-gradient(135deg, #ff5722 0%, #ff6f00 30%, #ff9800 70%, #ffa726 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px rgba(255, 152, 0, 0.3));
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            z-index: 100;
+        }
+
+        .mobile-menu {
+            display: block;
+        }
+
+        /* Mobile responsive for split section */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .mobile-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.98);
+                backdrop-filter: blur(20px);
+                padding: 80px 40px;
+                transition: right 0.4s ease;
+                z-index: 99;
+                border-left: 1px solid rgba(255, 87, 34, 0.3);
+            }
+
+            .mobile-menu.active {
+                right: 0;
+            }
+
+            .mobile-menu ul {
+                align-items: flex-start;
+            }
+
+            .mobile-menu .nav-link {
+                font-size: 1.5rem;
+                display: block;
+                width: 100%;
+            }
+
+            .split-container {
+                flex-direction: column;
+            }
+
+            .split-panel {
+                width: 100%;
+                height: 50%;
+            }
+
+            .split-panel.left {
+                transform: translateY(100%);
+            }
+
+            .split-panel.right {
+                transform: translateY(-100%);
+            }
+
+            .split-panel.left.animate,
+            .split-panel.right.animate {
+                transform: translateY(0);
+            }
+
+            .split-content h3 {
+                font-size: 2rem;
+            }
+
+            .split-content p {
+                font-size: 1rem;
+            }
+
+            .split-content ul li {
+                font-size: 0.95rem;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .service-card {
+                padding: 30px;
+            }
+
+            .carousel-slide {
+                padding: 60px 30px;
+            }
+
+            .carousel-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+
+            .carousel-btn.prev { left: 10px; }
+            .carousel-btn.next { right: 10px; }
+
+            .parallax-section {
+                height: 70vh;
+                margin: 30px 10px;
+            }
+
+            .parallax-content {
+                padding: 40px 30px;
+            }
+
+            .parallax-content h2 {
+                font-size: 2rem;
+            }
+
+            body {
+                cursor: auto;
+            }
+
+            .cursor, .cursor-follower {
+                display: none;
+            }
+
+            .orb {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-animated">
+    
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- Loading Screen -->
+    <div class="loader-wrapper">
+        <div class="loader-content">
+            <div class="loader-logo">KOVAI STORIES</div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+            <p style="color: rgba(255, 152, 0, 0.6); font-size: 0.9rem;">Crafting your narrative...</p>
+        </div>
+    </div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Header -->
+    <header class="glass-header fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#home" class="logo-container">
+                <img src="logo.jpg" alt="Kovai Stories" class="logo-img">
+            </a>
+            <button class="mobile-menu-btn md:hidden text-white text-2xl">☰</button>
+            <nav class="mobile-menu">
+                <ul class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+                    <li><a href="#home" class="nav-link text-white">Home</a></li>
+                    <li><a href="https://kovai-stories.web.app/" target="_blank" class="nav-link text-white">Merchandise</a></li>
+                    <li><a href="#contact" class="nav-link text-white">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-container">
+        <div class="container mx-auto px-8">
+            <h1 class="hero-title">
+                <span style="--i: 0">K</span><span style="--i: 1">o</span><span style="--i: 2">v</span><span style="--i: 3">a</span><span style="--i: 4">i</span>
+                <span style="--i: 5"> </span>
+                <span style="--i: 6">S</span><span style="--i: 7">t</span><span style="--i: 8">o</span><span style="--i: 9">r</span><span style="--i: 10">i</span><span style="--i: 11">e</span><span style="--i: 12">s</span>
+            </h1>
+            <p class="hero-subtitle">Coimbatore's Premier Media & Creative Studio</p>
+            <div class="flex justify-center">
+                <button class="cta-button" onclick="document.getElementById('services').scrollIntoView({behavior: 'smooth'})">
+                    <span>Explore Our World</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-32 px-8">
+        <div class="container mx-auto max-w-7xl">
+            <h2 class="text-5xl md:text-7xl font-bold text-center mb-20 reveal section-title">
+                Our Services
+            </h2>
+            <div class="services-grid reveal">
+                <div class="service-card reveal-3d">
+                    <div class="service-icon">🎬</div>
+                    <h3 class="text-2xl font-bold mb-3">Ad Shoots & Social Media Marketing</h3>
+                    <p class="text-gray-300">Professional ad shoots and comprehensive social media campaigns to amplify your brand's reach and engagement.</p>
+                </div>
+                <div class="service-card reveal-3d">
+                    <div class="service-icon">📺</div>
+                    <h3 class="text-2xl font-bold mb-3">Kovai Media Productions</h3>
+                    <p class="text-gray-300">Engaging vlogs, industrial podcasts, local news coverage, and entertainment content celebrating Coimbatore.</p>
+                </div>
+                <div class="service-card reveal-3d">
+                    <div class="service-icon">👕</div>
+                    <h3 class="text-2xl font-bold mb-3">Clothing Merchandise</h3>
+                    <p class="text-gray-300">Custom-designed T-shirts and apparel that tell your story. Quality merchandise with creative designs.</p>
+                </div>
+                <div class="service-card reveal-3d">
+                    <div class="service-icon">🎨</div>
+                    <h3 class="text-2xl font-bold mb-3">Design Services</h3>
+                    <p class="text-gray-300">Complete design solutions for events, branding, and marketing materials tailored to your brand's needs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Split Content Section -->
+    <section class="split-section">
+        <div class="split-container">
+            <div class="split-panel left">
+                <img src="Kovai.png" alt="Media Production">
+                <div class="split-overlay">
+                    <div class="split-content">
+                        <h3>Media Production</h3>
+                        <p>Creating compelling visual stories that capture attention and drive results for your brand.</p>
+                        <ul>
+                            <li>✦ Professional Ad Shoots</li>
+                            <li>✦ Social Media Marketing Campaigns</li>
+                            <li>✦ Brand Promotion & Strategy</li>
+                            <li>✦ Video Production & Editing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="split-panel right">
+                <img src="Stories.png" alt="Creative Services">
+                <div class="split-overlay">
+                    <div class="split-content">
+                        <h3>Creative Services</h3>
+                        <p>From merchandise to design, we bring your creative visions to life with style and precision.</p>
+                        <ul>
+                            <li>✦ Custom T-Shirt Design & Sales</li>
+                            <li>✦ Event Design Services</li>
+                            <li>✦ Brand Identity & Graphics</li>
+                            <li>✦ Marketing Material Design</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Who We Are Carousel -->
+    <section class="py-32 px-8 reveal">
+        <div class="container mx-auto max-w-7xl">
+            <h2 class="text-5xl md:text-7xl font-bold text-center mb-20 section-title">
+                Kovai Media Channels
+            </h2>
+            <div class="carousel-container">
+                <div class="carousel-slide active" data-slide="0">
+                    <div>
+                        <h3 class="text-5xl font-bold mb-6">Kovai Vlogs</h3>
+                        <p class="text-xl text-gray-200 max-w-2xl mx-auto">Experience Coimbatore through our lens. From hidden gems to local stories, we capture the essence of Kovai life in engaging video content.</p>
+                    </div>
+                </div>
+                <div class="carousel-slide" data-slide="1">
+                    <div>
+                        <h3 class="text-5xl font-bold mb-6">Industrial Podcasts</h3>
+                        <p class="text-xl text-gray-200 max-w-2xl mx-auto">Conversations with industry leaders and entrepreneurs. Deep-dive discussions on business, innovation, and the future of Coimbatore's industrial landscape.</p>
+                    </div>
+                </div>
+                <div class="carousel-slide" data-slide="2">
+                    <div>
+                        <h3 class="text-5xl font-bold mb-6">Kovai News</h3>
+                        <p class="text-xl text-gray-200 max-w-2xl mx-auto">Stay connected with what matters. Local news, community updates, and stories that shape Coimbatore - delivered with authenticity and depth.</p>
+                    </div>
+                </div>
+                <div class="carousel-slide" data-slide="3">
+                    <div>
+                        <h3 class="text-5xl font-bold mb-6">Entertainment Channel</h3>
+                        <p class="text-xl text-gray-200 max-w-2xl mx-auto">Celebrating Kovai's vibrant culture. From music and arts to food and festivals - your source for entertainment and lifestyle content.</p>
+                    </div>
+                </div>
+                <button class="carousel-btn prev">‹</button>
+                <button class="carousel-btn next">›</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parallax Image Section -->
+    <section class="parallax-section reveal">
+        <img src="Ecommers.jpg" alt="Kovai Stories Collection" class="parallax-image">
+        <div class="parallax-overlay">
+            <div class="parallax-content">
+                <h2 class="text-5xl md:text-6xl font-bold mb-6">Wear Your Story</h2>
+                <p class="text-xl mb-8 text-gray-200">Explore our exclusive merchandise collection. Custom-designed T-shirts that express your unique style and celebrate Kovai culture.</p>
+                <a href="https://kovai-stories.web.app/" target="_blank">
+                    <button class="cta-button">
+                        <span>Shop Merchandise</span>
+                    </button>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="py-20 px-8 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold mb-8 section-title">Get In Touch</h2>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-8">
+                <a href="tel:8754249791" class="flex items-center gap-3 text-xl text-gray-300 hover:text-orange-500 transition-colors">
+                    <span class="text-2xl">📞</span>
+                    <span>+91 87542 49791</span>
+                </a>
+                <a href="mailto:kovaistories@gmail.com" class="flex items-center gap-3 text-xl text-gray-300 hover:text-orange-500 transition-colors">
+                    <span class="text-2xl">📧</span>
+                    <span>kovaistories@gmail.com</span>
+                </a>
+            </div>
+            <div class="border-t border-gray-700 pt-8 mt-8">
+                <p class="text-gray-400 text-lg mb-2">© 2025 Kovai Stories. Media • Design • Merchandise</p>
+                <p class="text-gray-500 text-sm">Telling Coimbatore's Story, One Frame at a Time</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                follower.style.left = e.clientX + 'px';
+                follower.style.top = e.clientY + 'px';
+            }, 100);
+        });
+
+        // Cursor hover effect
+        const hoverElements = document.querySelectorAll('a, button, .service-card');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.loader-wrapper').classList.add('hidden');
+            }, 2000);
+        });
+
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                const elementBottom = el.getBoundingClientRect().bottom;
+                
+                if (elementTop < window.innerHeight * 0.85 && elementBottom > 0) {
+                    el.classList.add('active');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Split Panel Animation
+        const splitPanels = document.querySelectorAll('.split-panel');
+        const splitObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, { threshold: 0.3 });
+
+        splitPanels.forEach(panel => splitObserver.observe(panel));
+
+        // Carousel Functionality
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+        }
+
+        document.querySelector('.carousel-btn.next').addEventListener('click', () => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
+        });
+
+        document.querySelector('.carousel-btn.prev').addEventListener('click', () => {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(currentSlide);
+        });
+
+        // Auto-play carousel
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
+        }, 5000);
+
+        // Smooth Scroll for Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                
+                // Only handle internal anchor links
+                if (href && href.startsWith('#')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const target = document.querySelector(href);
+                    if (target) {
+                        // Close mobile menu if open
+                        const mobileMenu = document.querySelector('.mobile-menu');
+                        if (mobileMenu) {
+                            mobileMenu.classList.remove('active');
+                        }
+                        
+                        // Smooth scroll to target
+                        const headerOffset = 80;
+                        const elementPosition = target.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const mobileMenu = document.querySelector('.mobile-menu');
+
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('active');
+                mobileMenuBtn.textContent = mobileMenu.classList.contains('active') ? '✕' : '☰';
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                    mobileMenu.classList.remove('active');
+                    mobileMenuBtn.textContent = '☰';
+                }
+            });
+        }
+
+        // Magnetic effect for buttons
+        const buttons = document.querySelectorAll('.cta-button');
+        buttons.forEach(button => {
+            button.addEventListener('mousemove', (e) => {
+                const rect = button.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                button.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`;
+            });
+
+            button.addEventListener('mouseleave', () => {
+                button.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // Dynamic gradient shift for orbs
+        const orbs = document.querySelectorAll('.orb');
+        let orbAngle = 0;
+        
+        setInterval(() => {
+            orbAngle += 0.5;
+            orbs.forEach((orb, index) => {
+                const rotation = orbAngle + (index * 120);
+                const x = Math.cos(rotation * Math.PI / 180) * 50;
+                const y = Math.sin(rotation * Math.PI / 180) * 50;
+                orb.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        }, 50);
+
+        // Interactive background gradient on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            document.body.style.backgroundPosition = `${x * 100}% ${y * 100}%`;
+        });
+
+        // Parallax effect for floating orbs
+        let orbScrolling = false;
+        window.addEventListener('scroll', () => {
+            if (!orbScrolling) {
+                window.requestAnimationFrame(() => {
+                    const scrolled = window.pageYOffset;
+                    orbs.forEach((orb, index) => {
+                        const speed = 0.05 + (index * 0.02);
+                        orb.style.transform = `translate3d(0, ${scrolled * speed}px, 0)`;
+                    });
+                    orbScrolling = false;
+                });
+                orbScrolling = true;
+            }
+        }, { passive: true });
+
+        // Service cards 3D scroll animation
+        const serviceCards = document.querySelectorAll('.service-card.reveal-3d');
+        
+        const service3DObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('active');
+                    }, index * 150);
+                }
+            });
+        }, { 
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        });
+
+        serviceCards.forEach(card => {
+            service3DObserver.observe(card);
+            
+            // Add 3D tilt effect on mouse move
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-20px) scale(1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+            });
+        });
+
+        // Animated gradient text effect
+        let gradientPosition = 0;
+        setInterval(() => {
+            gradientPosition += 1;
+            const titleElements = document.querySelectorAll('.hero-title span, .section-title');
+            titleElements.forEach(el => {
+                el.style.backgroundPosition = `${gradientPosition}% 50%`;
+            });
+        }, 50);
+
+        // Add glow effect on scroll
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            document.querySelectorAll('.section-title').forEach(title => {
+                title.style.filter = `drop-shadow(0 0 ${30 + scrollPercent * 0.5}px rgba(255, 152, 0, 0.5))`;
+            });
+        });
+
+        // Add ripple effect on button click
+        buttons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}px;
+                    top: ${y}px;
+                    background: rgba(255, 167, 38, 0.5);
+                    border-radius: 50%;
+                    transform: scale(0);
+                    animation: rippleEffect 0.6s ease-out;
+                    pointer-events: none;
+                `;
+                
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add ripple animation
+        const rippleStyle = document.createElement('style');
+        rippleStyle.textContent = `
+            @keyframes rippleEffect {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(rippleStyle);
+
+        // Smooth entrance for all sections
+        const allSections = document.querySelectorAll('section');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        allSections.forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'all 0.8s ease';
+            sectionObserver.observe(section);
+        });
+    </script>
+
+</body>
+</html>

@@ -96,4 +96,8 @@ public class Order {
             }
         }
     }
+    
+    // ✅ ADD THESE NEW FIELDS ONLY
+    private String cancellationReason;
+    private LocalDateTime cancelledAt;
 }

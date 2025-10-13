@@ -1,4 +1,8 @@
 /* Global styles for the body and sections */
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Montserrat', sans-serif;
     color: #f3f4f6;
@@ -23,6 +27,58 @@ body {
 }
 
 .logo-link:hover {
+    transform: scale(1.1);
+}
+
+/* Desktop Navigation - hidden on mobile */
+.desktop-nav {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .desktop-nav {
+        display: block;
+    }
+}
+
+/* Mobile Menu Button */
+.mobile-menu-btn {
+    z-index: 60;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: transform 0.3s ease;
+}
+
+.mobile-menu-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Mobile Menu Styles */
+.mobile-menu {
+    background: rgba(17, 24, 39, 0.98);
+    backdrop-filter: blur(10px);
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.mobile-menu.translate-x-full {
+    transform: translateX(100%);
+}
+
+#close-menu-btn {
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+#close-menu-btn:hover {
+    transform: rotate(90deg);
+}
+
+/* Back to Top Button */
+#back-to-top {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#back-to-top:hover {
     transform: scale(1.1);
 }
 
@@ -147,6 +203,14 @@ body.portfolio-page-bg {
     background-color: lightgray;
 }
 /* New CSS for the Who We Are Carousel */
+.carousel-slide {
+    transition: transform 0.5s ease-in-out;
+}
+
+#who-we-are-carousel {
+    transition: transform 0.5s ease-in-out;
+}
+
 .carousel-item {
     display: none;
     width: 100%;
@@ -167,6 +231,21 @@ body.portfolio-page-bg {
     width: 100%;
     height: 100vh;
 }
+
+/* Mobile: stack vertically, no transform */
+@media (max-width: 767px) {
+    .split-container {
+        flex-direction: column;
+    }
+    
+    #split-left,
+    #split-right {
+        width: 100% !important;
+        height: 50vh;
+        transform: none !important;
+    }
+}
+
 #split-left {
     background-image: url('Kovai.png');
     background-size: cover;
@@ -178,7 +257,28 @@ body.portfolio-page-bg {
     background-size: cover;
     background-position: center;
 }
+
+/* Footer responsive styles */
+footer {
+    transition: all 0.3s ease;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive images */
 img {
-  max-width: 100%;
-  height: auto; /* This maintains the aspect ratio */
+    max-width: 100%;
+    height: auto;
+}
+
+/* Loading animation for lazy images */
+img[loading="lazy"] {
+    opacity: 0;
+    transition: opacity 0.3s ease-in;
+}
+
+img[loading="lazy"].loaded {
+    opacity: 1;
 }

@@ -42,9 +42,23 @@ function ProductDetail() {
     }
   };
 
+  // ✅ UPDATED: Check login before adding to cart
   const handleAddToCart = async () => {
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      alert('Please login to add items to cart');
+      navigate('/login', { 
+        state: { 
+          from: `/product/${id}`, 
+          message: 'Please login to add items to cart' 
+        } 
+      });
+      return;
+    }
+
     if (!selectedSize && product.size && product.size.length > 0) {
-      alert("Please select a size");
+      alert("Please select a size!");
       return;
     }
 
@@ -55,15 +69,26 @@ function ProductDetail() {
       quantity
     };
 
-    // Only show success message if addToCart succeeds
     const success = await addToCart(productToAdd);
-    // The addToCart function already shows its own success/error messages
-    // so we don't need to show additional messages here
   };
 
+  // ✅ UPDATED: Check login before buying
   const handleBuyNow = async () => {
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      alert('Please login to purchase products');
+      navigate('/login', { 
+        state: { 
+          from: `/product/${id}`, 
+          message: 'Please login to purchase products' 
+        } 
+      });
+      return;
+    }
+
     if (!selectedSize && product.size && product.size.length > 0) {
-      alert("Please select a size");
+      alert("Please select a size!");
       return;
     }
 
@@ -74,13 +99,8 @@ function ProductDetail() {
       quantity
     };
 
-    // Add to cart first and wait for completion
-    const success = await addToCart(productToAdd);
-    
-    // Only navigate if the item was successfully added to cart
-    if (success) {
-      navigate('/cart');
-    }
+    await addToCart(productToAdd);
+    navigate('/cart');
   };
 
   const handleSizeSelect = (size) => {

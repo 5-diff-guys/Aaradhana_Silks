@@ -5,11 +5,12 @@ import "../styles/TrendingCarousel.css";
 
 const TrendingCarousel = ({ products }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const trackRef = useRef(null);
   const intervalRef = useRef(null);
   const navigate = useNavigate();
 
-  // Filter trending products (you can modify this logic)
+  // Filter trending products
   const trendingProducts = products
     .filter(product => 
       product.category?.toLowerCase().includes('shirt') || 
@@ -17,25 +18,35 @@ const TrendingCarousel = ({ products }) => {
       product.name?.toLowerCase().includes('shirt') ||
       product.name?.toLowerCase().includes('tee')
     )
-    .slice(0, 6); // Show only 6 trending items
+    .slice(0, 6);
+
+  // ✅ CREATE INFINITE LOOP: Clone first and last items
+  const infiniteProducts = [
+    trendingProducts[trendingProducts.length - 1], // Clone last item at start
+    ...trendingProducts,
+    trendingProducts[0] // Clone first item at end
+  ];
 
   const total = trendingProducts.length;
 
   const moveSlide = (direction) => {
-    setCurrentIndex((prev) => (prev + direction + total) % total);
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setCurrentIndex((prev) => prev + direction);
   };
 
   const getOffset = () => {
     if (!trackRef.current || total === 0) return 0;
-    const itemWidth = trackRef.current.children[0].offsetWidth + 32;
-    return trackRef.current.offsetWidth / 2 - itemWidth / 2 - currentIndex * itemWidth;
+    const itemWidth = trackRef.current.children[0].offsetWidth + 30;
+    const offset = trackRef.current.offsetWidth / 2 - itemWidth / 2 - (currentIndex + 1) * itemWidth;
+    return offset;
   };
 
   const startAutoSlide = () => {
     if (intervalRef.current) return;
     intervalRef.current = setInterval(() => {
       moveSlide(1);
-    }, 6000); // ✅ INCREASED from 4000ms to 6000ms (6 seconds)
+    }, 6000);
   };
 
   const stopAutoSlide = () => {
@@ -50,8 +61,42 @@ const TrendingCarousel = ({ products }) => {
     return () => stopAutoSlide();
   }, [total]);
 
+  // ✅ HANDLE INFINITE LOOP LOGIC
+  useEffect(() => {
+    if (!trackRef.current || total === 0) return;
+
+    const handleTransitionEnd = () => {
+      setIsTransitioning(false);
+      
+      // Jump to real first/last item without animation
+      if (currentIndex === total) {
+        trackRef.current.style.transition = 'none';
+        setCurrentIndex(0);
+      } else if (currentIndex === -1) {
+        trackRef.current.style.transition = 'none';
+        setCurrentIndex(total - 1);
+      }
+    };
+
+    const track = trackRef.current;
+    track.addEventListener('transitionend', handleTransitionEnd);
+
+    return () => {
+      track.removeEventListener('transitionend', handleTransitionEnd);
+    };
+  }, [currentIndex, total]);
+
+  // ✅ UPDATE POSITION
   useEffect(() => {
     if (trackRef.current && total > 0) {
+      if (!isTransitioning && (currentIndex === 0 || currentIndex === total - 1)) {
+        // Reset transition for instant jump
+        setTimeout(() => {
+          if (trackRef.current) {
+            trackRef.current.style.transition = 'transform 0.5s ease';
+          }
+        }, 50);
+      }
       trackRef.current.style.transform = `translateX(${getOffset()}px)`;
     }
   }, [currentIndex, total]);
@@ -87,7 +132,7 @@ const TrendingCarousel = ({ products }) => {
   };
 
   if (total === 0) {
-    return null; // Don't render if no trending products
+    return null;
   }
 
   return (
@@ -104,17 +149,19 @@ const TrendingCarousel = ({ products }) => {
         </button>
 
         <div className="carousel-track" ref={trackRef}>
-          {trendingProducts.map((product, index) => {
-            const prevIndex = (currentIndex - 1 + total) % total;
-            const nextIndex = (currentIndex + 1) % total;
+          {infiniteProducts.map((product, index) => {
+            // Calculate which items should be visible
+            const adjustedCurrent = currentIndex + 1; // Offset by 1 because of cloned item
+            const prevIndex = adjustedCurrent - 1;
+            const nextIndex = adjustedCurrent + 1;
 
             let className = "carousel-item";
-            if (index === currentIndex) className += " active";
+            if (index === adjustedCurrent) className += " active";
             else if (index === prevIndex) className += " prev";
             else if (index === nextIndex) className += " next";
 
             return (
-              <div key={product.id || index} className={className}>
+              <div key={`${product.id}-${index}`} className={className}>
                 <div className="trending-card">
                   <div className="trending-image-container">
                     <img 
@@ -173,9 +220,6 @@ const TrendingCarousel = ({ products }) => {
           <span className="arrow-icon">›</span>
         </button>
       </div>
-
-      {/* ✅ REMOVED: Indicators section completely removed */}
-      
     </section>
   );
 };
