@@ -1,0 +1,568 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import Navbar from './nav';
+import '../styles/Checkout.css';
+import OrderConfirmation from './OrderConfirmation';
+
+const Checkout = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { removeFromCart } = useCart();
+    
+    const [user, setUser] = useState(null);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [showPaymentDropdown, setShowPaymentDropdown] = useState(false);
+    const [orderData, setOrderData] = useState({
+        shippingAddress: {
+            fullName: '',
+            email: '',
+            phone: '',
+            address: '',
+            city: '',
+            state: '',
+            pincode: '',
+            landmark: ''
+        }
+    });
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [showOrderConfirmation, setShowOrderConfirmation] = useState(false);
+    const [orderConfirmationData, setOrderConfirmationData] = useState(null);
+
+    useEffect(() => {
+        // Get user from localStorage
+        const userData = localStorage.getItem('user');
+        if (userData) {
+            const userInfo = JSON.parse(userData);
+            setUser(userInfo);
+            
+            // ✅ Pre-fill user's email and name from login
+            setOrderData(prev => ({
+                ...prev,
+                shippingAddress: {
+                    ...prev.shippingAddress,
+                    fullName: userInfo.name || userInfo.fullName || '',
+                    email: userInfo.email || ''
+                }
+            }));
+        }
+
+        // Get selected item from navigation state
+        if (location.state?.selectedItem) {
+            setSelectedItem(location.state.selectedItem);
+        } else {
+            // If no item selected, redirect back to cart
+            navigate('/cart');
+        }
+    }, [location, navigate]);
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setOrderData(prev => ({
+            ...prev,
+            shippingAddress: {
+                ...prev.shippingAddress,
+                [name]: value
+            }
+        }));
+    };
+
+    const handlePlaceOrderClick = () => {
+        // Validate shipping address
+        const { shippingAddress } = orderData;
+        if (!shippingAddress.fullName || !shippingAddress.email || !shippingAddress.phone || 
+            !shippingAddress.address || !shippingAddress.city || 
+            !shippingAddress.state || !shippingAddress.pincode) {
+            setError('Please fill all required fields');
+            return;
+        }
+
+        // Validate phone number (10 digits)
+        const phoneRegex = /^[0-9]{10}$/;
+        if (!phoneRegex.test(shippingAddress.phone)) {
+            setError('Please enter a valid 10-digit phone number');
+            return;
+        }
+
+        // Validate pincode (6 digits)
+        const pincodeRegex = /^[0-9]{6}$/;
+        if (!pincodeRegex.test(shippingAddress.pincode)) {
+            setError('Please enter a valid 6-digit pincode');
+            return;
+        }
+
+        // Show payment dropdown
+        setShowPaymentDropdown(true);
+        setError('');
+    };
+
+    const handlePaymentSelection = (paymentMethod) => {
+        setShowPaymentDropdown(false);
+        
+        if (paymentMethod === 'cod') {
+            handleCashOnDelivery();
+        } else if (paymentMethod === 'online') {
+            handleOnlinePayment();
+        }
+    };
+
+    const handleCashOnDelivery = async () => {
+        setLoading(true);
+        try {
+            console.log('=== CHECKOUT DEBUG - COD ===');
+            console.log('Selected item:', selectedItem);
+            console.log('Order data:', orderData);
+
+            // ✅ FIXED - Proper order payload structure
+            const orderPayload = {
+                userId: user?.id,
+                customerName: orderData.shippingAddress.fullName,
+                customerEmail: orderData.shippingAddress.email,
+                customerPhone: orderData.shippingAddress.phone,
+                shippingAddress: `{fullName=${orderData.shippingAddress.fullName}, email=${orderData.shippingAddress.email}, phone=${orderData.shippingAddress.phone}, address=${orderData.shippingAddress.address}, city=${orderData.shippingAddress.city}, state=${orderData.shippingAddress.state}, pincode=${orderData.shippingAddress.pincode}, landmark=${orderData.shippingAddress.landmark}}`,
+                paymentMethod: 'COD',
+                totalAmount: (selectedItem.price * selectedItem.quantity) + 50,
+                orderItems: [{ // ✅ CRITICAL - Ensure this is sent correctly
+                    productId: selectedItem.id,
+                    productName: selectedItem.name || selectedItem.title,
+                    quantity: selectedItem.quantity || 1,
+                    price: selectedItem.price,
+                    selectedSize: selectedItem.selectedSize || 'S',
+                    selectedColor: selectedItem.selectedColor || ''
+                }]
+            };
+
+            console.log('Final order payload being sent:', JSON.stringify(orderPayload, null, 2));
+            console.log('OrderItems array:', orderPayload.orderItems);
+            console.log('OrderItems count:', orderPayload.orderItems.length);
+
+            const response = await fetch('http://localhost:8089/api/orders/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify(orderPayload)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('✅ Order creation response:', result);
+                
+                // Show order confirmation
+                setOrderConfirmationData({
+                    orderId: result.orderId,
+                    totalAmount: orderPayload.totalAmount,
+                    paymentMethod: 'COD',
+                    customerName: orderPayload.customerName,
+                    shippingAddress: orderPayload.shippingAddress,
+                    orderItems: orderPayload.orderItems
+                });
+                setShowOrderConfirmation(true);
+                
+                // Remove item from cart
+                removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
+            } else {
+                const errorData = await response.text();
+                console.error('❌ Order creation failed:', errorData);
+                setError('Failed to place order. Please try again.');
+            }
+        } catch (error) {
+            console.error('❌ Order error:', error);
+            setError('Network error. Please check your connection.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleOnlinePayment = async () => {
+        setLoading(true);
+        try {
+            console.log('=== CHECKOUT DEBUG - ONLINE ===');
+            console.log('Selected item:', selectedItem);
+
+            const orderPayload = {
+                userId: user?.id,
+                customerName: orderData.shippingAddress.fullName,
+                customerEmail: orderData.shippingAddress.email,
+                customerPhone: orderData.shippingAddress.phone,
+                shippingAddress: `{fullName=${orderData.shippingAddress.fullName}, email=${orderData.shippingAddress.email}, phone=${orderData.shippingAddress.phone}, address=${orderData.shippingAddress.address}, city=${orderData.shippingAddress.city}, state=${orderData.shippingAddress.state}, pincode=${orderData.shippingAddress.pincode}, landmark=${orderData.shippingAddress.landmark}}`,
+                paymentMethod: 'ONLINE',
+                totalAmount: (selectedItem.price * selectedItem.quantity) + 50,
+                orderItems: [{
+                    productId: selectedItem.id,
+                    productName: selectedItem.name || selectedItem.title,
+                    quantity: selectedItem.quantity || 1,
+                    price: selectedItem.price,
+                    selectedSize: selectedItem.selectedSize || 'S',
+                    selectedColor: selectedItem.selectedColor || ''
+                }]
+            };
+
+            console.log('Online payment payload:', JSON.stringify(orderPayload, null, 2));
+
+            const response = await fetch('http://localhost:8089/api/orders/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify(orderPayload)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('✅ Online payment order created:', result);
+                
+                setOrderConfirmationData({
+                    orderId: result.orderId,
+                    totalAmount: orderPayload.totalAmount,
+                    paymentMethod: 'ONLINE',
+                    customerName: orderPayload.customerName,
+                    shippingAddress: orderPayload.shippingAddress,
+                    orderItems: orderPayload.orderItems
+                });
+                setShowOrderConfirmation(true);
+                
+                removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
+            } else {
+                const errorData = await response.text();
+                console.error('❌ Online payment failed:', errorData);
+                setError('Payment failed. Please try again.');
+            }
+        } catch (error) {
+            console.error('❌ Payment error:', error);
+            setError('Payment failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handlePlaceOrder = async () => {
+        if (!validateForm()) return;
+
+        setLoading(true);
+        try {
+            // ✅ DEBUG - Let's see what cart data looks like
+            console.log('=== CHECKOUT DEBUG ===');
+            console.log('Current cart:', cart);
+            console.log('User:', user);
+            
+            const orderData = {
+                userId: user.id,
+                customerName: shippingDetails.fullName,
+                customerEmail: shippingDetails.email,
+                customerPhone: shippingDetails.phone,
+                shippingAddress: `${shippingDetails.address}, ${shippingDetails.city}, ${shippingDetails.state} - ${shippingDetails.pincode}, ${shippingDetails.landmark}`,
+                paymentMethod: paymentMethod,
+                totalAmount: totalAmount,
+                orderItems: cart.map(item => {
+                    console.log('Processing cart item:', item); // Debug each item
+                    return {
+                        productId: item.id,
+                        productName: item.name || item.title, // Try both name and title
+                        quantity: item.quantity || 1,
+                        price: item.price,
+                        selectedSize: item.selectedSize || 'S',
+                        selectedColor: item.selectedColor || ''
+                    };
+                })
+            };
+
+            console.log('Final order data being sent:', orderData);
+            console.log('Number of items in order:', orderData.orderItems.length);
+
+            const response = await fetch('http://localhost:8089/api/orders/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify(orderData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('Order placement response:', result);
+                
+                // ✅ Show order confirmation modal
+                setOrderConfirmationData({
+                    orderId: result.orderId,
+                    totalAmount: totalAmount,
+                    paymentMethod: paymentMethod,
+                    customerName: shippingDetails.fullName,
+                    shippingAddress: `${shippingDetails.address}, ${shippingDetails.city}, ${shippingDetails.state} - ${shippingDetails.pincode}`,
+                    orderItems: cart
+                });
+                setShowOrderConfirmation(true);
+
+                // Clear cart after successful order
+                // Clear cart logic here if needed
+            } else {
+                const error = await response.text();
+                console.error('Order placement failed:', error);
+                alert('Failed to place order. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error placing order:', error);
+            alert('Error placing order. Please check your connection.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCloseConfirmation = () => {
+        setShowOrderConfirmation(false);
+        setOrderConfirmationData(null);
+        // Optionally redirect to home or orders page
+        navigate('/home');
+    };
+
+    if (!user) {
+        return (
+            <>
+                <Navbar />
+                <div className="checkout-error">
+                    <h2>Please Login</h2>
+                    <button onClick={() => navigate('/')}>Go to Login</button>
+                </div>
+            </>
+        );
+    }
+
+    if (!selectedItem) {
+        return (
+            <>
+                <Navbar />
+                <div className="checkout-error">
+                    <h2>No Item Selected</h2>
+                    <button onClick={() => navigate('/cart')}>Go to Cart</button>
+                </div>
+            </>
+        );
+    }
+
+    const itemTotal = selectedItem.price * selectedItem.quantity;
+    const shipping = 50;
+    const totalAmount = itemTotal + shipping;
+
+    return (
+        <>
+            <Navbar />
+            <div className="checkout-container">
+                <div className="checkout-header">
+                    <h1>Checkout</h1>
+                    <button onClick={() => navigate('/cart')} className="back-btn">
+                        ← Back to Cart
+                    </button>
+                </div>
+
+                <div className="checkout-content">
+                    {/* Order Summary */}
+                    <div className="order-summary">
+                        <h2>Order Summary</h2>
+                        <div className="order-item">
+                            <img 
+                                src={selectedItem.imageUrl || 
+                                     (selectedItem.images?.front ? 
+                                      `data:${selectedItem.images.front.contentType};base64,${selectedItem.images.front.data.data}` : 
+                                      'https://via.placeholder.com/80x80')} 
+                                alt={selectedItem.name}
+                            />
+                            <div className="item-details">
+                                <h4>{selectedItem.name}</h4>
+                                <p>{selectedItem.brand}</p>
+                                {selectedItem.selectedSize && <p>Size: {selectedItem.selectedSize}</p>}
+                                {selectedItem.selectedColor && <p>Color: {selectedItem.selectedColor}</p>}
+                                <p>Qty: {selectedItem.quantity}</p>
+                            </div>
+                            <div className="item-price">
+                                ₹{itemTotal.toFixed(2)}
+                            </div>
+                        </div>
+                        
+                        <div className="order-total">
+                            <div className="total-line">
+                                <span>Subtotal:</span>
+                                <span>₹{itemTotal.toFixed(2)}</span>
+                            </div>
+                            <div className="total-line">
+                                <span>Shipping:</span>
+                                <span>₹{shipping.toFixed(2)}</span>
+                            </div>
+                            <div className="total-line total">
+                                <span>Total:</span>
+                                <span>₹{totalAmount.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Shipping Form */}
+                    <div className="shipping-form">
+                        <h2>Shipping Address</h2>
+                        {error && <div className="error-message">{error}</div>}
+                        {success && <div className="success-message">{success}</div>}
+                        
+                        <form onSubmit={(e) => e.preventDefault()}>
+                            <div className="form-row">
+                                <input
+                                    type="text"
+                                    name="fullName"
+                                    placeholder="Full Name *"
+                                    value={orderData.shippingAddress.fullName}
+                                    onChange={handleInputChange}
+                                    required
+                                />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    placeholder="Email Address *"
+                                    value={orderData.shippingAddress.email}
+                                    onChange={handleInputChange}
+                                    required
+                                    style={{ 
+                                        backgroundColor: '#f0f8ff', 
+                                        border: '2px solid #4CAF50',
+                                        color: '#333'
+                                    }}
+                                    readOnly // ✅ Make it read-only since it's from login
+                                />
+                            </div>
+                            
+                            <div className="form-row">
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    placeholder="Phone Number (10 digits) *"
+                                    value={orderData.shippingAddress.phone}
+                                    onChange={handleInputChange}
+                                    maxLength="10"
+                                    required
+                                />
+                                <input
+                                    type="text"
+                                    name="pincode"
+                                    placeholder="Pincode (6 digits) *"
+                                    value={orderData.shippingAddress.pincode}
+                                    onChange={handleInputChange}
+                                    maxLength="6"
+                                    required
+                                />
+                            </div>
+                            
+                            <textarea
+                                name="address"
+                                placeholder="Complete Address *"
+                                value={orderData.shippingAddress.address}
+                                onChange={handleInputChange}
+                                required
+                            />
+                            
+                            <div className="form-row">
+                                <input
+                                    type="text"
+                                    name="city"
+                                    placeholder="City *"
+                                    value={orderData.shippingAddress.city}
+                                    onChange={handleInputChange}
+                                    required
+                                />
+                                <input
+                                    type="text"
+                                    name="state"
+                                    placeholder="State *"
+                                    value={orderData.shippingAddress.state}
+                                    onChange={handleInputChange}
+                                    required
+                                />
+                            </div>
+                            
+                            <input
+                                type="text"
+                                name="landmark"
+                                placeholder="Landmark (Optional)"
+                                value={orderData.shippingAddress.landmark}
+                                onChange={handleInputChange}
+                            />
+                        </form>
+
+                        {/* Place Order Button with Dropdown */}
+                        <div className="place-order-section">
+                            <div className="place-order-container">
+                                <button 
+                                    onClick={handlePlaceOrderClick}
+                                    className="place-order-btn"
+                                    disabled={loading}
+                                    type="button"
+                                >
+                                    {loading ? 'Processing...' : `Place Order (₹${totalAmount.toFixed(2)})`}
+                                </button>
+                                
+                                {/* Payment Options Dropdown */}
+                                {showPaymentDropdown && (
+                                    <div className="payment-dropdown">
+                                        <div className="dropdown-arrow"></div>
+                                        <div className="payment-options">
+                                            <button 
+                                                onClick={() => handlePaymentSelection('cod')}
+                                                className="payment-option"
+                                                disabled={loading}
+                                                type="button"
+                                            >
+                                                <span className="payment-icon">💵</span>
+                                                <div className="payment-text">
+                                                    <strong>Cash on Delivery</strong>
+                                                    <small>Pay ₹{totalAmount.toFixed(2)} when order arrives</small>
+                                                </div>
+                                            </button>
+                                            
+                                            <button 
+                                                onClick={() => handlePaymentSelection('online')}
+                                                className="payment-option"
+                                                disabled={loading}
+                                                type="button"
+                                            >
+                                                <span className="payment-icon">💳</span>
+                                                <div className="payment-text">
+                                                    <strong>Online Payment</strong>
+                                                    <small>Pay ₹{totalAmount.toFixed(2)} with card/UPI</small>
+                                                </div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {loading && (
+                                <div className="loading-section">
+                                    <div className="loading-spinner"></div>
+                                    <p>Processing your order...</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Click outside to close dropdown */}
+                {showPaymentDropdown && (
+                    <div 
+                        className="dropdown-overlay" 
+                        onClick={() => setShowPaymentDropdown(false)}
+                    ></div>
+                )}
+
+                {/* ✅ Add Order Confirmation Modal */}
+                {showOrderConfirmation && (
+                    <OrderConfirmation 
+                        orderData={orderConfirmationData}
+                        onClose={handleCloseConfirmation}
+                    />
+                )}
+            </div>
+        </>
+    );
+};
+
+export default Checkout;

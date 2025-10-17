@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="018e956a-170f-478c-b99a-9019f7a3c412" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../../Home/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/../../Home/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Home/script.js" beforeDir="false" afterPath="$PROJECT_DIR$/../../Home/script.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Home/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../Home/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/OrderController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/OrderController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/Order.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/Order.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/App.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/Home.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/Home.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/MyOrders.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/MyOrders.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/OrderConfirmation.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/OrderConfirmation.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/nav.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/nav.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/services/orderStatusService.js" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/services/orderStatusService.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/styles/MyOrders.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/styles/MyOrders.css" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Karthi-Keyan-pnk&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/5-diff-guys/Kovai_stories.git&quot;,
+    &quot;accountId&quot;: &quot;b1bec789-4ba6-4566-8b44-382e29baec0c&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 8
+}</component>
+  <component name="ProjectId" id="33baYg5TUSJl8zXATEIOBHQIS5W" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.KovaiStoriesApplication.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;karthi&quot;
+  }
+}</component>
+  <component name="RunManager">
+    <configuration name="KovaiStoriesApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.kovai.kovai_stories.KovaiStoriesApplication" />
+      <module name="kovai_stories" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.kovai.kovai_stories.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.KovaiStoriesApplication" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="018e956a-170f-478c-b99a-9019f7a3c412" name="Changes" comment="" />
+      <created>1759588276779</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1759588276779</updated>
+    </task>
+    <servers />
+  </component>
+</project>

@@ -1,0 +1,481 @@
+.order-details-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.order-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px 0;
+}
+
+.order-details-header h1 {
+    color: #333;
+    margin: 0;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.back-btn {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+}
+
+.order-details-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e9ecef;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f8f9fa;
+}
+
+.order-id {
+    color: #007bff;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.order-date {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.order-total {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.order-total h3 {
+    color: #28a745;
+    margin: 0;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.status-badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.status-badge {
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.confirmed {
+    background-color: #28a745;
+    color: white;
+}
+
+.status-badge.pending {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.payment-badge {
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.payment-badge.pending {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.payment-badge.completed {
+    background-color: #28a745;
+    color: white;
+}
+
+.details-section {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.details-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.details-section h4 {
+    color: #333;
+    margin: 0 0 15px 0;
+    font-size: 18px;
+    font-weight: 600;
+    border-left: 4px solid #007bff;
+    padding-left: 15px;
+}
+
+.payment-method-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+
+.payment-text {
+    font-size: 16px;
+    color: #333;
+    font-weight: 500;
+}
+
+.cod-note {
+    background: #fff3cd;
+    color: #856404;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid #ffeaa7;
+}
+
+/* ✅ IMPROVED - Better Shipping Information Styling */
+.shipping-info {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #6c757d;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.shipping-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e9ecef;
+    transition: all 0.2s ease;
+}
+
+.shipping-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.shipping-row:hover {
+    background-color: rgba(0, 123, 255, 0.02);
+    border-radius: 6px;
+    padding: 12px 10px;
+    margin: 0 -10px 15px -10px;
+}
+
+.shipping-label {
+    font-weight: 600;
+    color: #007bff;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    min-width: 120px;
+}
+
+.shipping-label::after {
+    content: ':';
+    margin-left: 2px;
+}
+
+.shipping-value {
+    color: #333;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+/* ✅ Special styling for different fields */
+.shipping-row:nth-child(1) .shipping-label {
+    color: #28a745; /* Green for Name */
+}
+
+.shipping-row:nth-child(2) .shipping-label {
+    color: #17a2b8; /* Teal for Email */
+}
+
+.shipping-row:nth-child(3) .shipping-label {
+    color: #ffc107; /* Yellow for Phone */
+}
+
+.shipping-row:nth-child(4) .shipping-label {
+    color: #dc3545; /* Red for Address */
+}
+
+.shipping-row:nth-child(1):hover {
+    background-color: rgba(40, 167, 69, 0.02);
+}
+
+.shipping-row:nth-child(2):hover {
+    background-color: rgba(23, 162, 184, 0.02);
+}
+
+.shipping-row:nth-child(3):hover {
+    background-color: rgba(255, 193, 7, 0.02);
+}
+
+.shipping-row:nth-child(4):hover {
+    background-color: rgba(220, 53, 69, 0.02);
+}
+
+/* ✅ Icons for each field (optional) */
+.shipping-label::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.shipping-row:nth-child(1) .shipping-label::before {
+    content: '👤';
+    font-size: 14px;
+}
+
+.shipping-row:nth-child(2) .shipping-label::before {
+    content: '📧';
+    font-size: 14px;
+}
+
+.shipping-row:nth-child(3) .shipping-label::before {
+    content: '📱';
+    font-size: 14px;
+}
+
+.shipping-row:nth-child(4) .shipping-label::before {
+    content: '🏠';
+    font-size: 14px;
+}
+
+/* Items Section */
+.items-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.item-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #28a745;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.item-name {
+    color: #333;
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.item-size, .item-color {
+    color: #6c757d;
+    margin: 4px 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.item-pricing {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e9ecef;
+}
+
+.item-qty, .item-price, .item-total {
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+}
+
+.item-total {
+    color: #28a745;
+    font-size: 16px;
+}
+
+.no-items {
+    text-align: center;
+    padding: 40px 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 2px dashed #dee2e6;
+}
+
+.no-items p {
+    color: #6c757d;
+    margin: 0;
+    font-size: 16px;
+}
+
+.loading, .error {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+    font-size: 18px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.error {
+    color: #dc3545;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .order-details-container {
+        padding: 15px;
+    }
+
+    .order-details-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+
+    .order-details-header h1 {
+        text-align: center;
+        font-size: 24px;
+    }
+
+    .back-btn {
+        align-self: center;
+    }
+
+    .order-details-card {
+        padding: 20px;
+    }
+
+    .order-header {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .order-total h3 {
+        font-size: 28px;
+    }
+
+    .status-badges {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .details-section h4 {
+        font-size: 16px;
+    }
+
+    /* ✅ Mobile responsive for shipping info */
+    .shipping-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        text-align: left;
+        padding: 15px 0;
+    }
+
+    .shipping-label {
+        min-width: auto;
+        margin-bottom: 5px;
+    }
+
+    .shipping-value {
+        padding-left: 0;
+        font-size: 14px;
+    }
+
+    .shipping-row:hover {
+        margin: 0 0 15px 0;
+        padding: 15px 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .order-details-container {
+        padding: 10px;
+    }
+
+    .order-details-card {
+        padding: 15px;
+    }
+
+    .order-details-header h1 {
+        font-size: 20px;
+    }
+
+    .order-id {
+        font-size: 16px;
+    }
+
+    .order-total h3 {
+        font-size: 24px;
+    }
+
+    .shipping-info {
+        padding: 15px;
+    }
+
+    .shipping-row {
+        padding: 12px 0;
+    }
+
+    .shipping-label {
+        font-size: 12px;
+    }
+
+    .shipping-value {
+        font-size: 13px;
+    }
+}

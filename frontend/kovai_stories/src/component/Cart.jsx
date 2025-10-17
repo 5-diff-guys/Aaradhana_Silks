@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "./nav";
 import { useCart } from "../context/CartContext";
+import { useNavigate } from "react-router-dom"; // ✅ Add this import
 import "../styles/cart.css";
 
 const Cart = () => {

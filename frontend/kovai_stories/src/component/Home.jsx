@@ -1,13 +1,21 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "./nav";
+import TrendingCarousel from "./TrendingCarousel"; // ✅ ADD THIS IMPORT ONLY
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
+import StarRating from "../review_components/StarRating/StarRating";
 
 const Home = () => {
   const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [categories, setCategories] = useState([]);
   const { addToCart } = useCart();
+  const navigate = useNavigate();
 
   const apiUrl = "https://kovai-stories.onrender.com/";
 
@@ -26,6 +34,11 @@ const Home = () => {
 
         const data = await response.json();
         setProducts(data);
+        setAllProducts(data);
+        
+        const uniqueCategories = [...new Set(data.map(p => p.category).filter(Boolean))];
+        setCategories(uniqueCategories);
+        
       } catch (err) {
         setError(err.message);
       } finally {
@@ -43,6 +56,80 @@ const Home = () => {
     <>
       <Navbar />
       <div className="home">
+        
+        {/* ✅ KEEP YOUR EXISTING PURPLE SEARCH SECTION - NO CHANGES */}
+        <div className="home-search-section">
+          <div className="search-header">
+            <h1>Discover Amazing Products</h1>
+            <p>Find exactly what you're looking for</p>
+          </div>
+          
+          <div className="quick-search-container">
+            <div className="search-input-wrapper">
+              <input
+                type="text"
+                placeholder="Search products, brands, categories..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="quick-search-input"
+                onKeyPress={(e) => e.key === 'Enter' && handleAdvancedSearch()}
+              />
+              <button 
+                className="search-btn"
+                onClick={handleAdvancedSearch}
+              >
+                🔍
+              </button>
+            </div>
+            
+            <div className="quick-filters">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="category-filter"
+              >
+                <option value="all">All Categories</option>
+                {categories.map(category => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+              
+              <button 
+                className="advanced-search-btn"
+                onClick={() => navigate('/search')}
+              >
+                Advanced Search
+              </button>
+            </div>
+          </div>
+
+          {/* Search Results Info */}
+          {(searchQuery || selectedCategory !== 'all') && (
+            <div className="search-results-info">
+              <p>
+                Showing {products.length} products
+                {searchQuery && <> for "<strong>{searchQuery}</strong>"</>}
+                {selectedCategory !== 'all' && <> in <strong>{selectedCategory}</strong></>}
+              </p>
+              {(searchQuery || selectedCategory !== 'all') && (
+                <button 
+                  className="clear-search-btn"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('all');
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* ✅ ADD CAROUSEL ONLY HERE - AFTER SEARCH SECTION */}
+        <TrendingCarousel products={allProducts} />
+        
+        {/* ✅ KEEP YOUR EXISTING MAIN CONTENT - NO CHANGES */}
         <div className="main-content">
           <div className="product-grid">
             {products.map((product) => {
@@ -62,11 +149,12 @@ const Home = () => {
                       <button className="add-to-cart-btn" onClick={() => addToCart(product)}>Add to Cart</button>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
+        
       </div>
     </>
   );

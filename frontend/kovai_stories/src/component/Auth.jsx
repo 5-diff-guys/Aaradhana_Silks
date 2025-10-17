@@ -68,7 +68,14 @@ function Authpage() {
       const dbUser = await cartRes.json();
       localStorage.setItem("cart", JSON.stringify(dbUser.cart || []));
 
-      navigate("/home");
+      const cartRes = await fetch(`${apiUrl}api/users/${user.id}/cart`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const dbUser = await cartRes.json();
+      localStorage.setItem("cart", JSON.stringify(dbUser.cart || []));
+
+      const from = location.state?.from || '/home';
+      navigate(from);
     } catch (err) {
       alert(err.message);
     }

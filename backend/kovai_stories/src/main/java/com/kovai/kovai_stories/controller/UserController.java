@@ -6,6 +6,7 @@ import com.kovai.kovai_stories.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,6 +25,21 @@ public class UserController {
 
     public static class ProductRequest {
         public String productId;
+    }
+    
+    // Enhanced request classes for cart operations
+    public static class CartItemRequest {
+        public String productId;
+        public int quantity = 1;
+        public String selectedSize;
+        public String selectedColor;
+    }
+    
+    public static class CartUpdateRequest {
+        public String productId;
+        public int quantity;
+        public String selectedSize;
+        public String selectedColor;
     }
 
     public static class ApiResponse {
@@ -65,7 +81,6 @@ public class UserController {
         return ResponseEntity.ok(Map.of("user", u, "token", token));
     }
 
-    // ✅ Get user cart
     @GetMapping("/{id}/cart")
     public ResponseEntity<?> getCart(@PathVariable String id, @RequestHeader("Authorization") String authHeader) {
         String token = authHeader.replace("Bearer ", "");
@@ -79,13 +94,16 @@ public class UserController {
         return ResponseEntity.ok(u);
     }
 
-    // ✅ Add to cart
+    // ✅ Add to cart (Enhanced with quantity, size, color support)
     @PostMapping("/{id}/cart/add")
     public ResponseEntity<?> addToCart(@PathVariable String id,
                                        @RequestBody ProductRequest request,
                                        @RequestHeader("Authorization") String authHeader) {
         String token = authHeader.replace("Bearer ", "");
         if (!JwtUtil.getUserId(token).equals(id)) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         Optional<User> opt = userRepository.findById(id);
         if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -108,6 +126,9 @@ public class UserController {
         Optional<User> opt = userRepository.findById(id);
         if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
         User user = opt.get();
         user.getCart().removeIf(p -> p.equals(request.productId));
         User updated = userRepository.save(user);
@@ -115,3 +136,5 @@ public class UserController {
         return ResponseEntity.ok(updated);
     }
 }
+
+

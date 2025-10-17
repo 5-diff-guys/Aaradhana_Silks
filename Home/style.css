@@ -1,0 +1,284 @@
+/* Global styles for the body and sections */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    color: #f3f4f6;
+    background-color: #0d0d0d;
+    overflow-x: hidden;
+}
+
+.section {
+    padding: 120px 0;
+    position: relative;
+}
+
+/* Header and navigation styles */
+.main-header {
+    background: rgba(13, 13, 13, 0.8);
+    backdrop-filter: blur(10px);
+    transition: background 0.3s ease;
+}
+
+.logo-link {
+    transition: transform 0.3s ease;
+}
+
+.logo-link:hover {
+    transform: scale(1.1);
+}
+
+/* Desktop Navigation - hidden on mobile */
+.desktop-nav {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .desktop-nav {
+        display: block;
+    }
+}
+
+/* Mobile Menu Button */
+.mobile-menu-btn {
+    z-index: 60;
+    cursor: pointer;
+    padding: 0.5rem;
+    transition: transform 0.3s ease;
+}
+
+.mobile-menu-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Mobile Menu Styles */
+.mobile-menu {
+    background: rgba(17, 24, 39, 0.98);
+    backdrop-filter: blur(10px);
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.mobile-menu.translate-x-full {
+    transform: translateX(100%);
+}
+
+#close-menu-btn {
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+#close-menu-btn:hover {
+    transform: rotate(90deg);
+}
+
+/* Back to Top Button */
+#back-to-top {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#back-to-top:hover {
+    transform: scale(1.1);
+}
+
+/* Hero section styles with background image and text animations */
+.hero-section {
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    background-image: url('converted_image.jpg');
+}
+
+.hero-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.hero-content {
+    z-index: 10;
+    animation: fadeIn 2s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-content p span {
+    display: inline-block;
+    animation: fallDown 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+@keyframes fallDown {
+    0% { transform: translateY(-100px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.hero-content h1 span,
+.section h2 span {
+    display: inline-block;
+    transition: transform 0.3s ease-out, color 0.3s ease-out;
+}
+
+.hero-content h1:hover span,
+.section h2:hover span {
+    transform: translateY(-15px);
+}
+
+/* NEW: Individual letter animations for the main title */
+@keyframes drop {
+    0% {
+        transform: translateY(-200px) scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.hero-content h1 span:nth-child(1) { animation: drop 0.8s ease-in-out; }
+.hero-content h1 span:nth-child(2) { animation: drop 0.8s 0.1s ease-in-out backwards; }
+.hero-content h1 span:nth-child(3) { animation: drop 0.8s 0.3s ease-in-out backwards; }
+.hero-content h1 span:nth-child(4) { animation: drop 0.8s 0.5s ease-in-out backwards; }
+.hero-content h1 span:nth-child(5) { animation: drop 0.8s 0.7s ease-in-out backwards; }
+.hero-content h1 span:nth-child(6) { animation: drop 0.8s 0.9s ease-in-out backwards; }
+.hero-content h1 span:nth-child(7) { animation: drop 0.8s 1.1s ease-in-out backwards; }
+.hero-content h1 span:nth-child(8) { animation: drop 0.8s 1.3s ease-in-out backwards; }
+.hero-content h1 span:nth-child(9) { animation: drop 0.8s 1.5s ease-in-out backwards; }
+.hero-content h1 span:nth-child(10) { animation: drop 0.8s 1.7s ease-in-out backwards; }
+.hero-content h1 span:nth-child(11) { animation: drop 0.8s 1.9s ease-in-out backwards; }
+.hero-content h1 span:nth-child(12) { animation: drop 0.8s 2.1s ease-in-out backwards; }
+.hero-content h1 span:nth-child(13) { animation: drop 0.8s 2.3s ease-in-out backwards; }
+
+/* Additional utility classes for animations */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.card-stack-container {
+    height: 100vh; /* This makes the page scrollable to trigger the animation */
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    position: relative;
+}
+.card {
+  margin-bottom: 10px; /* reduce this value */
+}
+.button-container {
+  margin-top: 0;   /* remove unnecessary spacing */
+  padding-top: 0;  /* optional */
+}
+.card-wrapper {
+    width: 200%;
+    max-width: 400px;
+    height: 400px;
+    position: absolute;
+    /* This is the key to the smooth animation */
+    transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out, z-index 0.5s step-start;
+}
+body.portfolio-page-bg {
+    background-color: lightgray;
+}
+/* New CSS for the Who We Are Carousel */
+.carousel-slide {
+    transition: transform 0.5s ease-in-out;
+}
+
+#who-we-are-carousel {
+    transition: transform 0.5s ease-in-out;
+}
+
+.carousel-item {
+    display: none;
+    width: 100%;
+    flex-shrink: 0;
+    text-align: center;
+    padding: 4rem 2rem;
+    transition: transform 0.5s ease-in-out;
+}
+.carousel-item.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.carousel-content {
+    animation: fadeIn 1s ease-in-out;
+}
+.split-container {
+    width: 100%;
+    height: 100vh;
+}
+
+/* Mobile: stack vertically, no transform */
+@media (max-width: 767px) {
+    .split-container {
+        flex-direction: column;
+    }
+    
+    #split-left,
+    #split-right {
+        width: 100% !important;
+        height: 50vh;
+        transform: none !important;
+    }
+}
+
+#split-left {
+    background-image: url('Kovai.png');
+    background-size: cover;
+    background-position: center;
+}
+
+#split-right {
+    background-image: url('Stories.png');
+    background-size: cover;
+    background-position: center;
+}
+
+/* Footer responsive styles */
+footer {
+    transition: all 0.3s ease;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive images */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Loading animation for lazy images */
+img[loading="lazy"] {
+    opacity: 0;
+    transition: opacity 0.3s ease-in;
+}
+
+img[loading="lazy"].loaded {
+    opacity: 1;
+}

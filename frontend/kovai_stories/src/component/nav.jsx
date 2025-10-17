@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
+import UserProfileDropdown from './UserProfileDropdown'; // ✅ Add this import
 import "../styles/nav.css";
 
 function Navbar() {
@@ -27,6 +28,8 @@ function Navbar() {
   const onLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("cart");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
     setUser(null);
     setMenuOpen(false);
     navigate("/");
@@ -48,12 +51,40 @@ function Navbar() {
             <Link to="/cart">CART ({cart.length})</Link>
           </li>
         </ul>
+        
+        {/* ✅ Replace logout button with profile dropdown */}
+        {user ? (
+          <UserProfileDropdown user={user} onLogout={onLogout} />
+        ) : (
+          <Link to="/login" className="desktop-logout-btn">Login</Link>
+        )}
+      </div>
+
+      {/* Hamburger Icon (Mobile) */}
+      <div
+        className="hamburger"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      {/* Mobile Menu */}
+      <div className={`mobile-menu ${menuOpen ? "active" : ""}`}>
+        <Link to="/home" onClick={() => setMenuOpen(false)}>HOME</Link>
+        <Link to="/whatsapp-cart" onClick={() => setMenuOpen(false)}>ORDER</Link> {/* ✅ Keep WhatsApp cart */}
+        <Link to="/cart" onClick={() => setMenuOpen(false)}>
+          CART ({cart.length})
+        </Link>
+        
+        {/* ✅ Mobile menu options when logged in */}
         {user ? (
           <button className="desktop-logout-btn" onClick={onLogout}>
             LOGOUT
           </button>
         ) : (
-          <Link to="/">Login</Link>
+          <Link to="/login" onClick={() => setMenuOpen(false)}>Login</Link>
         )}
       </div>
 
