@@ -17,7 +17,7 @@ const Home = () => {
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
-  const apiUrl = "http://localhost:8089/";
+  const apiUrl = "https://kovai-stories.onrender.com/";
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -25,8 +25,10 @@ const Home = () => {
       setError(null);
 
       try {
-        // ✅ REMOVED: No token check - everyone can view products
-        const response = await fetch(apiUrl + "api/products");
+        const token = localStorage.getItem("token");
+        const response = await fetch(apiUrl + "api/products", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
 
         if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
 
@@ -46,68 +48,6 @@ const Home = () => {
 
     fetchProducts();
   }, []);
-
-  // Add search and filter functionality
-  useEffect(() => {
-    let filtered = allProducts;
-
-    // Apply search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(query) ||
-        product.description?.toLowerCase().includes(query) ||
-        product.category?.toLowerCase().includes(query) ||
-        product.brand?.toLowerCase().includes(query)
-      );
-    }
-
-    // Apply category filter
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(product => product.category === selectedCategory);
-    }
-
-    setProducts(filtered);
-  }, [searchQuery, selectedCategory, allProducts]);
-
-  // Handle advanced search navigation
-  const handleAdvancedSearch = () => {
-    if (searchQuery.trim()) {
-      navigate(`/search?query=${encodeURIComponent(searchQuery)}`);
-    } else {
-      navigate('/search');
-    }
-  };
-
-  // ✅ NEW: Check login before adding to cart
-  const handleAddToCart = async (product) => {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      alert('Please login to add items to cart');
-      navigate('/login', { 
-        state: { 
-          from: '/', 
-          message: 'Please login to add items to cart',
-          returnProduct: product.id 
-        } 
-      });
-      return;
-    }
-    
-    // If logged in, add to cart
-    try {
-      await addToCart(product);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-    }
-  };
-
-  // ✅ NEW: Check login before viewing product details for purchase
-  const handleViewDetails = (productId) => {
-    // Anyone can view product details
-    navigate(`/product/${productId}`);
-  };
 
   if (loading) return <div className="loader-container"><div className="loader"></div></div>;
   if (error) return <div className="error-container"><h2>Error</h2><p>{error}</p></div>;
@@ -191,84 +131,22 @@ const Home = () => {
         
         {/* ✅ KEEP YOUR EXISTING MAIN CONTENT - NO CHANGES */}
         <div className="main-content">
-          <div className="section-title">
-            <h2>All Products</h2>
-          </div>
-          
-          {products.length === 0 && !loading ? (
-            <div className="no-products-message">
-              <h3>No products found</h3>
-              <p>Try different keywords or browse all categories</p>
-              <button 
-                className="browse-all-btn"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                }}
-              >
-                Browse All Products
-              </button>
-            </div>
-          ) : (
-            <div className="product-grid">
-              {products.map((product) => {
-                // Handle different image formats
-                let imageSrc = "https://via.placeholder.com/200?text=No+Image";
-                
-                try {
-                  if (product.imageUrl) {
-                    imageSrc = product.imageUrl;
-                  } else if (product.images?.front?.data) {
-                    // Handle base64 images stored in MongoDB Binary format
-                    let base64Data = product.images.front.data;
-                    
-                    // Handle different base64 data formats
-                    if (typeof base64Data === 'object' && base64Data.data) {
-                      base64Data = base64Data.data;
-                    }
-                    
-                    imageSrc = `data:${product.images.front.contentType};base64,${base64Data}`;
-                  } else if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-                    imageSrc = product.images[0]; // Use first image from array
-                  }
-                } catch (error) {
-                  console.error('Error processing image for product:', product.name, error);
-                  imageSrc = "https://via.placeholder.com/200?text=Image+Error";
-                }
+          <div className="product-grid">
+            {products.map((product) => {
+              let imageSrc = product.imageUrl || (product.images?.front
+                ? `data:${product.images.front.contentType};base64,${product.images.front.data.data}`
+                : "https://via.placeholder.com/200");
 
-                return (
-                  <div key={product.id} className="product-card">
-                    <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>
-                      <img src={imageSrc} alt={product.name} className="product-image" />
-                      <div className="image-overlay">
-                        <span>View Details</span>
-                      </div>
-                    </div>
-                    <div className="product-info">
-                      <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
-                      <p className="product-brand">{product.brand}</p>
-                      <p className="product-category">Category: {product.category}</p>
-                      
-                      {/* Rating */}
-                      <div className="product-rating">
-                        <StarRating rating={product.averageRating || 0} size="small" />
-                        <span className="reviews-count">
-                          ({product.totalReviews || 0})
-                        </span>
-                      </div>
-                      
-                      <div className="product-bottom">
-                        <div className="product-price-section">
-                          <span className="product-price">₹{product.price}</span>
-                          {/* ✅ CHANGED: Add to cart now checks login */}
-                          <button 
-                            className="view-details-btn" 
-                            onClick={() => handleAddToCart(product)}
-                          >
-                            Add to Cart
-                          </button>
-                        </div>
-                      </div>
+              return (
+                <div key={product.id} className="product-card">
+                  <img src={imageSrc} alt={product.name} className="product-image" />
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <p>{product.brand}</p>
+                    <p>Category: {product.category}</p>
+                    <div className="product-footer">
+                      <span>₹{product.price}</span>
+                      <button className="add-to-cart-btn" onClick={() => addToCart(product)}>Add to Cart</button>
                     </div>
                   </div>
                 );
