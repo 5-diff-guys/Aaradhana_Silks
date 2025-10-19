@@ -33,6 +33,7 @@ const Wishlist = () => {
       
       if (response.ok) {
         const data = await response.json();
+        console.log('Wishlist products:', data); // ✅ Debug log
         setWishlistItems(data);
       }
     } catch (error) {
@@ -40,6 +41,44 @@ const Wishlist = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // ✅ ADD THIS FUNCTION - Same image processing logic as Home.jsx
+  const getProductImage = (product) => {
+    try {
+      // Check if direct imageUrl exists
+      if (product.imageUrl) {
+        return product.imageUrl;
+      }
+      
+      // Check for base64 image data (same as Home.jsx)
+      if (product.images?.front?.data) {
+        let base64Data = product.images.front.data;
+        
+        // Handle nested data structure
+        if (typeof base64Data === 'object' && base64Data.data) {
+          base64Data = base64Data.data;
+        }
+        
+        // If it's a Buffer object with 'data' array
+        if (Array.isArray(base64Data)) {
+          // Convert array to base64 string
+          const binaryString = base64Data.map(byte => String.fromCharCode(byte)).join('');
+          base64Data = btoa(binaryString);
+        }
+        
+        return `data:${product.images.front.contentType || 'image/jpeg'};base64,${base64Data}`;
+      }
+      
+      // Check for images array
+      if (product.images && Array.isArray(product.images) && product.images.length > 0) {
+        return product.images[0];
+      }
+    } catch (error) {
+      console.error('Error processing image for product:', product.name, error);
+    }
+    
+    return 'https://via.placeholder.com/300x300?text=No+Image';
   };
 
   const removeFromWishlist = async (productId) => {
@@ -102,11 +141,13 @@ const Wishlist = () => {
             {wishlistItems.map(product => (
               <div key={product.id} className="wishlist-card">
                 <div className="product-image">
+                  {/* ✅ FIXED: Use the new getProductImage function */}
                   <img 
-                    src={product.imageUrl || '/placeholder-product.jpg'} 
+                    src={getProductImage(product)} 
                     alt={product.name}
                     onError={(e) => {
-                      e.target.src = '/placeholder-product.jpg';
+                      console.error('Image load error for:', product.name);
+                      e.target.src = 'https://via.placeholder.com/300x300?text=Image+Error';
                     }}
                   />
                   <button 
@@ -114,7 +155,7 @@ const Wishlist = () => {
                     onClick={() => removeFromWishlist(product.id)}
                     title="Remove from wishlist"
                   >
-                    ❌
+                    ❤️
                   </button>
                 </div>
                 <div className="product-info">

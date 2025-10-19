@@ -1,6 +1,8 @@
 package com.kovai.kovai_stories.controller;
 
+import com.kovai.kovai_stories.model.Product;
 import com.kovai.kovai_stories.model.User;
+import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.repository.UserRepository;
 import com.kovai.kovai_stories.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,10 @@ public class UserController {
 
     @Autowired
     private UserRepository userRepository;
-
+    
+    @Autowired
+    private ProductRepository productRepository; // ✅ ADD THIS
+    
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public static class ProductRequest {
@@ -329,6 +334,124 @@ public class UserController {
         }
         
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Item not found in cart"));
+    }
+    
+    // ✅ ADD THESE WISHLIST ENDPOINTS
+    
+    // Get user's wishlist with product details
+    @GetMapping("/{id}/wishlist")
+    public ResponseEntity<?> getWishlist(@PathVariable String id, Authentication authentication) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+        
+        if (!authenticatedUserId.equals(id)) {
+            return ResponseEntity.status(403).body(Map.of("message", "Unauthorized"));
+        }
+
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "User not found"));
+        }
+
+        User user = opt.get();
+        List<String> wishlistIds = user.getWishlist();
+        
+        // Fetch full product details for wishlist items
+        List<Product> wishlistProducts = productRepository.findAllById(wishlistIds);
+        
+        return ResponseEntity.ok(wishlistProducts);
+    }
+    
+    // Add product to wishlist
+    @PostMapping("/{id}/wishlist")
+    public ResponseEntity<?> addToWishlist(@PathVariable String id,
+                                          @RequestBody Map<String, String> request,
+                                          Authentication authentication) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+        
+        if (!authenticatedUserId.equals(id)) {
+            return ResponseEntity.status(403).body(Map.of("message", "Unauthorized"));
+        }
+
+        String productId = request.get("productId");
+        
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "User not found"));
+        }
+
+        User user = opt.get();
+        List<String> wishlist = user.getWishlist();
+        
+        // Check if product already in wishlist
+        if (wishlist.contains(productId)) {
+            return ResponseEntity.ok(Map.of("message", "Product already in wishlist"));
+        }
+        
+        // Add to wishlist
+        wishlist.add(productId);
+        user.setWishlist(wishlist);
+        userRepository.save(user);
+        
+        return ResponseEntity.ok(Map.of(
+            "message", "Added to wishlist",
+            "wishlistCount", wishlist.size()
+        ));
+    }
+    
+    // Remove product from wishlist
+    @DeleteMapping("/{id}/wishlist/{productId}")
+    public ResponseEntity<?> removeFromWishlist(@PathVariable String id,
+                                               @PathVariable String productId,
+                                               Authentication authentication) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+        
+        if (!authenticatedUserId.equals(id)) {
+            return ResponseEntity.status(403).body(Map.of("message", "Unauthorized"));
+        }
+
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "User not found"));
+        }
+
+        User user = opt.get();
+        List<String> wishlist = user.getWishlist();
+        
+        // Remove from wishlist
+        boolean removed = wishlist.remove(productId);
+        
+        if (removed) {
+            user.setWishlist(wishlist);
+            userRepository.save(user);
+            return ResponseEntity.ok(Map.of(
+                "message", "Removed from wishlist",
+                "wishlistCount", wishlist.size()
+            ));
+        } else {
+            return ResponseEntity.ok(Map.of("message", "Product not in wishlist"));
+        }
+    }
+    
+    // Check if product is in wishlist
+    @GetMapping("/{id}/wishlist/check/{productId}")
+    public ResponseEntity<?> checkWishlist(@PathVariable String id,
+                                          @PathVariable String productId,
+                                          Authentication authentication) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+        
+        if (!authenticatedUserId.equals(id)) {
+            return ResponseEntity.status(403).body(Map.of("message", "Unauthorized"));
+        }
+
+        Optional<User> opt = userRepository.findById(id);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "User not found"));
+        }
+
+        User user = opt.get();
+        boolean inWishlist = user.getWishlist().contains(productId);
+        
+        return ResponseEntity.ok(Map.of("inWishlist", inWishlist));
     }
 }
 

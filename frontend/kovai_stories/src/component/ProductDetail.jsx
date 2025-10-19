@@ -17,12 +17,43 @@ function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [inWishlist, setInWishlist] = useState(false);
 
   const apiUrl = "http://localhost:8089/";
 
   useEffect(() => {
     fetchProduct();
   }, [id]);
+
+  useEffect(() => {
+    const checkWishlistStatus = async () => {
+      const user = JSON.parse(localStorage.getItem('user'));
+      const token = localStorage.getItem('token');
+      
+      if (user && token && product) {
+        try {
+          const response = await fetch(
+            `http://localhost:8089/api/users/${user.id}/wishlist/check/${product.id}`,
+            {
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              }
+            }
+          );
+          
+          if (response.ok) {
+            const data = await response.json();
+            setInWishlist(data.inWishlist);
+          }
+        } catch (error) {
+          console.error('Error checking wishlist:', error);
+        }
+      }
+    };
+    
+    checkWishlistStatus();
+  }, [product]);
 
   const fetchProduct = async () => {
     try {
@@ -153,6 +184,59 @@ function ProductDetail() {
   };
 
   const productImages = getProductImages();
+
+  const handleWishlistToggle = async () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      alert('Please login to add to wishlist');
+      navigate('/login');
+      return;
+    }
+    
+    try {
+      if (inWishlist) {
+        // Remove from wishlist
+        const response = await fetch(
+          `http://localhost:8089/api/users/${user.id}/wishlist/${product.id}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+        
+        if (response.ok) {
+          setInWishlist(false);
+          alert('Removed from wishlist');
+        }
+      } else {
+        // Add to wishlist
+        const response = await fetch(
+          `http://localhost:8089/api/users/${user.id}/wishlist`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ productId: product.id })
+          }
+        );
+        
+        if (response.ok) {
+          setInWishlist(true);
+          alert('Added to wishlist');
+        }
+      }
+    } catch (error) {
+      console.error('Error toggling wishlist:', error);
+      alert('Failed to update wishlist');
+    }
+  };
 
   if (loading) {
     return (
@@ -319,8 +403,11 @@ function ProductDetail() {
             >
               BUY NOW
             </button>
-            <button className="wishlist-btn">
-              ♡ ADD TO WISHLIST
+            <button 
+              onClick={handleWishlistToggle}
+              className="wishlist-btn"
+            >
+              {inWishlist ? '❤️ IN WISHLIST' : '♡ ADD TO WISHLIST'}
             </button>
           </div>
 
