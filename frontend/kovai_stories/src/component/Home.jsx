@@ -153,13 +153,6 @@ const Home = () => {
                   <option key={category} value={category}>{category}</option>
                 ))}
               </select>
-              
-              <button 
-                className="advanced-search-btn"
-                onClick={() => navigate('/search')}
-              >
-                Advanced Search
-              </button>
             </div>
           </div>
 

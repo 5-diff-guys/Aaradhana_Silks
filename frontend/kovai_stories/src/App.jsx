@@ -7,15 +7,12 @@ import Checkout from './component/Checkout';
 import OrderDetails from './component/OrderDetails';
 import MyOrders from './component/MyOrders';
 import MyProfile from './component/MyProfile';
-import EnhancedProductList from './component/EnhancedProductList';
 import OrderTracking from './component/OrderTracking';
 import ReturnExchange from './component/ReturnExchange';
 import Wishlist from './component/Wishlist';
 import OrderConfirmation from './component/OrderConfirmation';
 import OrderSuccess from './component/OrderSuccess';
-import SearchAndFilter from './component/SearchAndFilter';
 import TrendingCarousel from './component/TrendingCarousel';
-import AdvancedFilters from './component/AdvancedFilters';
 import CouponManager from './component/CouponManager';
 import CustomerSupport from './component/CustomerSupport';
 import NotificationCenter from './component/NotificationCenter';
@@ -45,10 +42,6 @@ function App() {
         
         {/* ✅ PUBLIC ROUTES - Anyone can view */}
         <Route path="/product/:id" element={<ProductDetail />} />
-        <Route path="/products" element={<EnhancedProductList />} />
-        <Route path="/search" element={<EnhancedProductList />} />
-        <Route path="/search-filters" element={<SearchAndFilter />} />
-        <Route path="/advanced-filters" element={<AdvancedFilters />} />
         
         {/* ✅ AUTHENTICATION ROUTES */}
         <Route path="/login" element={<Authpage />} />

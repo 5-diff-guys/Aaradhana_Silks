@@ -25,6 +25,9 @@ const UserProfileDropdown = ({ user, onLogout }) => {
     setIsOpen(false);
     
     switch(action) {
+      case 'wishlist':
+        navigate('/wishlist');
+        break;
       case 'profile':
         navigate('/my-profile');
         break;
@@ -97,6 +100,15 @@ const UserProfileDropdown = ({ user, onLogout }) => {
             onClick={() => handleMenuClick('whatsapp-order')}
           >
             📱 WhatsApp Order
+          </button>
+          <hr className="divider" />
+          
+          {/* ✅ Wishlist at the top */}
+          <button
+            className="menu-item"
+            onClick={() => handleMenuClick('wishlist')}
+          >
+            ❤️ Wishlist
           </button>
           
           <hr className="divider" />
