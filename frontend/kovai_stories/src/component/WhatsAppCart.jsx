@@ -31,7 +31,7 @@ function WhatsAppCart() {
 
     message += `\n\nTotal: ₹${total}`;
 
-    const phone = "916369381507"; // Replace with your WhatsApp number
+    const phone = "+917598218489"; // Replace with your WhatsApp number
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
   };

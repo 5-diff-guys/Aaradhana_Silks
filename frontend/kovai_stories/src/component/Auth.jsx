@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import "../styles/auth.css";
 
@@ -10,8 +10,15 @@ function Authpage() {
   const [name, setName] = useState("");
   const navigate = useNavigate();
   const { setUser } = useCart();
+  const location = useLocation();
 
-  const apiUrl = "https://kovai-stories.onrender.com/";
+  const apiUrl = "http://localhost:8089/";
+
+  useEffect(() => {
+    if (location.state?.message) {
+      alert(location.state.message);
+    }
+  }, [location]);
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -44,7 +51,6 @@ function Authpage() {
     }
   };
 
-
   const handleSignin = async (e) => {
     e.preventDefault();
     try {
@@ -60,13 +66,6 @@ function Authpage() {
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("token", token);
       setUser(user);
-
-
-      const cartRes = await fetch(`${apiUrl}api/users/${user.id}/cart`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const dbUser = await cartRes.json();
-      localStorage.setItem("cart", JSON.stringify(dbUser.cart || []));
 
       const cartRes = await fetch(`${apiUrl}api/users/${user.id}/cart`, {
         headers: { Authorization: `Bearer ${token}` },

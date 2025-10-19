@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { isTokenExpired, logTokenInfo, isTokenExpiringSoon } from "../utils/tokenUtils";
 
 const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
@@ -34,7 +35,7 @@ const refreshToken = async (apiUrl) => {
 };
 
 export const CartProvider = ({ children }) => {
-  const apiUrl = "https://kovai-stories.onrender.com/";
+  const apiUrl = "http://localhost:8089/";
   const [cart, setCart] = useState([]);
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")) || null);
 
@@ -60,24 +61,129 @@ export const CartProvider = ({ children }) => {
   const fetchCart = useCallback(async () => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
     const token = localStorage.getItem("token");
+    
+    console.log('Fetching cart - User:', storedUser?.id, 'Token exists:', !!token);
+    
     if (!storedUser?.id || !token) {
       setCart([]);
       return;
     }
 
+    // Check if token is expired and try to refresh
+    if (isTokenExpired(token)) {
+      console.log('Token is expired, attempting refresh...');
+      const newToken = await refreshToken(apiUrl);
+      
+      if (!newToken) {
+        console.log('Token refresh failed, clearing session');
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        localStorage.removeItem("cart");
+        localStorage.removeItem("cartExtras");
+        setUser(null);
+        setCart([]);
+        return;
+      }
+      
+      // Update token for this request
+      token = newToken;
+    }
+    
+    logTokenInfo(token);
+
     try {
       const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      
+      if (res.status === 403) {
+        // Authentication issue - likely token expired or invalid
+        // Clear user data and redirect to login
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        localStorage.removeItem("cart");
+        setUser(null);
+        setCart([]);
+        return;
+      }
+      
       if (!res.ok) throw new Error("Failed to fetch cart");
 
       const dbUser = await res.json();
-      const cartIds = dbUser.cart || [];
-      const products = await fetchProductDetails(cartIds, token);
-      setCart(products);
-      localStorage.setItem("cart", JSON.stringify(products));
+      const cartItems = dbUser.cart || [];
+      
+      console.log('Raw cart from backend:', cartItems); // Debug log
+      
+      let finalCart = [];
+      
+      // Check if backend is using new enhanced format (objects) or old format (strings)
+      if (cartItems.length > 0 && typeof cartItems[0] === 'object') {
+        // New enhanced format: array of CartItem objects with quantity/size/color
+        console.log('Using enhanced cart format');
+        
+        // Get unique product IDs from cart items
+        const uniqueProductIds = [...new Set(cartItems.map(item => item.productId))];
+        const products = await fetchProductDetails(uniqueProductIds, token);
+        
+        // Create final cart by matching products with cart items
+        finalCart = cartItems.map(cartItem => {
+          const product = products.find(p => p.id === cartItem.productId);
+          if (!product) return null; // Product not found
+          
+          return {
+            ...product,
+            quantity: cartItem.quantity || 1,
+            selectedSize: cartItem.selectedSize || '',
+            selectedColor: cartItem.selectedColor || ''
+          };
+        }).filter(item => item !== null); // Remove null items
+        
+        console.log('Final cart with enhanced format:', finalCart);
+        
+      } else {
+        // Legacy format: array of product IDs (duplicates for quantity)
+        console.log('Using legacy cart format, migrating to enhanced format');
+        
+        // Count occurrences of each product ID to determine quantity
+        const productQuantities = {};
+        cartItems.forEach(id => {
+          productQuantities[id] = (productQuantities[id] || 0) + 1;
+        });
+        
+        console.log('Product quantities:', productQuantities);
+        
+        // Get unique product IDs and fetch their details
+        const uniqueProductIds = [...new Set(cartItems)];
+        const products = await fetchProductDetails(uniqueProductIds, token);
+        
+        // Get stored size/color info from localStorage (legacy support)
+        const cartExtras = JSON.parse(localStorage.getItem("cartExtras") || "{}");
+        
+        // Create cart with quantities and size/color info
+        finalCart = products.map(product => {
+          const productKey = `${storedUser.id}_${product.id}`;
+          const extras = cartExtras[productKey] || {};
+          
+          return {
+            ...product,
+            quantity: productQuantities[product.id] || 1,
+            selectedSize: extras.selectedSize || '',
+            selectedColor: extras.selectedColor || ''
+          };
+        });
+        
+        console.log('Final cart with legacy format:', finalCart);
+      }
+      
+      // Set the final cart state and localStorage
+      setCart(finalCart);
+      localStorage.setItem("cart", JSON.stringify(finalCart));
     } catch (err) {
-      console.error("Failed to fetch cart:", err);
+      // Only log non-authentication errors to avoid console spam
+      if (!err.message.includes("fetch cart")) {
+        console.error("Failed to fetch cart:", err);
+      }
+      setCart([]);
     }
   }, []);
 
@@ -85,9 +191,28 @@ export const CartProvider = ({ children }) => {
     fetchCart(); 
   }, [fetchCart]);
 
+  // Automatic token refresh when token is about to expire
+  useEffect(() => {
+    const checkAndRefreshToken = async () => {
+      const token = localStorage.getItem("token");
+      if (token && isTokenExpiringSoon(token) && !isTokenExpired(token)) {
+        console.log('Token expiring soon, refreshing proactively...');
+        await refreshToken(apiUrl);
+      }
+    };
+
+    // Check every 30 minutes
+    const interval = setInterval(checkAndRefreshToken, 30 * 60 * 1000);
+    
+    // Also check immediately
+    checkAndRefreshToken();
+
+    return () => clearInterval(interval);
+  }, [apiUrl]);
+
   const addToCart = async (product) => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
-    const token = localStorage.getItem("token");
+    let token = localStorage.getItem("token");
     if (!storedUser?.id || !token) {
       alert("Please login first!");
       return false; // Return false to indicate failure
@@ -129,7 +254,12 @@ export const CartProvider = ({ children }) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}` 
         },
-        body: JSON.stringify({ productId: product.id }),
+        body: JSON.stringify({ 
+          productId: product.id,
+          quantity: quantity,
+          selectedSize: product.selectedSize || null,
+          selectedColor: product.selectedColor || null
+        }),
       });
 
       if (res.status === 403) {
@@ -185,10 +315,29 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const removeFromCart = async (productId) => {
+  const removeFromCart = async (productId, selectedSize = null, selectedColor = null) => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
-    const token = localStorage.getItem("token");
+    let token = localStorage.getItem("token");
     if (!storedUser?.id || !token) return;
+
+    // Check if token is expired and refresh if needed
+    if (isTokenExpired(token)) {
+      console.log('Token expired during remove from cart, refreshing...');
+      const newToken = await refreshToken(apiUrl);
+      
+      if (!newToken) {
+        alert("Session expired. Please login again.");
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        localStorage.removeItem("cart");
+        localStorage.removeItem("cartExtras");
+        setUser(null);
+        setCart([]);
+        return;
+      }
+      
+      token = newToken;
+    }
 
     try {
       console.log('Removing item from cart:', {
@@ -203,7 +352,11 @@ export const CartProvider = ({ children }) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}` 
         },
-        body: JSON.stringify({ productId }),
+        body: JSON.stringify({ 
+          productId,
+          selectedSize: selectedSize,
+          selectedColor: selectedColor
+        }),
       });
 
       if (res.status === 403) {
@@ -444,7 +597,7 @@ export const CartProvider = ({ children }) => {
 
 
   return (
-    <CartContext.Provider value={{ user, setUser, cart, addToCart, removeFromCart, fetchCart }}>
+    <CartContext.Provider value={{ user, setUser, cart, addToCart, removeFromCart, fetchCart, updateQuantity, decreaseQuantity }}>
       {children}
     </CartContext.Provider>
   );

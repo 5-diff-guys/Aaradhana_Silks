@@ -1,0 +1,276 @@
+[33mcommit 4b40a885d8c406957a3be5ff780f32c4238810b4[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mkarthi[m[33m)[m
+Merge: 9e37852 c509cfb
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sun Oct 19 12:38:09 2025 +0530
+
+    Keep local changes - retain all routes and updated styles
+
+[33mcommit 9e3785219b24a91cb8d5e6ff8df631a684efd3e7[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sun Oct 19 12:03:10 2025 +0530
+
+    some alignment and search option get changed
+
+[33mcommit c509cfb79d4217010568e0ac93696c473b48660b[m
+Merge: 5d34689 4c4bcda
+Author: KarthiKeyan <155131227+Karthi-Keyan-pnk@users.noreply.github.com>
+Date:   Fri Oct 17 17:56:21 2025 +0530
+
+    Merge pull request #10 from 5-diff-guys/main
+    
+    pota acept pandra
+
+[33mcommit 4c4bcdac170fe366dfe419387ddfa48022b5dac8[m
+Author: Nishanth S <nishanths7pc@gmail.com>
+Date:   Fri Oct 17 17:53:22 2025 +0530
+
+    Add Dockerfile for building and running application
+
+[33mcommit acc9cec7e7ea8dc5352d7eebce9480b5e243b888[m
+Merge: 74d955f 5d34689
+Author: KarthiKeyan <155131227+Karthi-Keyan-pnk@users.noreply.github.com>
+Date:   Fri Oct 17 17:46:51 2025 +0530
+
+    Merge pull request #9 from 5-diff-guys/karthi
+    
+    Kumar oru pota
+
+[33mcommit 5d34689fde56269f724f72ab19f47650c69d9841[m
+Merge: 0bc3756 74d955f
+Author: Nishanth S <nishanths7pc@gmail.com>
+Date:   Fri Oct 17 17:45:51 2025 +0530
+
+    Merge branch 'main' into karthi
+
+[33mcommit 0bc37569fa9ef459e5ca3bc5421df19b0a723f46[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Mon Oct 13 21:35:05 2025 +0530
+
+    added animation in carsole and added cancel button and  home changed to 1st
+
+[33mcommit dc3b2dca013807d9938e199adb4949c604731a46[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sun Oct 5 10:06:10 2025 +0530
+
+    Order Tracking Updated
+
+[33mcommit 0fd65da353fb0da478553cb905ae4b2f3c30f3ae[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Oct 4 23:04:54 2025 +0530
+
+    Carosel added and design changed
+
+[33mcommit 37ddd6c08ba6ae806d4c79e8e5f9368fcfab4405[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Oct 4 18:09:11 2025 +0530
+
+    product controller code modified for adv search
+
+[33mcommit 6bb57dc74bfc260d88349b33775f60fed118ad8d[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Oct 4 15:26:56 2025 +0530
+
+    cimmit
+
+[33mcommit bb32d7c4fc8891477a36ae0394cccc9dd08f35a6[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Oct 4 14:48:30 2025 +0530
+
+    implemented search box but not responsive
+
+[33mcommit 4a2b81290c265ce7b008dde66a541b6fe50b56e6[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Oct 4 10:16:49 2025 +0530
+
+    profile section modified
+
+[33mcommit a881491315849bec5f2d651f3cd6484caf9cd4e4[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Oct 4 09:21:00 2025 +0530
+
+    review component added
+
+[33mcommit fe1a5d601363a63aff916058c40b674fbab3410a[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Fri Oct 3 23:40:55 2025 +0530
+
+    order history updated
+
+[33mcommit 80e79af291017a77930ee9979199dd78806fa9af[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Fri Oct 3 22:32:44 2025 +0530
+
+    admin acess working
+
+[33mcommit 165e27a614a4b9a4f2a66566205f351887655b88[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Fri Oct 3 22:31:51 2025 +0530
+
+    admin payment changes added
+
+[33mcommit 079ad333e3146d712c1c4688d9c496197c482de9[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Thu Oct 2 09:28:31 2025 +0530
+
+    working cash on deliviry
+
+[33mcommit 3fd9b062f4e87e33b5e4f24bdd2304361c4ae374[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Thu Oct 2 07:40:15 2025 +0530
+
+    before modifying the jsx code
+
+[33mcommit 4eeceb13aa8e1ca191c781d89e90a0da3bc66e63[m[33m ([m[1;31morigin/Karthi[m[33m)[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Wed Oct 1 17:52:18 2025 +0530
+
+    trail push
+
+[33mcommit f8c0aad14a7cdac6af5e82a65a45526136d633af[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Wed Oct 1 16:16:47 2025 +0530
+
+    Admin have error and ecommers some changes
+
+[33mcommit 4d64c346434e793b202f5aca86ddad09cf67df45[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Mon Sep 29 23:17:32 2025 +0530
+
+    Admin , Home Folder Added
+
+[33mcommit 5a50c8b405ce7b23798944254e4195dae4015081[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Mon Sep 29 23:10:30 2025 +0530
+
+    deleted fiels
+
+[33mcommit 17d8395a251a57379324c47d5a39ed8bf8b96344[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Mon Sep 29 22:59:54 2025 +0530
+
+    Checkout added
+
+[33mcommit 116fd94c0efd671544b366a906f43386d136983f[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Mon Sep 29 22:54:31 2025 +0530
+
+    Checkout is added
+
+[33mcommit f9639d4ba0d865807d8619a9e6ffd803083aa31e[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sun Sep 28 09:22:05 2025 +0530
+
+    code before adding payment option
+
+[33mcommit fa2025affbb75baea975bf9e26ca5c5589070cf9[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Sat Sep 27 00:10:04 2025 +0530
+
+    Merge https://github.com/5-diff-guys/Kovai_stories
+
+[33mcommit a5f988ffa9378af2d3fd9db0ad256b5bea39ed70[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Thu Sep 25 18:37:54 2025 +0530
+
+    new files
+
+[33mcommit 74d955f9eeda9df022cdf1f53769efb66d92e821[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Mon Sep 15 14:14:35 2025 +0530
+
+    Create HealthController
+
+[33mcommit 5e88ee6648dec6aac9cc83b28fd86ddb0c2a61ed[m[33m ([m[1;32mmain[m[33m)[m
+Author: Karthikeyan <karthikeyan.pnk30@gmail.com>
+Date:   Mon Sep 15 10:11:52 2025 +0530
+
+    old code wiith error
+
+[33mcommit 501660d5dc4615e6b288158e3865504290904a66[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Mon Sep 15 00:01:23 2025 +0530
+
+    Update application.properties
+
+[33mcommit 0397bc88ea336548bad6877354f862434045a813[m
+Author: Nishanth-cyber <nishanths7pc@gmail.com>
+Date:   Sun Sep 14 23:56:04 2025 +0530
+
+    Order Feature Added
+
+[33mcommit 365fa3faabea8d9999e8f10adee55446d74918e1[m
+Author: Nishanth S <nishanths7pc@gmail.com>
+Date:   Fri Sep 5 18:09:01 2025 +0530
+
+    Update SecurityConfig.java
+
+[33mcommit e24a49f695a27eb939a48691b8b67f1e1df3d79a[m
+Author: Nishanth-cyber <nishanths7pc@gmail.com>
+Date:   Fri Sep 5 17:48:23 2025 +0530
+
+    Authentication updated
+
+[33mcommit d54cfc70c4973fad770cde79efd690fb60879cfa[m
+Author: Nishanth-cyber <nishanths7pc@gmail.com>
+Date:   Tue Sep 2 12:42:11 2025 +0530
+
+    Cart Feature Added
+
+[33mcommit 595fcbdafb01af67ce9801031d1e500d39b05b94[m
+Author: Nishanth-cyber <nishanths7pc@gmail.com>
+Date:   Tue Sep 2 12:41:58 2025 +0530
+
+    Cart Feature Added
+
+[33mcommit c51cb5ba03ef113cc96a9f4ae4617a6ff9bd2ed5[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:33:54 2025 +0530
+
+    Update Dockerfile
+
+[33mcommit 4867bb653c3a40f70f3b9a901038e3d9517c8b47[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:30:51 2025 +0530
+
+    Update application.properties
+
+[33mcommit c29a41d075ac34b5bb5fd777f39b3676e423fc33[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:22:04 2025 +0530
+
+    Update Dockerfile
+
+[33mcommit 91d26b116dda08f6106fce05dcf5eaec8ad1b535[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:20:03 2025 +0530
+
+    Create Dockerfile
+
+[33mcommit eebd2bd0b0c223e66b55ae4e18f06bfb68053938[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:19:40 2025 +0530
+
+    Delete Dockerfile
+
+[33mcommit 71292c5268623ea752dfe5fc37a0937e06bb66b9[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:17:40 2025 +0530
+
+    Update application.properties
+
+[33mcommit cb05445a4c049e665daf2e5b1a2c5c4c0b8bf275[m
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:16:04 2025 +0530
+
+    Create Dockerfile
+
+[33mcommit 159d942c2c8b7f004edf6d8a8e06462fb7cde56c[m
+Merge: 908e9fd ef8b2e3
+Author: 5-diff-guys <5diffguys@gmail.com>
+Date:   Sun Aug 31 11:11:30 2025 +0530
+
+    Products fetch from DB to frontend
+    
+    Products fetch from DB to frontend
+
+[33mcom

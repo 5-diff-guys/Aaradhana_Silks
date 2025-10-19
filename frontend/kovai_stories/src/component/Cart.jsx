@@ -5,9 +5,41 @@ import { useNavigate } from "react-router-dom"; // ✅ Add this import
 import "../styles/cart.css";
 
 const Cart = () => {
-  const { cart, removeFromCart, fetchCart } = useCart();
+  const { cart, removeFromCart, fetchCart, updateQuantity, decreaseQuantity } = useCart();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate(); // ✅ Add this
+
+  const handleQuantityChange = (productId, change, selectedSize, selectedColor) => {
+    if (change === -1) {
+      // Use the decreaseQuantity function for minus button
+      decreaseQuantity(productId, selectedSize, selectedColor);
+    } else {
+      // Use updateQuantity for plus button
+      const item = cart.find(p => p.id === productId && p.selectedSize === selectedSize && p.selectedColor === selectedColor);
+      if (!item) return;
+      
+      const newQuantity = (item.quantity || 1) + change;
+      updateQuantity(productId, newQuantity, selectedSize, selectedColor);
+    }
+  };
+
+  const handleDirectQuantityChange = (productId, newQuantity, selectedSize, selectedColor) => {
+    const quantity = parseInt(newQuantity);
+    if (quantity < 1 || isNaN(quantity)) return;
+    
+    updateQuantity(productId, quantity, selectedSize, selectedColor);
+  };
+
+  // ✅ Add this function to handle checkout navigation
+  const handleProceedToPay = (item) => {
+    navigate('/Checkout', { 
+      state: { 
+        selectedItem: item, 
+        fromCart: true 
+      } 
+    }); 
+  };
 
   useEffect(() => {
     const loadCart = async () => {
@@ -21,7 +53,7 @@ const Cart = () => {
       }
     };
     loadCart();
-  }, [fetchCart]);
+  }, []); // Remove fetchCart dependency to prevent re-fetching on every update
 
   if (loading)
     return (
@@ -50,6 +82,14 @@ const Cart = () => {
         ) : (
           <div className="cart-container">
             {cart.map((item) => {
+              console.log('Cart item:', {
+                id: item.id,
+                name: item.name,
+                quantity: item.quantity,
+                selectedSize: item.selectedSize,
+                selectedColor: item.selectedColor
+              });
+
               let imageSrc =
                 item.imageUrl ||
                 (item.images?.front
@@ -57,26 +97,80 @@ const Cart = () => {
                   : "https://via.placeholder.com/120");
 
               return (
-                <div key={item.id} className="cart-card">
+                <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="cart-card">
                   <img
                     src={imageSrc}
                     alt={item.name || "Product"}
                     className="cart-image"
                   />
                   <div className="cart-info">
-                    <h3>{item.name || "Unnamed Product"}</h3>
-                    <p className="cart-brand">{item.brand || "Unknown Brand"}</p>
-                    <p className="cart-category">
-                      Category: {item.category || "Misc"}
-                    </p>
-                    <span className="cart-price">₹{item.price ?? "N/A"}</span>
+                    <div className="cart-header">
+                      <h3 className="cart-title">{item.name || "Unnamed Product"}</h3>
+                      <div className="cart-details-row">
+                        <div className="cart-details">
+                          <span className="cart-brand">{item.brand || "Unknown Brand"}</span>
+                          <span className="cart-separator">•</span>
+                          <span className="cart-category">{item.category || "Misc"}</span>
+                        </div>
+                        {item.selectedSize && (
+                          <div className="cart-size-info">
+                            <span className="cart-size">Size: {item.selectedSize}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {item.selectedColor && (
+                      <div className="cart-color-row">
+                        <span className="cart-color">Color: {item.selectedColor}</span>
+                      </div>
+                    )}
+                    <div className="cart-pricing">
+                      <div className="pricing-row">
+                        <span className="unit-price">₹{item.price ?? "N/A"} × {item.quantity || 1}</span>
+                        <span className="total-price">₹{((item.price || 0) * (item.quantity || 1)).toFixed(2)}</span>
+                      </div>
+                    </div>
                   </div>
-                  <button
-                    className="remove-btn"
-                    onClick={() => removeFromCart(item.id)}
-                  >
-                    Remove
-                  </button>
+                  <div className="cart-actions">
+                    <div className="quantity-controls">
+                      <button 
+                        className="qty-btn minus"
+                        onClick={() => handleQuantityChange(item.id, -1, item.selectedSize, item.selectedColor)}
+                        disabled={(item.quantity || 1) <= 1}
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        className="qty-input"
+                        value={item.quantity || 1}
+                        onChange={(e) => handleDirectQuantityChange(item.id, e.target.value, item.selectedSize, item.selectedColor)}
+                        min="1"
+                        max="99"
+                      />
+                      <button 
+                        className="qty-btn plus"
+                        onClick={() => handleQuantityChange(item.id, 1, item.selectedSize, item.selectedColor)}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <div className="action-buttons">
+                      {/* ✅ Updated button with onClick handler */}
+                      <button 
+                        className="proceed-btn"
+                        onClick={() => handleProceedToPay(item)}
+                      >
+                        Proceed to Pay
+                      </button>
+                      <button
+                        className="remove-btn-small"
+                        onClick={() => removeFromCart(item.id, item.selectedSize, item.selectedColor)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
                 </div>
               );
             })}
