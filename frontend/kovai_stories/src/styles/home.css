@@ -415,13 +415,6 @@ body {
     font-size: 13px;
   }
   
-  .search-btn {
-    padding: 7px 12px;
-    min-width: 75px;
-    font-size: 13px;
-    height: calc(100% - 8px);
-  }
-  
   .quick-filters {
     gap: 8px;
     margin-top: 12px;

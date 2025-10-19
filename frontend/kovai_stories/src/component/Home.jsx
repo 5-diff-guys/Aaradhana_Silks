@@ -134,12 +134,7 @@ const Home = () => {
                 className="quick-search-input"
                 onKeyPress={(e) => e.key === 'Enter' && handleAdvancedSearch()}
               />
-              <button 
-                className="search-btn"
-                onClick={handleAdvancedSearch}
-              >
-                🔍
-              </button>
+              
             </div>
             
             <div className="quick-filters">
