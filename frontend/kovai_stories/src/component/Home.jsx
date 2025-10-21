@@ -79,28 +79,9 @@ const Home = () => {
     }
   };
 
-  // ✅ NEW: Check login before adding to cart
-  const handleAddToCart = async (product) => {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      alert('Please login to add items to cart');
-      navigate('/login', { 
-        state: { 
-          from: '/', 
-          message: 'Please login to add items to cart',
-          returnProduct: product.id 
-        } 
-      });
-      return;
-    }
-    
-    // If logged in, add to cart
-    try {
-      await addToCart(product);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-    }
+  // ✅ CHANGED: BUY button now redirects to product details page
+  const handleBuyNow = (product) => {
+    navigate(`/product/${product.id}`);
   };
 
   // ✅ NEW: Check login before viewing product details for purchase
@@ -248,12 +229,12 @@ const Home = () => {
                       <div className="product-bottom">
                         <div className="product-price-section">
                           <span className="product-price">₹{product.price}</span>
-                          {/* ✅ CHANGED: Add to cart now checks login */}
+                          {/* ✅ CHANGED: BUY button now goes to product details */}
                           <button 
                             className="view-details-btn" 
-                            onClick={() => handleAddToCart(product)}
+                            onClick={() => handleBuyNow(product)}
                           >
-                            Add to Cart
+                            BUY
                           </button>
                         </div>
                       </div>

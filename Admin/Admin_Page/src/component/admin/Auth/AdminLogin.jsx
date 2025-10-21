@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../../../styles/AdminLogin.css';
 
@@ -9,73 +9,105 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // ✅ Clear any existing session on mount
+  useEffect(() => {
+    // Optional: Clear old tokens when login page loads
+    // Uncomment if you want to force logout when accessing login page
+    // localStorage.removeItem('adminToken');
+    // localStorage.removeItem('adminEmail');
+  }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
-    
+    setLoading(true);
+
     try {
       const response = await fetch('http://localhost:8089/api/auth/admin/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+        headers: { 
+          'Content-Type': 'application/json' 
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password })
       });
+
+      if (!response.ok) {
+        throw new Error('Invalid credentials');
+      }
 
       const data = await response.json();
       
-      if (response.ok) {
-        // Store both token and admin data
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('admin', JSON.stringify({
-          id: data.admin.id,
-          email: data.admin.email,
-          name: data.admin.name,
-          role: 'ADMIN'
-        }));
+      // ✅ Store token and user info
+      if (data.token) {
+        localStorage.setItem('adminToken', data.token);
+        localStorage.setItem('adminEmail', email);
+        console.log('✅ Admin logged in successfully');
         
-        console.log('Login successful, redirecting...');
-        navigate('/dashboard');
+        // ✅ Navigate to dashboard
+        navigate('/admin/dashboard');
       } else {
-        setError(data.message || 'Invalid credentials');
+        throw new Error('No token received from server');
       }
-    } catch (error) {
-      console.error('Login error:', error);
-      setError('Network error. Please try again.');
+    } catch (err) {
+      console.error('Login error:', err);
+      setError(err.message || 'Login failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleLogin} style={{ maxWidth: 350, margin: '40px auto', padding: 24, border: '1px solid #eee', borderRadius: 8 }}>
-      <h2>Admin Login</h2>
-      <input
-        type="email"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        placeholder="Email"
-        required
-        style={{ width: '100%', marginBottom: 12, padding: 8 }}
-      />
-      <input
-        type="password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        placeholder="Password"
-        required
-        style={{ width: '100%', marginBottom: 12, padding: 8 }}
-      />
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button type="submit" style={{ padding: '8px 24px' }} disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
+    <div className="admin-login-container">
+      <div className="login-card">
+        <div className="login-header">
+          <h1>🛡️ Admin Login</h1>
+          <p>Access your admin dashboard</p>
+        </div>
+
+        {error && (
+          <div className="error-message">
+            ⚠️ {error}
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="login-form">
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@example.com"
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            className="login-btn"
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
       </div>
-      {error && <div style={{ color: 'red', marginTop: 8 }}>{error}</div>}
-    </form>
+    </div>
   );
 };
-
 
 export default AdminLogin;

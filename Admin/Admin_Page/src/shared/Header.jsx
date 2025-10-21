@@ -1,21 +1,19 @@
 import React from 'react';
 import '../styles/Header.css';
 
-const Header = () => {
+const Header = ({ onLogout }) => {
+  const adminEmail = localStorage.getItem('adminEmail') || 'Admin';
+
   return (
     <header className="admin-header">
-      <div className="header-content">
-        <div className="header-title">Admin Panel</div>
-        <div className="header-right">
-          <div className="notification-icon">
-            {/* Notification icon SVG or component */}
-            <span className="notification-badge">3</span>
-          </div>
-          <div className="user-info">
-            <div className="user-avatar">A</div>
-            <span className="user-name">Admin</span>
-          </div>
-        </div>
+      <div className="header-left">
+        <h2>Admin Dashboard</h2>
+      </div>
+      <div className="header-right">
+        <span className="admin-info">👤 {adminEmail}</span>
+        <button onClick={onLogout} className="logout-btn">
+          🚪 Logout
+        </button>
       </div>
     </header>
   );
