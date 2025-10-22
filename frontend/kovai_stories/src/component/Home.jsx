@@ -217,25 +217,34 @@ const Home = () => {
                       <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
                       <p className="product-brand">{product.brand}</p>
                       <p className="product-category">Category: {product.category}</p>
-                      
-                      {/* Rating */}
-                      <div className="product-rating">
-                        <StarRating rating={product.averageRating || 0} size="small" />
-                        <span className="reviews-count">
-                          ({product.totalReviews || 0})
-                        </span>
-                      </div>
+                    
                       
                       <div className="product-bottom">
                         <div className="product-price-section">
-                          <span className="product-price">₹{product.price}</span>
-                          {/* ✅ CHANGED: BUY button now goes to product details */}
-                          <button 
-                            className="view-details-btn" 
-                            onClick={() => handleBuyNow(product)}
-                          >
-                            BUY
-                          </button>
+                          {/* ✅ SHOW DISCOUNT IF ACTIVE */}
+                          <div style={{ textAlign: 'center', fontSize: 24, fontWeight: 'bold', margin: '12px 0' }}>
+                            {product.isDiscountActive && product.discountedPrice && product.discountedPrice < product.price ? (
+                              <>
+                                <span style={{ textDecoration: 'line-through', color: '#888', fontSize: 16 }}>
+                                  ₹{product.price}
+                                </span>
+                                <span style={{ color: '#e53e3e', fontWeight: 'bold', marginLeft: 8 }}>
+                                  ₹{product.discountedPrice}
+                                </span>
+                                <span style={{ marginLeft: 8, fontSize: 14, background: '#f5f5f5', color: '#e53e3e', borderRadius: 4, padding: '2px 6px' }}>
+                                  {product.discountPercentage}% OFF
+                                </span>
+                              </>
+                            ) : (
+                              <span>₹{product.price}</span>
+                            )}
+                          </div>
+                          
+                          <div style={{ textAlign: 'center', marginTop: 12 }}>
+                            <button className="buy-btn" onClick={() => addToCart(product)}>
+                              BUY
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>

@@ -17,7 +17,7 @@ const UserManagement = () => {
   // ✅ Test if authentication is working
   const testAuthentication = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken');
       console.log('Token exists:', !!token);
       console.log('Token value:', token);
       
@@ -59,7 +59,7 @@ const UserManagement = () => {
       setLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken');
       
       if (!token) {
         setError('No authentication token found');

@@ -17,7 +17,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
   const fetchUserOrders = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken');
       const response = await fetch(`http://localhost:8089/api/admin/user-orders/email/${encodeURIComponent(userEmail)}`, {
         method: 'GET',
         headers: {
@@ -57,7 +57,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
 
   const handlePaymentStatusChange = async (orderId, newStatus) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken');
       const response = await fetch(`http://localhost:8089/api/admin/user-orders/${orderId}/payment-status`, {
         method: 'PUT',
         headers: {

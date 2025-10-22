@@ -1,30 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import Sidebar from '../shared/Sidebar';
 import Header from '../shared/Header';
 import '../styles/AdminLayout.css';
 
 const AdminLayout = () => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const navigate = useNavigate();
 
-  // ✅ Logout function
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminEmail');
-      console.log('✅ Admin logged out');
-      navigate('/admin/login');
-    }
+    localStorage.removeItem('adminToken');
+    navigate('/admin/login');
   };
 
   return (
     <div className="admin-layout">
-      <Sidebar onLogout={handleLogout} />
-      <div className="admin-main">
-        <Header onLogout={handleLogout} />
-        <div className="admin-content">
+      <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
+      <div className={`admin-main ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+        <Header onLogout={handleLogout} toggleSidebar={toggleSidebar} />
+        <main className="admin-content">
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );

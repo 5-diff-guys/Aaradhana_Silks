@@ -1,34 +1,36 @@
 .admin-layout {
   display: flex;
   min-height: 100vh;
-  background: #f8fafc;
+  background: #f5f5f5;
+  overflow-x: hidden;
 }
 
-.main-content-wrapper {
+.admin-main {
   flex: 1;
-  margin-left: 280px;
   display: flex;
   flex-direction: column;
+  transition: margin-left 0.3s ease;
+  margin-left: 250px;
+  width: calc(100% - 250px);
 }
 
-.main-content {
+.admin-main.sidebar-closed {
+  margin-left: 0;
+  width: 100%;
+}
+
+.admin-content {
   flex: 1;
-  padding: 24px;
-  background: #f8fafc;
+  padding: 20px;
+  background: #f5f5f5;
   overflow-y: auto;
+  min-height: calc(100vh - 70px);
 }
 
-/* Mobile responsive */
+/* Responsive Design */
 @media (max-width: 768px) {
-  .admin-layout {
-    flex-direction: column;
-  }
-
-  .main-content-wrapper {
+  .admin-main {
     margin-left: 0;
-  }
-
-  .main-content {
-    padding: 16px;
+    width: 100%;
   }
 }

@@ -5,13 +5,36 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="018e956a-170f-478c-b99a-9019f7a3c412" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/UserController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Products/ProductManagement.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Products/ProductManagement.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Products/ProductTable.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Products/ProductTable.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Users/UserManagement.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Users/UserManagement.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Users/UserOrderHistory.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/component/admin/Users/UserOrderHistory.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/layout/AdminLayout.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/layout/AdminLayout.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/shared/Header.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/shared/Header.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/shared/Sidebar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/shared/Sidebar.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/styles/AdminLayout.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/styles/AdminLayout.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/styles/Header.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/styles/Header.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/src/styles/Sidebar.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/src/styles/Sidebar.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Admin/services/orderService.js" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/services/orderService.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/AdminController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/AdminController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/Product.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/Product.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/config/SecurityConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/config/SecurityConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/AdminController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/AdminController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/CheckoutController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/CheckoutController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/OrderController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/OrderController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/ProductController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/ProductController.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ApiResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ApiResponse.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartItemRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartItemRequest.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartUpdateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartUpdateRequest.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ProductRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ProductRequest.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/OrderItem.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/OrderItem.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/Product.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/Product.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/repository/ProductRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/repository/ProductRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/Home.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/component/Home.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../frontend/kovai_stories/src/styles/home.css" beforeDir="false" afterPath="$PROJECT_DIR$/../../frontend/kovai_stories/src/styles/home.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

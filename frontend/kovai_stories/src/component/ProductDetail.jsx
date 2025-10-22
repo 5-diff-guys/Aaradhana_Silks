@@ -307,9 +307,22 @@ function ProductDetail() {
             </div>
           </div>
 
-          <div className="product-price">
-            <span className="price">₹{product.price}</span>
-            <span className="price-note">Price incl. of all taxes</span>
+          <div className="product-detail-price-section">
+            {product.isDiscountActive && product.discountedPrice && product.discountedPrice < product.price ? (
+              <>
+                <span className="original-price" style={{ textDecoration: 'line-through', color: '#888' }}>
+                  ₹{product.price}
+                </span>
+                <span className="discounted-price" style={{ color: '#e53e3e', fontWeight: 'bold', marginLeft: 8 }}>
+                  ₹{product.discountedPrice}
+                </span>
+                <span className="discount-badge" style={{ marginLeft: 8 }}>
+                  {product.discountPercentage}% OFF
+                </span>
+              </>
+            ) : (
+              <span className="regular-price">₹{product.price}</span>
+            )}
           </div>
 
           {/* Color Selection */}

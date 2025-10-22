@@ -6,7 +6,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -23,7 +23,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -40,7 +40,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/status`, {
       method: 'PUT',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ status })
@@ -58,7 +58,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/update-payment-status`, {
       method: 'PUT',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -79,7 +79,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders?status=${status}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -96,7 +96,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders?paymentMethod=${paymentMethod}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -113,7 +113,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/summary`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -130,7 +130,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/payments/summary`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -147,7 +147,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/cancel`, {
       method: 'PUT',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ reason })
@@ -165,7 +165,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/paginated?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -182,7 +182,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/search?q=${encodeURIComponent(searchTerm)}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -199,7 +199,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/date-range?startDate=${startDate}&endDate=${endDate}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -216,7 +216,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/analytics/revenue?period=${period}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -242,7 +242,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/export?${queryParams.toString()}`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
       }
     });
     
@@ -258,7 +258,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/notes`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ note })
@@ -276,7 +276,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/notes`, {
       method: 'GET',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       }
     });
@@ -293,7 +293,7 @@ export const orderService = {
     const response = await fetch(`${API_BASE_URL}/admin/orders/bulk-update-status`, {
       method: 'PUT',
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({

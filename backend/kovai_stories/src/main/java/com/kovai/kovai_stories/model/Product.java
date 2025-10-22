@@ -87,5 +87,69 @@ public class Product {
     public void setTotalReviews(Integer totalReviews) {
         this.totalReviews = totalReviews;
     }
+
+    // ✅ ADD THESE NEW FIELDS (at the end of existing fields)
+    private Double discountPercentage; // e.g., 10.0 for 10% off
+    private Double discountedPrice; // calculated price after discount
+    private Date discountStartDate;
+    private Date discountEndDate;
+    private Boolean isDiscountActive;
+    
+    // ✅ ADD GETTERS AND SETTERS
+    public Double getDiscountPercentage() {
+        return discountPercentage;
+    }
+    
+    public void setDiscountPercentage(Double discountPercentage) {
+        this.discountPercentage = discountPercentage;
+        calculateDiscountedPrice();
+    }
+    
+    public Double getDiscountedPrice() {
+        return discountedPrice;
+    }
+    
+    public void setDiscountedPrice(Double discountedPrice) {
+        this.discountedPrice = discountedPrice;
+    }
+    
+    public Date getDiscountStartDate() {
+        return discountStartDate;
+    }
+    
+    public void setDiscountStartDate(Date discountStartDate) {
+        this.discountStartDate = discountStartDate;
+    }
+    
+    public Date getDiscountEndDate() {
+        return discountEndDate;
+    }
+    
+    public void setDiscountEndDate(Date discountEndDate) {
+        this.discountEndDate = discountEndDate;
+    }
+    
+    public Boolean getIsDiscountActive() {
+        return isDiscountActive;
+    }
+    
+    public void setIsDiscountActive(Boolean isDiscountActive) {
+        this.isDiscountActive = isDiscountActive;
+    }
+    
+    // ✅ HELPER METHOD TO CALCULATE DISCOUNTED PRICE
+    private void calculateDiscountedPrice() {
+        if (discountPercentage != null && discountPercentage > 0 && price != null) {
+            this.discountedPrice = price - (price * discountPercentage / 100);
+        } else {
+            this.discountedPrice = price != null ? price.doubleValue() : null;
+        }
+    }
+    
+    // ✅ UPDATE EXISTING setPrice METHOD (if exists)
+    public void setPrice(Integer price) {
+        this.price = price;
+        calculateDiscountedPrice();
+    }
 }
 

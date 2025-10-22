@@ -39,7 +39,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/products/byIds").permitAll()
                         .requestMatchers("/api/reviews/**").permitAll() // ✅ ADD THIS LINE
                         .requestMatchers("/api/dashboard/stats").permitAll()
-                        .requestMatchers("/api/admin/**").permitAll()
                         // ✅ IMPORTANT - Allow admin endpoints for authenticated admins
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")  // This line is crucial
                         // ✅ Allow admin to get all users

@@ -12,6 +12,9 @@ const ProductManagement = () => {
   });
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+  const [discountEditId, setDiscountEditId] = useState(null);
+  const [discountValue, setDiscountValue] = useState('');
+  const [loading, setLoading] = useState(false);
   const size = 5;
 
   // Fetch products from backend
@@ -39,9 +42,13 @@ const ProductManagement = () => {
         discount: 0,
         status: 'active'
       };
-      fetch('http://localhost:8089/api/products', {
+      const token = localStorage.getItem('adminToken');
+      fetch('http://localhost:8089/api/admin/products', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify(product)
       })
         .then(res => res.json())
@@ -66,90 +73,80 @@ const ProductManagement = () => {
     setEditingProduct(null);
   };
 
-  const handleDeleteProduct = (id) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
-      setProducts(products.filter(p => p.id !== id));
-    }
-  };
-
   const handleDelete = async (productId) => {
     try {
-      const token = localStorage.getItem("token"); // Get token from storage
-      const res = await fetch(`http://localhost:8089/api/products/${productId}`, {
+      const token = localStorage.getItem("adminToken");
+      const res = await fetch(`http://localhost:8089/api/admin/products/${productId}`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`
         }
       });
       if (!res.ok) throw new Error("Failed to delete product");
-
       setProducts(products.filter(p => p.id !== productId));
     } catch (err) {
       alert(err.message);
     }
   };
 
-  const handleDiscountChange = async (productId, discount) => {
+  // Discount logic with tick button
+  const handleEditDiscount = (product) => {
+    setDiscountEditId(product.id);
+    setDiscountValue(product.discountPercentage ?? '');
+  };
+
+  const handleSaveDiscount = async (productId) => {
+    if (discountValue === '' || discountValue < 0 || discountValue > 100) {
+      alert('Please enter a valid discount percentage (0-100)');
+      return;
+    }
+    setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      
-      // ✅ Debug: Check if token exists
+      const token = localStorage.getItem('adminToken');
       if (!token) {
         alert('No authentication token found. Please login again.');
         return;
       }
-
-      console.log('Token:', token); // Debug log
-      console.log('Product ID:', productId); // Debug log
-      console.log('Discount:', discount); // Debug log
-
-      const response = await fetch(`http://localhost:8089/api/products/${productId}/discount`, {
-        method: 'PUT',
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ discount: discount })
-      });
-
-      // ✅ Better error handling
-      if (response.status === 403) {
-        alert('Access denied. Admin privileges required.');
-        return;
+      const response = await fetch(
+        `http://localhost:8089/api/admin/products/${productId}/discount`,
+        {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            discountPercentage: Number(discountValue),
+            isDiscountActive: true
+          })
+        }
+      );
+      if (response.ok) {
+        const result = await response.json();
+        setProducts(products.map(product =>
+          product.id === productId
+            ? { ...product, ...result.product }
+            : product
+        ));
+        setDiscountEditId(null);
+        setDiscountValue('');
+        alert('✅ Discount applied successfully!');
+      } else {
+        const error = await response.text();
+        alert('❌ Failed to apply discount: ' + error);
       }
-
-      if (response.status === 401) {
-        alert('Session expired. Please login again.');
-        // Redirect to login
-        localStorage.removeItem('token');
-        localStorage.removeItem('admin');
-        window.location.href = '/admin/login';
-        return;
-      }
-
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(`Server error: ${errorData}`);
-      }
-
-      const result = await response.json();
-      console.log('Success:', result);
-
-      // Update local state
-      setProducts(products.map(product => 
-        product.id === productId 
-          ? { ...product, discount: discount }
-          : product
-      ));
-
-      alert(`Discount updated successfully!`);
-
     } catch (error) {
-      console.error('Error updating discount:', error);
-      alert('Failed to update discount: ' + error.message);
+      alert('❌ Error setting discount');
+    } finally {
+      setLoading(false);
     }
   };
-  
+
+  const handleCancelDiscount = () => {
+    setDiscountEditId(null);
+    setDiscountValue('');
+  };
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
@@ -161,7 +158,6 @@ const ProductManagement = () => {
           Add Product
         </button>
       </div>
-      
       <div className="table-container">
         <table className="table">
           <thead>
@@ -188,18 +184,59 @@ const ProductManagement = () => {
                   )}
                   {product.name}
                 </td>
-                <td>${product.price}</td>
+                <td>₹{product.price}</td>
                 <td>{product.stock}</td>
                 <td>{product.category}</td>
                 <td>
-                  <input 
-                    className="form-input" 
-                    type="number" 
-                    value={product.discount} 
-                    onChange={(e) => handleDiscountChange(product.id, parseInt(e.target.value))} 
-                    style={{ width: 100 }} 
-                  />
-                  %
+                  {discountEditId === product.id ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <input
+                        type="number"
+                        value={discountValue}
+                        min="0"
+                        max="100"
+                        onChange={e => setDiscountValue(e.target.value)}
+                        style={{ width: 60 }}
+                        disabled={loading}
+                      />
+                      <button
+                        onClick={() => handleSaveDiscount(product.id)}
+                        disabled={loading}
+                        style={{ color: 'green', fontWeight: 'bold', fontSize: 18, cursor: 'pointer', border: 'none', background: 'none' }}
+                        title="Save"
+                      >
+                        ✓
+                      </button>
+                      <button
+                        onClick={handleCancelDiscount}
+                        disabled={loading}
+                        style={{ color: 'red', fontWeight: 'bold', fontSize: 18, cursor: 'pointer', border: 'none', background: 'none' }}
+                        title="Cancel"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {product.isDiscountActive && product.discountPercentage ? (
+                        <>
+                          <span>{product.discountPercentage}% OFF</span>
+                          <span style={{ color: '#e53e3e', fontWeight: 'bold' }}>
+                            ₹{product.discountedPrice}
+                          </span>
+                        </>
+                      ) : (
+                        <span>No discount</span>
+                      )}
+                      <button
+                        onClick={() => handleEditDiscount(product)}
+                        style={{ marginLeft: 8, cursor: 'pointer', border: 'none', background: 'none' }}
+                        title="Edit Discount"
+                      >
+                        🏷️
+                      </button>
+                    </div>
+                  )}
                 </td>
                 <td>
                   <span className={`badge ${product.status === 'active' ? 'badge-success' : 'badge-danger'}`}>
@@ -207,17 +244,17 @@ const ProductManagement = () => {
                   </span>
                 </td>
                 <td>
-                  <button 
-                    className="btn btn-outline" 
+                  <button
+                    className="btn btn-outline"
                     title="Edit"
                     onClick={() => handleEditProduct(product)}
                   >
                     ✏️
                   </button>
-                  <button 
-                    className="btn btn-outline" 
+                  <button
+                    className="btn btn-outline"
                     title="Delete"
-                    onClick={() => handleDelete(product.id)} // <-- Use handleDelete here
+                    onClick={() => handleDelete(product.id)}
                   >
                     🗑️
                   </button>
@@ -227,29 +264,26 @@ const ProductManagement = () => {
           </tbody>
         </table>
       </div>
-      
       {hasMore && (
         <button className="btn btn-primary" onClick={() => setPage(page + 1)}>
           Load More
         </button>
       )}
-      
       <Modal isOpen={showAddProduct} onClose={() => setShowAddProduct(false)}>
-        <ProductForm 
-          formState={newProduct} 
-          setFormState={setNewProduct} 
-          onSubmit={handleAddProduct} 
+        <ProductForm
+          formState={newProduct}
+          setFormState={setNewProduct}
+          onSubmit={handleAddProduct}
           onClose={() => setShowAddProduct(false)}
           title="Add New Product"
           submitText="Add Product"
         />
       </Modal>
-      
       <Modal isOpen={!!editingProduct} onClose={() => setEditingProduct(null)}>
-        <ProductForm 
-          formState={editingProduct} 
-          setFormState={setEditingProduct} 
-          onSubmit={handleUpdateProduct} 
+        <ProductForm
+          formState={editingProduct}
+          setFormState={setEditingProduct}
+          onSubmit={handleUpdateProduct}
           onClose={() => setEditingProduct(null)}
           title="Edit Product"
           submitText="Update Product"

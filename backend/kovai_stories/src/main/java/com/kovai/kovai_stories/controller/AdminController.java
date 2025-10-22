@@ -2,12 +2,16 @@ package com.kovai.kovai_stories.controller;
 
 import com.kovai.kovai_stories.model.Admin;
 import com.kovai.kovai_stories.model.Order;
+import com.kovai.kovai_stories.model.Product;
 import com.kovai.kovai_stories.repository.AdminRepository;
 import com.kovai.kovai_stories.repository.OrderRepository;
+import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -24,6 +28,9 @@ public class AdminController {
 
     @Autowired
     private OrderRepository orderRepository;
+    
+    @Autowired
+    private ProductRepository productRepository;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Admin loginRequest) {
@@ -77,7 +84,6 @@ public class AdminController {
                     .body(Map.of("message", "Error fetching stats: " + e.getMessage()));
         }
     }
-    // Add this method to your AdminController class
 
     @PutMapping("/orders/{orderId}/update-payment-status")
     public ResponseEntity<?> updatePaymentStatus(
@@ -92,13 +98,11 @@ public class AdminController {
             Order order = orderOpt.get();
             String newPaymentStatus = paymentData.get("paymentStatus");
 
-            // Validate payment status values
             if (!Arrays.asList("PENDING", "COMPLETED", "FAILED").contains(newPaymentStatus)) {
                 return ResponseEntity.badRequest()
                         .body(Map.of("message", "Invalid payment status. Use: PENDING, COMPLETED, or FAILED"));
             }
 
-            // Update payment status
             order.setPaymentStatus(newPaymentStatus);
             order.setUpdatedAt(LocalDateTime.now());
 
@@ -126,8 +130,8 @@ public class AdminController {
                 Order order = orderOpt.get();
                 String newStatus = statusData.get("status");
 
-                order.setStatus(Order.OrderStatus.valueOf(newStatus));  // Convert String to Enum
-                order.setUpdatedAt(LocalDateTime.now());  // ✅ FIXED - Use LocalDateTime directly
+                order.setStatus(Order.OrderStatus.valueOf(newStatus));
+                order.setUpdatedAt(LocalDateTime.now());
 
                 orderRepository.save(order);
 
@@ -161,7 +165,7 @@ public class AdminController {
             return ResponseEntity.ok(orders);
         } catch (Exception e) {
             System.err.println("Error fetching orders: " + e.getMessage());
-            return ResponseEntity.ok(new ArrayList<>()); // Return empty list instead of error
+            return ResponseEntity.ok(new ArrayList<>());
         }
     }
 
@@ -171,7 +175,6 @@ public class AdminController {
             List<Order> allOrders = orderRepository.findAll();
             System.out.println("Processing " + allOrders.size() + " orders for user summary");
             
-            // Group orders by customer email
             Map<String, List<Order>> ordersByCustomer = new HashMap<>();
             for (Order order : allOrders) {
                 String customerEmail = order.getCustomerEmail();
@@ -180,13 +183,11 @@ public class AdminController {
                 }
             }
             
-            // Create summary for each customer
             List<Map<String, Object>> usersSummary = new ArrayList<>();
             for (Map.Entry<String, List<Order>> entry : ordersByCustomer.entrySet()) {
                 String customerEmail = entry.getKey();
                 List<Order> customerOrders = entry.getValue();
                 
-                // Calculate totals
                 int totalOrders = customerOrders.size();
                 double totalAmount = customerOrders.stream()
                     .mapToDouble(Order::getTotal)
@@ -196,7 +197,6 @@ public class AdminController {
                     .filter(order -> "PENDING".equals(order.getPaymentStatus()))
                     .count();
                 
-                // Get customer details from most recent order
                 Order latestOrder = customerOrders.stream()
                     .max((o1, o2) -> {
                         if (o1.getCreatedAt() == null) return -1;
@@ -209,7 +209,6 @@ public class AdminController {
                 String customerPhone = latestOrder.getCustomerPhone();
                 String shippingAddress = latestOrder.getShippingAddress();
                 
-                // Get last order date
                 LocalDateTime lastOrderDate = customerOrders.stream()
                     .map(Order::getCreatedAt)
                     .filter(Objects::nonNull)
@@ -239,8 +238,6 @@ public class AdminController {
             return ResponseEntity.ok(new ArrayList<>());
         }
     }
-
-    // Add this method to your existing AdminController
 
     @GetMapping("/user-orders/email/{email}")
     public ResponseEntity<Map<String, Object>> getUserOrdersByEmail(@PathVariable String email) {
@@ -334,6 +331,101 @@ public class AdminController {
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                 .body(Map.of("error", "Failed to update order status"));
+        }
+    }
+
+    public static class DiscountRequest {
+        public Double discountPercentage;
+        public Date discountStartDate;
+        public Date discountEndDate;
+        public Boolean isDiscountActive;
+    }
+
+    @PutMapping("/products/{id}/discount")
+    public ResponseEntity<?> applyDiscount(@PathVariable String id,
+                                          @RequestBody DiscountRequest request) {
+        try {
+            Optional<Product> opt = productRepository.findById(id);
+            if (opt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Product not found"));
+            }
+            
+            Product product = opt.get();
+            
+            product.setDiscountPercentage(request.discountPercentage);
+            product.setDiscountStartDate(request.discountStartDate);
+            product.setDiscountEndDate(request.discountEndDate);
+            product.setIsDiscountActive(request.isDiscountActive != null ? request.isDiscountActive : true);
+            
+            Product updated = productRepository.save(product);
+            
+            return ResponseEntity.ok(Map.of(
+                "message", "Discount applied successfully",
+                "product", updated
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "Error applying discount: " + e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/products/{id}/discount")
+    public ResponseEntity<?> removeDiscount(@PathVariable String id) {
+        try {
+            Optional<Product> opt = productRepository.findById(id);
+            if (opt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Product not found"));
+            }
+            
+            Product product = opt.get();
+            
+            product.setDiscountPercentage(null);
+            product.setDiscountedPrice(product.getPrice() != null ? product.getPrice().doubleValue() : null);
+            product.setDiscountStartDate(null);
+            product.setDiscountEndDate(null);
+            product.setIsDiscountActive(false);
+            
+            Product updated = productRepository.save(product);
+            
+            return ResponseEntity.ok(Map.of(
+                "message", "Discount removed successfully",
+                "product", updated
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "Error removing discount: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/products/discounts")
+    public ResponseEntity<?> getDiscountedProducts() {
+        try {
+            List<Product> allProducts = productRepository.findAll();
+            List<Product> discountedProducts = allProducts.stream()
+                .filter(p -> p.getIsDiscountActive() != null && p.getIsDiscountActive())
+                .collect(Collectors.toList());
+            
+            return ResponseEntity.ok(discountedProducts);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "Error fetching discounted products: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/create-admin")
+    public ResponseEntity<?> createAdmin(@RequestBody Admin admin) {
+        try {
+            Admin existing = adminRepository.findByEmail(admin.getEmail());
+            if (existing != null) {
+                return ResponseEntity.ok(Map.of("message", "Admin already exists", "admin", existing));
+            }
+            
+            Admin savedAdmin = adminRepository.save(admin);
+            return ResponseEntity.ok(Map.of("message", "Admin created successfully", "admin", savedAdmin));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("message", "Error: " + e.getMessage()));
         }
     }
 }
