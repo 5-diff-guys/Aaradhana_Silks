@@ -82,13 +82,11 @@ const Cart = () => {
         ) : (
           <div className="cart-container">
             {cart.map((item) => {
-              console.log('Cart item:', {
-                id: item.id,
-                name: item.name,
-                quantity: item.quantity,
-                selectedSize: item.selectedSize,
-                selectedColor: item.selectedColor
-              });
+              // Apply discount logic for display price
+              const displayPrice =
+                item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
+                  ? item.discountedPrice
+                  : item.price;
 
               let imageSrc =
                 item.imageUrl ||
@@ -126,8 +124,8 @@ const Cart = () => {
                     )}
                     <div className="cart-pricing">
                       <div className="pricing-row">
-                        <span className="unit-price">₹{item.price ?? "N/A"} × {item.quantity || 1}</span>
-                        <span className="total-price">₹{((item.price || 0) * (item.quantity || 1)).toFixed(2)}</span>
+                        <span className="unit-price">₹{displayPrice ?? "N/A"} × {item.quantity || 1}</span>
+                        <span className="total-price">₹{((displayPrice || 0) * (item.quantity || 1)).toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
@@ -156,7 +154,6 @@ const Cart = () => {
                       </button>
                     </div>
                     <div className="action-buttons">
-                      {/* ✅ Updated button with onClick handler */}
                       <button 
                         className="proceed-btn"
                         onClick={() => handleProceedToPay(item)}

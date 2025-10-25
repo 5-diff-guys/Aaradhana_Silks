@@ -30,6 +30,15 @@ public class OrderItem {
     @Field("color")
     private String color;
     
+    @Field("discountedPrice")
+    private Double discountedPrice;
+
+    @Field("isDiscountActive")
+    private Boolean isDiscountActive;
+
+    @Field("discountPercentage")
+    private Double discountPercentage;
+    
     // ✅ Optional - Reference to full product (don't save this, just for processing)
     private transient Product product;
 }

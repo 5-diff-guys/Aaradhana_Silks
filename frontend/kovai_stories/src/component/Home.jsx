@@ -221,30 +221,25 @@ const Home = () => {
                       
                       <div className="product-bottom">
                         <div className="product-price-section">
-                          {/* ✅ SHOW DISCOUNT IF ACTIVE */}
-                          <div style={{ textAlign: 'center', fontSize: 24, fontWeight: 'bold', margin: '12px 0' }}>
-                            {product.isDiscountActive && product.discountedPrice && product.discountedPrice < product.price ? (
-                              <>
-                                <span style={{ textDecoration: 'line-through', color: '#888', fontSize: 16 }}>
-                                  ₹{product.price}
-                                </span>
-                                <span style={{ color: '#e53e3e', fontWeight: 'bold', marginLeft: 8 }}>
-                                  ₹{product.discountedPrice}
-                                </span>
-                                <span style={{ marginLeft: 8, fontSize: 14, background: '#f5f5f5', color: '#e53e3e', borderRadius: 4, padding: '2px 6px' }}>
-                                  {product.discountPercentage}% OFF
-                                </span>
-                              </>
-                            ) : (
-                              <span>₹{product.price}</span>
-                            )}
-                          </div>
-                          
-                          <div style={{ textAlign: 'center', marginTop: 12 }}>
-                            <button className="buy-btn" onClick={() => addToCart(product)}>
-                              BUY
-                            </button>
-                          </div>
+                        {product.discountedPrice && product.discountedPrice < product.price ? (
+                          <>
+                            <span className="original-price">₹{product.price}</span>
+                            <span className="discounted-price">₹{product.discountedPrice}</span>
+                            
+                            {/* 🌟 KEY JSX CHANGE HERE: Use the wrapper */}
+                            <div className="discount-badges-wrapper">
+                              <span className="discount-badge">{product.discountPercentage}%</span>
+                              <span className="off-badge">OFF</span>
+                            </div>
+                          </>
+                        ) : (
+                          <span className="regular-price">₹{product.price}</span>
+                        )}
+                      </div>
+                        <div className="product-card-actions">
+                          <button className="buy-btn" onClick={() => handleBuyNow(product)}>
+                            BUY
+                          </button>
                         </div>
                       </div>
                     </div>

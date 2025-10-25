@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/checkout")
@@ -84,36 +85,49 @@ public class CheckoutController {
                     Integer quantity = extractInteger(itemData.get("quantity"));
                     BigDecimal price = extractBigDecimal(itemData.get("price"));
                     String selectedSize = extractString(itemData.get("selectedSize"));
+                    String selectedColor = extractString(itemData.get("selectedColor")); // ✅ Extract color
                     
                     System.out.println("Processing item - ID: " + productId + ", Name: " + productName + ", Qty: " + quantity + ", Price: " + price + ", Size: " + selectedSize);
                     
                     if (productId != null && quantity != null && price != null) {
-                        OrderItem orderItem = new OrderItem();
-                        orderItem.setId("ITEM_" + System.currentTimeMillis() + "_" + Math.random());
-                        orderItem.setProductId(productId);
-                        orderItem.setQuantity(quantity);
-                        orderItem.setPrice(price.doubleValue());
+                        OrderItem item = new OrderItem();
+                        item.setId(UUID.randomUUID().toString());
+                        item.setProductId(productId);
+                        item.setQuantity(quantity);
+                        item.setPrice(price.doubleValue());
                         
                         // ✅ ENSURE product name is set properly
                         if (productName != null && !productName.isEmpty()) {
-                            orderItem.setProductName(productName);
+                            item.setProductName(productName);
                         } else {
                             // Fallback: fetch from database
                             Optional<Product> productOpt = productRepository.findById(productId);
                             if (productOpt.isPresent()) {
-                                orderItem.setProductName(productOpt.get().getTitle());
+                                item.setProductName(productOpt.get().getTitle());
                             } else {
-                                orderItem.setProductName("Product " + productId);
+                                item.setProductName("Product " + productId);
                             }
                         }
                         
-                        // ✅ ENSURE size is set
+                        // ✅ ENSURE size and color are set
                         if (selectedSize != null && !selectedSize.isEmpty()) {
-                            orderItem.setSize(selectedSize);
+                            item.setSize(selectedSize);
+                        }
+                        if (selectedColor != null && !selectedColor.isEmpty()) {
+                            item.setColor(selectedColor);
                         }
                         
-                        orderItems.add(orderItem);
-                        System.out.println("Successfully added item: " + orderItem.getProductName() + " x" + orderItem.getQuantity());
+                        // ✅ Add these lines to copy discount info
+                        Optional<Product> productOptForDiscount = productRepository.findById(productId);
+                        if (productOptForDiscount.isPresent()) {
+                            Product product = productOptForDiscount.get();
+                            item.setDiscountedPrice(product.getDiscountedPrice());
+                            item.setIsDiscountActive(product.getIsDiscountActive());
+                            item.setDiscountPercentage(product.getDiscountPercentage());
+                        }
+                        
+                        orderItems.add(item);
+                        System.out.println("Successfully added item: " + item.getProductName() + " x" + item.getQuantity());
                     }
                 }
             }

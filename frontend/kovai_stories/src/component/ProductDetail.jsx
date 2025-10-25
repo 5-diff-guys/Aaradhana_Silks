@@ -97,7 +97,8 @@ function ProductDetail() {
       ...product,
       selectedSize,
       selectedColor,
-      quantity
+      quantity,
+      price: getDisplayPrice(), // <-- Always use discounted price here
     };
 
     const success = await addToCart(productToAdd);
@@ -127,7 +128,8 @@ function ProductDetail() {
       ...product,
       selectedSize,
       selectedColor,
-      quantity
+      quantity,
+      price: getDisplayPrice(), // <-- Always use discounted price here
     };
 
     await addToCart(productToAdd);
@@ -236,6 +238,15 @@ function ProductDetail() {
       console.error('Error toggling wishlist:', error);
       alert('Failed to update wishlist');
     }
+  };
+
+  const getDisplayPrice = () => {
+    if (!product) return 0;
+    // Use discountedPrice if discount is active and discountedPrice < price
+    if (product.isDiscountActive && product.discountedPrice && product.discountedPrice < product.price) {
+      return product.discountedPrice;
+    }
+    return product.price;
   };
 
   if (loading) {
@@ -397,7 +408,7 @@ function ProductDetail() {
                 </span>
               )}
               <span className="selection-item">
-                <strong>Total:</strong> ₹{(product.price * quantity).toLocaleString()}
+                <strong>Total:</strong> ₹{(getDisplayPrice() * quantity).toLocaleString()}
               </span>
             </div>
           </div>

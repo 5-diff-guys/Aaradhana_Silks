@@ -142,6 +142,18 @@ const MyOrders = () => {
     };
 
     const getOrderTotal = (order) => {
+        // If order has items, calculate total using discount logic
+        const items = order.items || order.orderItems || [];
+        if (items.length > 0) {
+            return items.reduce((sum, item) => {
+                const displayPrice =
+                    item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
+                        ? item.discountedPrice
+                        : item.price;
+                return sum + displayPrice * (item.quantity || 1);
+            }, 0);
+        }
+        // Fallback to order.total or order.totalAmount
         return order.total || order.totalAmount || 0;
     };
 

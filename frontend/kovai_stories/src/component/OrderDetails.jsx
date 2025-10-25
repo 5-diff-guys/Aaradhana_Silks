@@ -3,6 +3,12 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import '../styles/OrderDetails.css';
 
+const getDisplayPrice = (item) => {
+  return item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
+    ? item.discountedPrice
+    : item.price;
+};
+
 const OrderDetails = () => {
     const { orderId } = useParams();
     const navigate = useNavigate();
@@ -152,9 +158,12 @@ const OrderDetails = () => {
                         {size && <p className="item-size">Size: {size}</p>}
                         {color && <p className="item-color">Color: {color}</p>}
                         <div className="item-pricing">
-                            <span className="item-qty">Qty: {quantity}</span>
-                            <span className="item-price">₹{price}</span>
-                            <span className="item-total">Total: ₹{price * quantity}</span>
+                            <span className="order-item-price">
+                              ₹{getDisplayPrice(item)} × {item.quantity}
+                            </span>
+                            <span className="order-item-total">
+                              ₹{(getDisplayPrice(item) * item.quantity).toFixed(2)}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -180,6 +189,10 @@ const OrderDetails = () => {
 
     const shippingInfo = parseShippingInfo(order);
 
+    const orderTotal = order.items
+      ? order.items.reduce((sum, item) => sum + getDisplayPrice(item) * item.quantity, 0)
+      : order.total || order.totalAmount || 0;
+
     return (
         <div className="order-details-container">
             {/* Header */}
@@ -200,7 +213,7 @@ const OrderDetails = () => {
 
                 {/* Order Total */}
                 <div className="order-total">
-                    <h3>₹{order.total || order.totalAmount}</h3>
+                    <h3>₹{orderTotal.toFixed(2)}</h3>
                 </div>
 
                 {/* Status Badges */}
@@ -217,8 +230,8 @@ const OrderDetails = () => {
                     <div className="payment-method-info">
                         <span className="payment-text">{getPaymentMethod(order)}</span>
                         {(order.paymentMethod === 'COD' || order.paymentMethod === 'CASH_ON_DELIVERY') && (
-                            <div className="cod-note">
-                                💰 Pay ₹{order.total || order.totalAmount} on delivery
+                            <div className="cod-payment-note">
+                              💰 Pay ₹{orderTotal.toFixed(2)} on delivery
                             </div>
                         )}
                     </div>

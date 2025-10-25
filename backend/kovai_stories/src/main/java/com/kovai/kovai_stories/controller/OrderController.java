@@ -140,6 +140,19 @@ public class OrderController {
                             orderItem.setColor(selectedColor);
                         }
                         
+                        // ✅ Add discount info from Product
+                        try {
+                            Optional<Product> productOpt = productRepository.findById(productId);
+                            if (productOpt.isPresent()) {
+                                Product product = productOpt.get();
+                                orderItem.setDiscountedPrice(product.getDiscountedPrice());
+                                orderItem.setIsDiscountActive(product.getIsDiscountActive());
+                                orderItem.setDiscountPercentage(product.getDiscountPercentage());
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Error fetching product for discount info: " + e.getMessage());
+                        }
+                        
                         processedOrderItems.add(orderItem);
                         System.out.println("✅ Successfully processed item: " + orderItem.getProductName() + " x" + orderItem.getQuantity() + " @ ₹" + orderItem.getPrice());
                         

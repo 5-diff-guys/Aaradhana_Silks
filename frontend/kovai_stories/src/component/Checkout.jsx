@@ -344,9 +344,16 @@ const Checkout = () => {
         );
     }
 
-    const itemTotal = selectedItem.price * selectedItem.quantity;
+    const displayPrice =
+  selectedItem.isDiscountActive &&
+  selectedItem.discountedPrice &&
+  selectedItem.discountedPrice < selectedItem.price
+    ? selectedItem.discountedPrice
+    : selectedItem.price;
+
+    const itemTotal = selectedItem.price * selectedItem.quantity; // price is already discounted
     const shipping = 50;
-    const totalAmount = itemTotal + shipping;
+    const totalAmount = (displayPrice * selectedItem.quantity) + shipping;
 
     return (
         <>
@@ -379,14 +386,14 @@ const Checkout = () => {
                                 <p>Qty: {selectedItem.quantity}</p>
                             </div>
                             <div className="item-price">
-                                ₹{itemTotal.toFixed(2)}
+                                ₹{(displayPrice * selectedItem.quantity).toFixed(2)}
                             </div>
                         </div>
                         
                         <div className="order-total">
                             <div className="total-line">
                                 <span>Subtotal:</span>
-                                <span>₹{itemTotal.toFixed(2)}</span>
+                                <span>₹{(displayPrice * selectedItem.quantity).toFixed(2)}</span>
                             </div>
                             <div className="total-line">
                                 <span>Shipping:</span>
