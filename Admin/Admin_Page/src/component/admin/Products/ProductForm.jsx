@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import '../../../styles/ProductManagement.css';
 
 const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submitText }) => {
-  const [colorInput, setColorInput] = useState({ name: '', code: '#000000', image: '' });
   const [selectedSizes, setSelectedSizes] = useState(formState?.availableSizes || []);
-  const [colors, setColors] = useState(formState?.availableColors || []);
+  const [imageBase64, setImageBase64] = useState(formState?.images?.front?.data || '');
+  const [backImageBase64, setBackImageBase64] = useState(formState?.images?.back?.data || '');
+  const [sizesInput, setSizesInput] = useState(formState?.size?.join(',') || '');
 
   const availableSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
 
@@ -19,32 +20,61 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
     setFormState({ ...formState, availableSizes: updatedSizes });
   };
 
-  const handleAddColor = () => {
-    if (colorInput.name && colorInput.code && colorInput.image) {
-      const newColor = {
-        colorName: colorInput.name,
-        colorCode: colorInput.code,
-        imageUrl: colorInput.image
-      };
-      const updatedColors = [...colors, newColor];
-      setColors(updatedColors);
-      setFormState({ ...formState, availableColors: updatedColors });
-      setColorInput({ name: '', code: '#000000', image: '' });
-    }
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      // Only base64 string, not Binary
+      const base64String = reader.result.split(',')[1];
+      setFormState({
+        ...formState,
+        images: {
+          ...formState.images,
+          front: {
+            data: base64String,
+            contentType: file.type
+          }
+        }
+      });
+    };
+    reader.readAsDataURL(file);
   };
 
-  const handleRemoveColor = (index) => {
-    const updatedColors = colors.filter((_, i) => i !== index);
-    setColors(updatedColors);
-    setFormState({ ...formState, availableColors: updatedColors });
+  const handleBackImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result.split(',')[1];
+      setFormState({
+        ...formState,
+        images: {
+          ...formState.images,
+          back: {
+            data: base64String,
+            contentType: file.type
+          },
+          front: formState.images?.front
+        }
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSizesChange = (e) => {
+    setSizesInput(e.target.value);
+    setFormState({
+      ...formState,
+      size: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
+    });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const productData = {
       ...formState,
-      availableSizes: selectedSizes,
-      availableColors: colors
+      availableSizes: selectedSizes
     };
     onSubmit(productData);
   };
@@ -108,85 +138,14 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
 
         {/* Size Selection */}
         <div className="form-group">
-          <label className="form-label">Available Sizes</label>
-          <div className="size-selector">
-            {availableSizes.map(size => (
-              <button
-                key={size}
-                type="button"
-                className={`size-btn ${selectedSizes.includes(size) ? 'selected' : ''}`}
-                onClick={() => handleSizeToggle(size)}
-              >
-                {size}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Color Variants */}
-        <div className="form-group">
-          <label className="form-label">Color Variants</label>
-          
-          {/* Add New Color */}
-          <div className="color-input-section">
-            <div className="color-input-row">
-              <input
-                type="text"
-                placeholder="Color name (e.g., Navy Blue)"
-                value={colorInput.name}
-                onChange={e => setColorInput({ ...colorInput, name: e.target.value })}
-                className="form-input"
-              />
-              <input
-                type="color"
-                value={colorInput.code}
-                onChange={e => setColorInput({ ...colorInput, code: e.target.value })}
-                className="color-picker"
-              />
-              <input
-                type="url"
-                placeholder="Image URL for this color"
-                value={colorInput.image}
-                onChange={e => setColorInput({ ...colorInput, image: e.target.value })}
-                className="form-input"
-              />
-              <button
-                type="button"
-                onClick={handleAddColor}
-                className="btn btn-secondary add-color-btn"
-              >
-                Add Color
-              </button>
-            </div>
-          </div>
-
-          {/* Display Added Colors */}
-          <div className="colors-list">
-            {colors.map((color, index) => (
-              <div key={index} className="color-item">
-                <div className="color-preview">
-                  <div 
-                    className="color-swatch" 
-                    style={{ backgroundColor: color.colorCode }}
-                  ></div>
-                  <span className="color-name">{color.colorName}</span>
-                </div>
-                <img 
-                  src={color.imageUrl} 
-                  alt={color.colorName}
-                  className="color-image-preview"
-                  onError={(e) => e.target.style.display = 'none'}
-                />
-                <button
-                  type="button"
-                  onClick={() => handleRemoveColor(index)}
-                  className="btn btn-danger remove-color-btn"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
+          <label className="form-label">Available Sizes (comma separated)</label>
+          <input
+            type="text"
+            value={sizesInput}
+            onChange={handleSizesChange}
+            placeholder="e.g. S,M,L,XL"
+            className="form-input"
+          />
         </div>
 
         <div className="form-group">
@@ -197,6 +156,41 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
             onChange={e => setFormState({ ...formState, description: e.target.value })}
             rows="4"
           />
+        </div>
+
+        {/* Product Image Upload */}
+        <div className="form-group">
+          <label className="form-label">Product Image (Front)</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="form-input"
+          />
+          {imageBase64 && (
+            <img
+              src={`data:image/jpeg;base64,${imageBase64}`}
+              alt="Preview"
+              style={{ width: 80, marginTop: 8 }}
+            />
+          )}
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Product Image (Back)</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleBackImageChange}
+            className="form-input"
+          />
+          {backImageBase64 && (
+            <img
+              src={`data:image/jpeg;base64,${backImageBase64}`}
+              alt="Back Preview"
+              style={{ width: 80, marginTop: 8 }}
+            />
+          )}
         </div>
 
         <div className="modal-actions">

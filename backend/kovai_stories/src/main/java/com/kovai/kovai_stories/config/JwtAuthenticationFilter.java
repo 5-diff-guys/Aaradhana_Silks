@@ -78,6 +78,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                path.equals("/api/users/login") ||
                path.equals("/api/users/create") ||
                path.equals("/api/admin/login") ||
+               path.equals("/api/auth/admin/login") ||
                path.equals("/api/dashboard/stats");
         
         logger.info("Checking if {} {} is public: {}", method, path, isPublic);

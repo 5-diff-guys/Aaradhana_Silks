@@ -19,42 +19,30 @@ const ProductManagement = () => {
 
   // Fetch products from backend
   useEffect(() => {
-    fetch(`http://localhost:8089/api/products?page=${page}&size=${size}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.length < size) setHasMore(false);
-        setProducts(prev => {
-          const ids = new Set(prev.map(p => p.id));
-          const newProducts = data.filter(p => !ids.has(p.id));
-          return [...prev, ...newProducts];
-        });
-      })
-      .catch(err => console.error('Failed to fetch products:', err));
+    const fetchProducts = async () => {
+      const res = await fetch(`http://localhost:8089/api/products?page=${page}&size=${size}`);
+      const data = await res.json();
+      if (data.length < size) setHasMore(false);
+      setProducts(prev => page === 0 ? data : [...prev, ...data]);
+    };
+    fetchProducts();
   }, [page]);
 
   const handleAddProduct = () => {
     if (newProduct.name && newProduct.price && newProduct.stock && newProduct.category) {
-      const product = {
-        name: newProduct.name,
-        price: parseFloat(newProduct.price),
-        stock: parseInt(newProduct.stock),
-        category: newProduct.category,
-        discount: 0,
-        status: 'active'
-      };
       const token = localStorage.getItem('adminToken');
-      fetch('http://localhost:8089/api/admin/products', {
+      fetch('http://localhost:8089/api/products', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(product)
+        body: JSON.stringify(newProduct)
       })
         .then(res => res.json())
         .then(addedProduct => {
           setProducts(prev => [addedProduct, ...prev]);
-          setNewProduct({ name: '', price: '', stock: '', category: '', description: '' });
+          setNewProduct({ name: '', price: '', stock: '', category: '', description: '', availableSizes: [], availableColors: [], images: {} });
           setShowAddProduct(false);
         })
         .catch(err => {
@@ -76,7 +64,7 @@ const ProductManagement = () => {
   const handleDelete = async (productId) => {
     try {
       const token = localStorage.getItem("adminToken");
-      const res = await fetch(`http://localhost:8089/api/admin/products/${productId}`, {
+      const res = await fetch(`http://localhost:8089/api/products/${productId}`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`
@@ -145,6 +133,10 @@ const ProductManagement = () => {
   const handleCancelDiscount = () => {
     setDiscountEditId(null);
     setDiscountValue('');
+  };
+
+  const handleLoadMore = () => {
+    setPage(prev => prev + 1);
   };
 
   return (
@@ -265,7 +257,7 @@ const ProductManagement = () => {
         </table>
       </div>
       {hasMore && (
-        <button className="btn btn-primary" onClick={() => setPage(page + 1)}>
+        <button className="btn btn-primary" onClick={handleLoadMore}>
           Load More
         </button>
       )}

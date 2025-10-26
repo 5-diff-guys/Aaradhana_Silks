@@ -26,7 +26,7 @@ const Home = () => {
 
       try {
         // ✅ REMOVED: No token check - everyone can view products
-        const response = await fetch(apiUrl + "api/products");
+        const response = await fetch(apiUrl + "api/products?size=50");
 
         if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
 
@@ -183,22 +183,19 @@ const Home = () => {
               {products.map((product) => {
                 // Handle different image formats
                 let imageSrc = "https://via.placeholder.com/200?text=No+Image";
-                
+
                 try {
                   if (product.imageUrl) {
                     imageSrc = product.imageUrl;
                   } else if (product.images?.front?.data) {
-                    // Handle base64 images stored in MongoDB Binary format
+                    // Handle base64 images stored as string or Binary
                     let base64Data = product.images.front.data;
-                    
-                    // Handle different base64 data formats
                     if (typeof base64Data === 'object' && base64Data.data) {
                       base64Data = base64Data.data;
                     }
-                    
                     imageSrc = `data:${product.images.front.contentType};base64,${base64Data}`;
                   } else if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-                    imageSrc = product.images[0]; // Use first image from array
+                    imageSrc = product.images[0];
                   }
                 } catch (error) {
                   console.error('Error processing image for product:', product.name, error);
