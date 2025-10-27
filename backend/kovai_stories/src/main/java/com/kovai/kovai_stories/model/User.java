@@ -13,6 +13,11 @@ public class User {
     private String name;
     private String email;
     private String password;
+    private String phone;
+    private String address;
+    private String city;
+    private String state;
+    private String pincode;
     private List<CartItem> cart = new ArrayList<>();
     private List<String> wishlist = new ArrayList<>();
 

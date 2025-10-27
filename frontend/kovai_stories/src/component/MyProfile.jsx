@@ -47,7 +47,7 @@ const MyProfile = () => {
     try {
       // Make API call to update user profile
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8089/api/auth/update-profile', {
+      const response = await fetch('http://localhost:8089/api/users/update-profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

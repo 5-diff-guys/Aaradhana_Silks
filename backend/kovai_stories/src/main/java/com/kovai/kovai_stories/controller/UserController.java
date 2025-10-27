@@ -453,6 +453,31 @@ public class UserController {
         
         return ResponseEntity.ok(Map.of("inWishlist", inWishlist));
     }
+
+    // Update user profile
+    @PutMapping("/update-profile")
+    public ResponseEntity<?> updateProfile(Authentication authentication, @RequestBody Map<String, String> updateRequest) {
+        String authenticatedUserId = ((com.kovai.kovai_stories.config.JwtAuthenticationFilter.UserPrincipal) authentication.getPrincipal()).getId();
+
+        Optional<User> opt = userRepository.findById(authenticatedUserId);
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "User not found"));
+        }
+
+        User user = opt.get();
+        // Update fields
+        user.setName(updateRequest.getOrDefault("name", user.getName()));
+        user.setPhone(updateRequest.getOrDefault("phone", user.getPhone()));
+        user.setAddress(updateRequest.getOrDefault("address", user.getAddress()));
+        user.setCity(updateRequest.getOrDefault("city", user.getCity()));
+        user.setState(updateRequest.getOrDefault("state", user.getState()));
+        user.setPincode(updateRequest.getOrDefault("pincode", user.getPincode()));
+
+        userRepository.save(user);
+        user.setPassword(null); // Don't expose password
+
+        return ResponseEntity.ok(Map.of("message", "Profile updated successfully", "user", user));
+    }
 }
 
 
