@@ -10,6 +10,7 @@ import NotificationCenter from './component/admin/Notifications/NotificationCent
 import SystemSettings from './component/admin/Settings/SystemSettings';
 import PaymentManagement from './component/admin/Orders/PaymentManagement';
 import UserOrderHistory from './component/admin/Users/UserOrderHistory';
+import AdminComplaints from './component/admin/Users/AdminComplaints';
 
 // ✅ Protected Route Component - Check if admin is logged in
 const ProtectedRoute = ({ children }) => {
@@ -66,6 +67,7 @@ function App() {
           <Route path="notifications" element={<NotificationCenter />} />
           <Route path="payments" element={<PaymentManagement />} />
           <Route path="settings" element={<SystemSettings />} />
+          <Route path="complaints" element={<AdminComplaints />} />
         </Route>
 
         {/* ✅ Root redirect - Always go to login first */}

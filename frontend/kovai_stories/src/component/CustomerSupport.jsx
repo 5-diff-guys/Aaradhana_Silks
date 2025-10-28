@@ -26,18 +26,25 @@ const CustomerSupport = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      alert('Your message has been sent! We\'ll get back to you within 24 hours.');
-      setContactForm({
-        name: '',
-        email: '',
-        subject: '',
-        message: '',
-        orderNumber: ''
+      const response = await fetch('http://localhost:8089/api/complaints', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(contactForm)
       });
+      if (response.ok) {
+        alert('Your message has been sent! We\'ll get back to you within 24 hours.');
+        setContactForm({
+          name: '',
+          email: '',
+          subject: '',
+          message: '',
+          orderNumber: ''
+        });
+      } else {
+        alert('Failed to send message. Please try again.');
+      }
     } catch (error) {
       alert('Failed to send message. Please try again.');
     } finally {
@@ -171,7 +178,7 @@ const CustomerSupport = () => {
                     <div className="method-icon">📧</div>
                     <div className="method-details">
                       <h3>Email Support</h3>
-                      <p>support@kovaistories.com</p>
+                      <p>kovaistories@gmail.com</p>
                       <span>Response within 24 hours</span>
                     </div>
                   </div>

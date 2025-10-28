@@ -35,6 +35,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/login", "/api/users/create").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/complaints").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/complaints").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/products/byIds").permitAll()
                         .requestMatchers("/api/reviews/**").permitAll() // ✅ ADD THIS LINE

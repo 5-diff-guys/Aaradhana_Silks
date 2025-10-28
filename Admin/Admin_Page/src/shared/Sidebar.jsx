@@ -10,6 +10,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     { path: '/admin/users', icon: '👥', label: 'Users' },
     { path: '/admin/notifications', icon: '🔔', label: 'Notifications' },
     { path: '/admin/settings', icon: '⚙️', label: 'Settings' },
+    { path: '/admin/complaints', icon: '📝', label: 'User Issues & Complaints' },
   ];
 
   return (

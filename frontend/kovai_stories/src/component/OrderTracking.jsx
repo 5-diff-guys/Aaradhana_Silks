@@ -45,6 +45,17 @@ const OrderTracking = () => {
     }
   }, [orderDetails, orderId]);
 
+  // ✅ ADD: Polling for order status updates
+  useEffect(() => {
+    // Only poll if order is not delivered/cancelled
+    if (!orderDetails || orderDetails.status === 'DELIVERED' || orderDetails.status === 'CANCELLED') return;
+    const interval = setInterval(() => {
+      fetchOrderDetails(orderId); // Fetch latest status from backend
+      setLastUpdated(new Date());
+    }, 60000); // Poll every 60 seconds (adjust as needed)
+    return () => clearInterval(interval);
+  }, [orderDetails, orderId]);
+
   const fetchOrderDetails = async (id) => {
     try {
       setLoading(true);
@@ -213,29 +224,13 @@ const OrderTracking = () => {
           </div>
         </div>
 
-        {/* ✅ EXISTING: Actions (no changes) */}
-        <div className="tracking-actions">
-          <button 
-            onClick={() => window.open(`tel:+91${orderDetails?.supportPhone || '1234567890'}`)}
-            className="action-btn support-btn"
-          >
-            📞 Contact Support
-          </button>
-        </div>
-
-        {/* ✅ ADD: Automation Info */}
-        <div className="automation-info">
-          <p>
-            <small>
-              {isAutomationActive ? (
-                <>🤖 Status updates automatically every few minutes</>
-              ) : (
-                <>✅ Order completed or automation stopped</>
-              )}
-            </small>
-          </p>
-        </div>
-
+        {/* NEW: Contact Support button */}
+        <button
+          className="contact-support-btn"
+          onClick={() => navigate('/customer-support')}
+        >
+          📞 Contact Support
+        </button>
       </div>
     </>
   );

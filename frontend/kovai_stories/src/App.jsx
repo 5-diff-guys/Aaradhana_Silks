@@ -134,6 +134,7 @@ function App() {
             <CustomerSupport />
           </ProtectedRoute>
         } />
+        <Route path="/customer-support" element={<CustomerSupport />} />
 
         {/* ✅ ERROR HANDLING */}
         <Route path="*" element={<NotFound />} />
