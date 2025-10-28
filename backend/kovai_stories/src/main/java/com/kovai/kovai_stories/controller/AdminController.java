@@ -7,6 +7,7 @@ import com.kovai.kovai_stories.repository.AdminRepository;
 import com.kovai.kovai_stories.repository.OrderRepository;
 import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.util.JwtUtil;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,18 +32,6 @@ public class AdminController {
     
     @Autowired
     private ProductRepository productRepository;
-
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Admin loginRequest) {
-        Admin admin = adminRepository.findByEmail(loginRequest.getEmail());
-        if (admin == null)
-            return ResponseEntity.status(401).body(Map.of("message", "Invalid credentials"));
-        if (!loginRequest.getPassword().equals(admin.getPassword()))
-            return ResponseEntity.status(401).body(Map.of("message", "Invalid credentials"));
-        admin.setPassword(null);
-        String token = JwtUtil.generateToken(admin);
-        return ResponseEntity.ok(Map.of("admin", admin, "token", token));
-    }
 
     @GetMapping("/orders/list")
     public ResponseEntity<List<Order>> getAllOrdersForAdmin() {

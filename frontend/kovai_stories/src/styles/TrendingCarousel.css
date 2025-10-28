@@ -1,18 +1,20 @@
+/* ====== TRENDING SECTION WITH MATCHING PURPLE GRADIENT ====== */
 .trending-section {
   padding: 50px 20px;
   max-width: 1200px;
-  margin: 0 auto;
+  margin: 30px auto 20px;
   text-align: center;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   border-radius: 20px;
-  margin-bottom: 20px; /* ✅ REDUCED from 40px to 20px */
   overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .trending-title {
   font-size: 2.5rem;
-  font-weight: bold;
-  background: linear-gradient(90deg, #cc0022 0%, #ff0044 50%, #cc0022 100%);
+  font-weight: 800;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+  background-size: 200% auto;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -33,31 +35,29 @@
   transform: translateY(0);
 }
 
-/* ✅ FIXED: Carousel container */
 .trending-carousel {
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: hidden; /* ✅ Keep hidden */
-  margin: 0 auto; /* ✅ Center it */
-  width: 100%; /* ✅ Full width but contained */
-  max-width: 1000px; /* ✅ Limit max width */
+  overflow: hidden;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1000px;
   min-height: 450px;
 }
 
-/* ✅ FIXED: Track container */
 .carousel-track {
   display: flex;
   align-items: center;
   transition: transform 0.5s ease;
   perspective: 1000px;
-  width: 100%; /* ✅ Contained width */
+  width: 100%;
 }
 
 .carousel-item {
-  width: 300px; /* ✅ Smaller width */
-  margin: 0 15px; /* ✅ Smaller margins */
+  width: 300px;
+  margin: 0 15px;
   border-radius: 16px;
   overflow: hidden;
   flex-shrink: 0;
@@ -83,12 +83,11 @@
   z-index: 1;
 }
 
-/* ✅ FIXED: Arrows inside container */
 .carousel-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(204, 0, 34, 0.9);
+  background: linear-gradient(135deg, #667eea, #764ba2);
   color: #fff;
   border: none;
   cursor: pointer;
@@ -96,7 +95,7 @@
   padding: 15px 18px;
   border-radius: 50%;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(204, 0, 34, 0.4);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,18 +104,17 @@
 }
 
 .carousel-btn:hover {
-  background: rgba(204, 0, 34, 1);
-  transform: translateY(-50%) scale(1.05);
-  box-shadow: 0 6px 20px rgba(204, 0, 34, 0.6);
+  background: linear-gradient(135deg, #764ba2, #667eea);
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
 }
 
-/* ✅ FIXED: Arrows positioned inside */
 .prev-btn { 
-  left: 10px; /* ✅ Inside container */
+  left: 10px;
 }
 
 .next-btn { 
-  right: 10px; /* ✅ Inside container */
+  right: 10px;
 }
 
 .arrow-icon {
@@ -134,19 +132,21 @@
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
-  height: 380px; /* ✅ Smaller height */
+  height: 420px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid rgba(102, 126, 234, 0.1);
 }
 
 .trending-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12px 48px rgba(102, 126, 234, 0.2);
 }
 
 .trending-image-container {
   position: relative;
-  height: 180px; /* ✅ Smaller image height */
+  height: 180px;
   overflow: hidden;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
 }
 
 .trending-image {
@@ -162,12 +162,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   transition: opacity 0.3s ease;
+  backdrop-filter: blur(5px);
 }
 
 .trending-image-container:hover .trending-overlay {
@@ -175,28 +176,30 @@
 }
 
 .trending-image-container:hover .trending-image {
-  transform: scale(1.05);
+  transform: scale(1.1);
 }
 
 .quick-view-btn {
-  background: #cc0022;
-  color: white;
+  background: white;
+  color: #667eea;
   border: none;
-  padding: 8px 16px;
-  border-radius: 20px;
+  padding: 10px 24px;
+  border-radius: 25px;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .quick-view-btn:hover {
-  background: #ff0044;
-  transform: scale(1.05);
+  background: #f7fafc;
+  transform: scale(1.1);
 }
 
 .trending-content {
-  padding: 15px; /* ✅ Smaller padding */
+  padding: 18px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
@@ -204,56 +207,59 @@
 }
 
 .trending-header {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .trending-header h3 {
-  font-size: 1.1rem; /* ✅ Smaller font */
-  font-weight: 600;
-  margin: 0 0 5px 0;
-  color: #333;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  color: #2d3748;
   cursor: pointer;
   transition: color 0.3s ease;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.4;
 }
 
 .trending-header h3:hover {
-  color: #cc0022;
+  color: #667eea;
 }
 
 .trending-brand {
-  font-size: 0.8rem;
-  color: #666;
-  font-weight: 500;
+  font-size: 0.85rem;
+  color: #718096;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .trending-rating {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 8px 0;
+  margin: 10px 0;
 }
 
 .rating-count {
   font-size: 0.75rem;
-  color: #666;
+  color: #a0aec0;
 }
 
 .trending-badge {
   background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-  border-left: 3px solid #cc0022;
-  padding: 4px 8px;
-  margin-bottom: 10px;
+  border-left: 3px solid #667eea;
+  padding: 5px 10px;
+  margin-bottom: 12px;
   font-size: 0.8rem;
-  color: #cc0022;
+  color: #667eea;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: 4px;
-  font-weight: 500;
+  border-radius: 6px;
+  font-weight: 600;
 }
 
 .trending-footer {
@@ -261,14 +267,14 @@
   justify-content: space-between;
   align-items: center;
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0,0,0,0.08);
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
 }
 
 .trending-price {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #cc0022;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #667eea;
 }
 
 .btn-group {
@@ -277,30 +283,53 @@
   gap: 8px;
 }
 
+/* ====== MATCHING BUY BUTTON FOR TRENDING CARDS ====== */
 .view-btn {
-  background: linear-gradient(135deg, #cc0022, #ff0044);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   color: #fff;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 700;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   cursor: pointer;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.view-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.view-btn:hover::before {
+  width: 300px;
+  height: 300px;
 }
 
 .view-btn:hover {
-  background: linear-gradient(135deg, #b30020, #e6003d);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(204, 0, 34, 0.3);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
 }
 
-/* ✅ RESPONSIVE: Prevent scrollbars */
+/* ====== RESPONSIVE DESIGN - TRENDING ====== */
 @media (max-width: 768px) {
   .trending-section {
     padding: 30px 10px;
-    margin-bottom: 30px;
+    margin: 20px auto 15px;
   }
 
   .trending-title {
@@ -313,7 +342,7 @@
   }
 
   .trending-card {
-    height: 320px;
+    height: 380px;
   }
 
   .trending-image-container {
@@ -321,12 +350,13 @@
   }
 
   .trending-content {
-    padding: 12px;
+    padding: 15px;
   }
 
   .carousel-btn {
     width: 40px;
     height: 40px;
+    padding: 12px 15px;
   }
   
   .arrow-icon {
@@ -337,6 +367,12 @@
 @media (max-width: 480px) {
   .trending-section {
     padding: 20px 5px;
+    margin: 15px auto 10px;
+  }
+  
+  .trending-title {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
   }
   
   .carousel-item {
@@ -345,28 +381,55 @@
   }
 
   .trending-card {
-    height: 300px;
+    height: 360px;
   }
 
   .trending-image-container {
-    height: 130px;
+    height: 140px;
+  }
+  
+  .trending-content {
+    padding: 12px;
+  }
+  
+  .trending-header h3 {
+    font-size: 1rem;
+  }
+  
+  .trending-price {
+    font-size: 1.2rem;
+  }
+  
+  .view-btn {
+    padding: 8px 18px;
+    font-size: 0.75rem;
   }
 
   .carousel-btn {
     width: 35px;
     height: 35px;
+    padding: 10px 12px;
   }
   
   .arrow-icon {
     font-size: 1.3rem;
   }
+  
+  .prev-btn {
+    left: 5px;
+  }
+  
+  .next-btn {
+    right: 5px;
+  }
 }
 
-/* ✅ ENSURE NO HORIZONTAL OVERFLOW */
-* {
-  box-sizing: border-box;
-}
-
-body {
-  overflow-x: hidden; /* ✅ Hide horizontal scroll globally */
+@media (max-width: 360px) {
+  .trending-card {
+    height: 340px;
+  }
+  
+  .carousel-item {
+    width: 200px;
+  }
 }

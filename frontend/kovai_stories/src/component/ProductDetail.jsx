@@ -472,19 +472,6 @@ function ProductDetail() {
               </div>
             </div>
           </div>
-
-          {/* Delivery Details */}
-          <div className="delivery-section">
-            <h3>Delivery Details</h3>
-            <div className="pincode-check">
-              <input
-                type="text"
-                placeholder="Enter Pincode"
-                className="pincode-input"
-              />
-              <button className="check-button">CHECK</button>
-            </div>
-          </div>
         </div>
       </div>
 
