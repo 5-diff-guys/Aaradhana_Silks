@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import orderStatusService from '../services/orderStatusService'; // ✅ ADD: Import automation service
 import '../styles/MyOrders.css';
+import API_BASE_URL from '../config/api';
 
 const MyOrders = () => {
     const [orders, setOrders] = useState([]);
@@ -63,7 +64,7 @@ const MyOrders = () => {
                 return;
             }
 
-            const response = await fetch(`http://localhost:8089/api/orders/user/${user.id}`, {
+            const response = await fetch(`${API_BASE_URL}/api/orders/user/${user.id}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
@@ -186,7 +187,7 @@ const MyOrders = () => {
 
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://localhost:8089/api/orders/${selectedOrder.id}/cancel`, {
+            const response = await fetch(`${API_BASE_URL}/api/orders/${selectedOrder.id}/cancel`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': `Bearer ${token}`,

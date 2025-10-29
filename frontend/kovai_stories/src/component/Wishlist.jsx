@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import Navbar from './nav';
 import '../styles/Wishlist.css';
+import API_BASE_URL from '../config/api';
 
 const Wishlist = () => {
   const [wishlistItems, setWishlistItems] = useState([]);
@@ -23,8 +24,8 @@ const Wishlist = () => {
         setLoading(false);
         return;
       }
-      
-      const response = await fetch(`http://localhost:8089/api/users/${user.id}/wishlist`, {
+
+      const response = await fetch(`${API_BASE_URL}/api/users/${user.id}/wishlist`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -85,8 +86,8 @@ const Wishlist = () => {
     try {
       const token = localStorage.getItem('token');
       const user = JSON.parse(localStorage.getItem('user'));
-      
-      const response = await fetch(`http://localhost:8089/api/users/${user.id}/wishlist/${productId}`, {
+
+      const response = await fetch(`${API_BASE_URL}/api/users/${user.id}/wishlist/${productId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,

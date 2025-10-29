@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './nav';
 import '../styles/CustomerSupport.css';
+import API_BASE_URL from '../config/api';
 
 const CustomerSupport = () => {
   const [activeTab, setActiveTab] = useState('help');
@@ -28,7 +29,7 @@ const CustomerSupport = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('http://localhost:8089/api/complaints', {
+      const response = await fetch(`${API_BASE_URL}/api/complaints`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(contactForm)

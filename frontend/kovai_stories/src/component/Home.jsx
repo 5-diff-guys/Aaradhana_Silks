@@ -5,6 +5,7 @@ import TrendingCarousel from "./TrendingCarousel"; // ✅ ADD THIS IMPORT ONLY
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
 import StarRating from "../review_components/StarRating/StarRating";
+import API_BASE_URL from '../config/api';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -17,7 +18,6 @@ const Home = () => {
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
-  const apiUrl = "http://localhost:8089/";
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -26,7 +26,7 @@ const Home = () => {
 
       try {
         // ✅ REMOVED: No token check - everyone can view products
-        const response = await fetch(apiUrl + "api/products?size=50");
+        const response = await fetch(`${API_BASE_URL}/api/products?size=50`);
 
         if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
 

@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import '../styles/OrderDetails.css';
+import API_BASE_URL from '../config/api';
 
 const getDisplayPrice = (item) => {
   return item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
@@ -24,8 +25,8 @@ const OrderDetails = () => {
             const token = localStorage.getItem('token');
             
             console.log('Fetching order details for ID:', orderId);
-            
-            const response = await fetch(`http://localhost:8089/api/orders/${orderId}`, {
+
+            const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'

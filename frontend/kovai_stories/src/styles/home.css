@@ -6,11 +6,12 @@ body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  max-width: 100vw;
+  overflow-y: auto;
 }
 
 .home {
   width: 100%;
+  max-width: 100vw;
 }
 
 * {
@@ -235,9 +236,8 @@ body {
   background: white;
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  overflow: visible;
+  overflow: hidden; /* <-- REMOVE or CHANGE THIS */
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  height: 540px;
   display: flex;
   flex-direction: column;
   opacity: 0;
@@ -284,7 +284,7 @@ body {
 .product-card:nth-child(8) { --card-index: 7; }
 .product-card:nth-child(9) { --card-index: 8; }
 .product-card:nth-child(10) { --card-index: 9; }
-.product-card:nth-child(n+11) { --card-index: 10;}
+.product-card:nth-child(n+11) { --card-index: 10; }
 
 .product-card:hover {
   transform: translateY(-12px) scale(1.02);

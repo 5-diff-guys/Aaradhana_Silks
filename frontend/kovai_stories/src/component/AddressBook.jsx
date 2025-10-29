@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from './nav';
 import '../styles/AddressBook.css'; // ✅ ADD THIS IMPORT
 
+
 const AddressBook = () => {
   const [addresses, setAddresses] = useState([]);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -26,8 +27,8 @@ const AddressBook = () => {
     try {
       const token = localStorage.getItem('token');
       const user = JSON.parse(localStorage.getItem('user'));
-      
-      const response = await fetch(`http://localhost:8089/api/users/${user.id}/addresses`, {
+
+      const response = await fetch(`${API_BASE_URL}/users/${user.id}/addresses`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -58,9 +59,9 @@ const AddressBook = () => {
       const user = JSON.parse(localStorage.getItem('user'));
       
       const url = editingAddress
-        ? `http://localhost:8089/api/users/${user.id}/addresses/${editingAddress.id}`
-        : `http://localhost:8089/api/users/${user.id}/addresses`;
-      
+        ? `${API_BASE_URL}/api/users/${user.id}/addresses/${editingAddress.id}`
+        : `${API_BASE_URL}/api/users/${user.id}/addresses`;
+
       const method = editingAddress ? 'PUT' : 'POST';
       
       const response = await fetch(url, {
@@ -107,8 +108,8 @@ const AddressBook = () => {
       try {
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user'));
-        
-        const response = await fetch(`http://localhost:8089/api/users/${user.id}/addresses/${addressId}`, {
+
+        const response = await fetch(`${API_BASE_URL}/api/users/${user.id}/addresses/${addressId}`, {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${token}`

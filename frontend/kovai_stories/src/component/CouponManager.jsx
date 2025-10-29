@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../styles/CouponManager.css';
+import API_BASE_URL from '../config/api';
 
 const CouponManager = ({ orderTotal, onCouponApply }) => {
   const [couponCode, setCouponCode] = useState('');
@@ -15,7 +16,7 @@ const CouponManager = ({ orderTotal, onCouponApply }) => {
   const fetchAvailableCoupons = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8089/api/coupons/available', {
+      const response = await fetch(`${API_BASE_URL}/api/coupons/available`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -39,7 +40,7 @@ const CouponManager = ({ orderTotal, onCouponApply }) => {
     
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8089/api/coupons/apply', {
+      const response = await fetch(`${API_BASE_URL}/api/coupons/apply`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

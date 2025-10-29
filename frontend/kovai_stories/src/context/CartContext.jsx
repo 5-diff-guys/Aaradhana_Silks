@@ -1,16 +1,17 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { isTokenExpired, logTokenInfo, isTokenExpiringSoon } from "../utils/tokenUtils";
+import API_BASE_URL from '../config/api';
 
 const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
 
 // Token refresh function
-const refreshToken = async (apiUrl) => {
+const refreshToken = async (API_BASE_URL) => {
   const token = localStorage.getItem("token");
   if (!token) return null;
 
   try {
-    const res = await fetch(`${apiUrl}api/users/refresh-token`, {
+    const res = await fetch(`${API_BASE_URL}/api/users/refresh-token`, {
       method: "POST",
       headers: { 
         "Authorization": `Bearer ${token}`,
@@ -35,13 +36,12 @@ const refreshToken = async (apiUrl) => {
 };
 
 export const CartProvider = ({ children }) => {
-  const apiUrl = "http://localhost:8089/";
   const [cart, setCart] = useState([]);
   const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")) || null);
 
   const fetchProductDetails = async (ids, token) => {
     try {
-      const res = await fetch(`${apiUrl}api/products/byIds`, {
+      const res = await fetch(`${API_BASE_URL}/api/products/byIds`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -72,7 +72,7 @@ export const CartProvider = ({ children }) => {
     // Check if token is expired and try to refresh
     if (isTokenExpired(token)) {
       console.log('Token is expired, attempting refresh...');
-      const newToken = await refreshToken(apiUrl);
+      const newToken = await refreshToken(API_BASE_URL);
       
       if (!newToken) {
         console.log('Token refresh failed, clearing session');
@@ -92,7 +92,7 @@ export const CartProvider = ({ children }) => {
     logTokenInfo(token);
 
     try {
-      const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       
@@ -197,7 +197,7 @@ export const CartProvider = ({ children }) => {
       const token = localStorage.getItem("token");
       if (token && isTokenExpiringSoon(token) && !isTokenExpired(token)) {
         console.log('Token expiring soon, refreshing proactively...');
-        await refreshToken(apiUrl);
+        await refreshToken(API_BASE_URL);
       }
     };
 
@@ -208,7 +208,7 @@ export const CartProvider = ({ children }) => {
     checkAndRefreshToken();
 
     return () => clearInterval(interval);
-  }, [apiUrl]);
+  }, [API_BASE_URL]);
 
   const addToCart = async (product) => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -221,7 +221,7 @@ export const CartProvider = ({ children }) => {
     // Check if token is expired and refresh if needed
     if (isTokenExpired(token)) {
       console.log('Token expired during add to cart, refreshing...');
-      const newToken = await refreshToken(apiUrl);
+      const newToken = await refreshToken(API_BASE_URL);
       
       if (!newToken) {
         alert("Session expired. Please login again.");
@@ -248,7 +248,7 @@ export const CartProvider = ({ children }) => {
       });
 
       // Use enhanced backend endpoint with quantity/size/color support
-      const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/add`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/add`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -264,11 +264,11 @@ export const CartProvider = ({ children }) => {
 
       if (res.status === 403) {
         console.log('Got 403 error, attempting token refresh...');
-        const newToken = await refreshToken(apiUrl);
+        const newToken = await refreshToken(API_BASE_URL);
         
         if (newToken) {
           // Retry the request with new token
-          const retryRes = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/add`, {
+          const retryRes = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/add`, {
             method: "POST",
             headers: { 
               "Content-Type": "application/json",
@@ -323,7 +323,7 @@ export const CartProvider = ({ children }) => {
     // Check if token is expired and refresh if needed
     if (isTokenExpired(token)) {
       console.log('Token expired during remove from cart, refreshing...');
-      const newToken = await refreshToken(apiUrl);
+      const newToken = await refreshToken(API_BASE_URL);
       
       if (!newToken) {
         alert("Session expired. Please login again.");
@@ -346,7 +346,7 @@ export const CartProvider = ({ children }) => {
         selectedColor: selectedColor
       });
       
-      const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/remove-complete`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/remove-complete`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -361,11 +361,11 @@ export const CartProvider = ({ children }) => {
 
       if (res.status === 403) {
         console.log('Got 403 error, attempting token refresh...');
-        const newToken = await refreshToken(apiUrl);
+        const newToken = await refreshToken(API_BASE_URL);
         
         if (newToken) {
           // Retry the request with new token
-          const retryRes = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/remove-complete`, {
+          const retryRes = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/remove-complete`, {
             method: "POST",
             headers: { 
               "Content-Type": "application/json",
@@ -422,7 +422,7 @@ export const CartProvider = ({ children }) => {
     // Check if token is expired and refresh if needed
     if (isTokenExpired(token)) {
       console.log('Token expired during quantity update, refreshing...');
-      const newToken = await refreshToken(apiUrl);
+      const newToken = await refreshToken(API_BASE_URL);
       
       if (!newToken) {
         alert("Session expired. Please login again.");
@@ -440,7 +440,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       // Use the new backend update endpoint
-      const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/update`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/update`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -456,11 +456,11 @@ export const CartProvider = ({ children }) => {
 
       if (res.status === 403) {
         console.log('Got 403 error, attempting token refresh...');
-        const newToken = await refreshToken(apiUrl);
-        
+        const newToken = await refreshToken(API_BASE_URL);
+
         if (newToken) {
           // Retry the request with new token
-          const retryRes = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/update`, {
+          const retryRes = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/update`, {
             method: "POST",
             headers: { 
               "Content-Type": "application/json",
@@ -515,7 +515,7 @@ export const CartProvider = ({ children }) => {
     // Check if token is expired and refresh if needed
     if (isTokenExpired(token)) {
       console.log('Token expired during quantity decrease, refreshing...');
-      const newToken = await refreshToken(apiUrl);
+      const newToken = await refreshToken(API_BASE_URL);
       
       if (!newToken) {
         alert("Session expired. Please login again.");
@@ -532,7 +532,7 @@ export const CartProvider = ({ children }) => {
     }
 
     try {
-      const res = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/decrease`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/decrease`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -547,11 +547,10 @@ export const CartProvider = ({ children }) => {
 
       if (res.status === 403) {
         console.log('Got 403 error, attempting token refresh...');
-        const newToken = await refreshToken(apiUrl);
-        
+        const newToken = await refreshToken(API_BASE_URL);
         if (newToken) {
           // Retry the request with new token
-          const retryRes = await fetch(`${apiUrl}api/users/${storedUser.id}/cart/decrease`, {
+          const retryRes = await fetch(`${API_BASE_URL}/api/users/${storedUser.id}/cart/decrease`, {
             method: "POST",
             headers: { 
               "Content-Type": "application/json",

@@ -3,6 +3,7 @@ import Navbar from "./nav";
 import { useCart } from "../context/CartContext";
 import { useNavigate } from "react-router-dom"; // ✅ Add this import
 import "../styles/cart.css";
+import API_BASE_URL from '../config/api';
 
 const Cart = () => {
   const { cart, removeFromCart, fetchCart, updateQuantity, decreaseQuantity } = useCart();

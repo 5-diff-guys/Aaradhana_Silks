@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from './nav';
 import '../styles/ReturnExchange.css';
+import API_BASE_URL from '../config/api';
 
 const ReturnExchange = () => {
   const { orderId } = useParams();
@@ -22,7 +23,7 @@ const ReturnExchange = () => {
   const fetchOrderDetails = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:8089/api/orders/${orderId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -99,7 +100,7 @@ const ReturnExchange = () => {
         formData.append(`images`, image.file);
       });
       
-      const response = await fetch('http://localhost:8089/api/orders/return-exchange', {
+      const response = await fetch(`${API_BASE_URL}/api/orders/return-exchange`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`

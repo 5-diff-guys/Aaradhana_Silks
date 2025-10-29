@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from './nav';
 import orderStatusService from '../services/orderStatusService'; // ✅ ADD THIS
 import '../styles/OrderTracking.css';
+import API_BASE_URL from '../config/api';
 
 const OrderTracking = () => {
   const { orderId } = useParams();
@@ -12,7 +13,6 @@ const OrderTracking = () => {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(new Date()); // ✅ ADD THIS
 
-  const apiUrl = "http://localhost:8089/";
 
   useEffect(() => {
     if (orderId) {
@@ -60,8 +60,8 @@ const OrderTracking = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem('token');
-      
-      const response = await fetch(`${apiUrl}api/orders/${id}`, {
+
+      const response = await fetch(`${API_BASE_URL}/api/orders/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',

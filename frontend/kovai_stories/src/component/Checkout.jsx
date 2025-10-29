@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import Navbar from './nav';
 import '../styles/Checkout.css';
 import OrderConfirmation from './OrderConfirmation';
+import API_BASE_URL from '../config/api';
 
 const Checkout = () => {
     const navigate = useNavigate();
@@ -138,7 +139,7 @@ const Checkout = () => {
             console.log('OrderItems array:', orderPayload.orderItems);
             console.log('OrderItems count:', orderPayload.orderItems.length);
 
-            const response = await fetch('http://localhost:8089/api/orders/create', {
+            const response = await fetch(`${API_BASE_URL}/api/orders/create`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -203,7 +204,7 @@ const Checkout = () => {
 
             console.log('Online payment payload:', JSON.stringify(orderPayload, null, 2));
 
-            const response = await fetch('http://localhost:8089/api/orders/create', {
+            const response = await fetch(`${API_BASE_URL}/api/orders/create`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -274,7 +275,7 @@ const Checkout = () => {
             console.log('Final order data being sent:', orderData);
             console.log('Number of items in order:', orderData.orderItems.length);
 
-            const response = await fetch('http://localhost:8089/api/orders/create', {
+            const response = await fetch(`${API_BASE_URL}/api/orders/create`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

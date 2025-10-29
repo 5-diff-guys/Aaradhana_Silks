@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
 import UserProfileDropdown from './UserProfileDropdown';
 import "../styles/nav.css";
+import API_BASE_URL from '../config/api';
 
 function Navbar() {
   const [user, setUser] = useState(null);

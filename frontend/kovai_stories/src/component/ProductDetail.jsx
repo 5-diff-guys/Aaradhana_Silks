@@ -4,6 +4,7 @@ import { useCart } from "../context/CartContext";
 import "../styles/productDetail.css";
 import StarRating from "../review_components/StarRating/StarRating";
 import ReviewDisplay from "../review_components/ReviewDisplay/ReviewDisplay";
+import API_BASE_URL from '../config/api';
 
 function ProductDetail() {
   const { id } = useParams();
@@ -19,7 +20,6 @@ function ProductDetail() {
   const [error, setError] = useState(null);
   const [inWishlist, setInWishlist] = useState(false);
 
-  const apiUrl = "http://localhost:8089/";
 
   useEffect(() => {
     fetchProduct();
@@ -33,7 +33,7 @@ function ProductDetail() {
       if (user && token && product) {
         try {
           const response = await fetch(
-            `http://localhost:8089/api/users/${user.id}/wishlist/check/${product.id}`,
+            `${API_BASE_URL}/api/users/${user.id}/wishlist/check/${product.id}`,
             {
               headers: {
                 'Authorization': `Bearer ${token}`,
@@ -58,7 +58,10 @@ function ProductDetail() {
   const fetchProduct = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${apiUrl}api/products/${id}`);
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE_URL}/api/products/${id}`, {
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+      });
       if (!res.ok) {
         throw new Error("Product not found");
       }
@@ -201,7 +204,7 @@ function ProductDetail() {
       if (inWishlist) {
         // Remove from wishlist
         const response = await fetch(
-          `http://localhost:8089/api/users/${user.id}/wishlist/${product.id}`,
+          `${API_BASE_URL}/api/users/${user.id}/wishlist/${product.id}`,
           {
             method: 'DELETE',
             headers: {
@@ -218,7 +221,7 @@ function ProductDetail() {
       } else {
         // Add to wishlist
         const response = await fetch(
-          `http://localhost:8089/api/users/${user.id}/wishlist`,
+          `${API_BASE_URL}/api/users/${user.id}/wishlist`,
           {
             method: 'POST',
             headers: {
