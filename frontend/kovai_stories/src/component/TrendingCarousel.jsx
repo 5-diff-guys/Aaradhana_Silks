@@ -131,6 +131,10 @@ const TrendingCarousel = ({ products }) => {
     return "https://via.placeholder.com/300x300?text=No+Image";
   };
 
+  if (!products || products.length === 0) {
+    return <div>Loading...</div>; // Or show a spinner
+  }
+
   if (total === 0) {
     return null;
   }

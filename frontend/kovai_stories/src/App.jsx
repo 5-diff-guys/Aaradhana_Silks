@@ -19,6 +19,7 @@ import NotificationCenter from './component/NotificationCenter';
 import AddressBook from './component/AddressBook';
 import PaymentMethods from './component/PaymentMethods';
 import NotFound from './component/NotFound';
+import Footer from './component/Footer';
 
 import {Routes , Route, Navigate} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
@@ -139,6 +140,7 @@ function App() {
         {/* ✅ ERROR HANDLING */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <Footer />
     </CartProvider>
   );
 }
