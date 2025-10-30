@@ -140,7 +140,7 @@ function App() {
         {/* ✅ ERROR HANDLING */}
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <Footer />
+      {location.pathname !== '/login' && <Footer />}
     </CartProvider>
   );
 }
