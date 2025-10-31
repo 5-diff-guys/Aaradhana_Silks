@@ -23,7 +23,7 @@ function Authpage() {
   const handleSignup = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_BASE_URL}api/users/create`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, cart: [] }),
@@ -38,7 +38,7 @@ function Authpage() {
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("token", token);
 
-      const cartRes = await fetch(`${API_BASE_URL}api/users/${user.id}/cart`, {
+      const cartRes = await fetch(`${API_BASE_URL}/api/users/${user.id}/cart`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const dbUser = await cartRes.json();
@@ -54,7 +54,7 @@ function Authpage() {
   const handleSignin = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_BASE_URL}api/users/login`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -67,7 +67,7 @@ function Authpage() {
       localStorage.setItem("token", token);
       setUser(user);
 
-      const cartRes = await fetch(`${API_BASE_URL}api/users/${user.id}/cart`, {
+      const cartRes = await fetch(`${API_BASE_URL}/api/users/${user.id}/cart`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const dbUser = await cartRes.json();

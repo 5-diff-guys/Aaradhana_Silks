@@ -213,7 +213,7 @@ const Home = () => {
                     <div className="product-info">
                       <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
                       <p className="product-brand">{product.brand}</p>
-                      <p className="product-category">Category: {product.category}</p>
+                      {/* <p className="product-category">Category: {product.category}</p> */}
                     
                       
                       <div className="product-bottom">
