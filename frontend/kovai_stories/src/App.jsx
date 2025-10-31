@@ -20,6 +20,7 @@ import AddressBook from './component/AddressBook';
 import PaymentMethods from './component/PaymentMethods';
 import NotFound from './component/NotFound';
 import Footer from './component/Footer';
+import { useLocation } from "react-router-dom";
 
 import {Routes , Route, Navigate} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
@@ -34,6 +35,8 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function App() {
+  const location = useLocation();
+
   return (
     <CartProvider>
       <Routes>
@@ -140,7 +143,8 @@ function App() {
         {/* ✅ ERROR HANDLING */}
         <Route path="*" element={<NotFound />} />
       </Routes>
-      {location.pathname !== '/login' && <Footer />}
+      {/* ✅ Correct way to conditionally render Footer */}
+      {location.pathname !== '/login' && location.pathname !== '/cart' && <Footer />}
     </CartProvider>
   );
 }
