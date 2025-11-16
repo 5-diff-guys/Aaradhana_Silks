@@ -40,14 +40,14 @@ function Navbar() {
     <nav className="navbar">
       {/* LEFT */}
       <div className="nav-left">
-        <div className="nav-logo">Kovai Stories</div>
+        <div className="nav-logo">KS</div>
       </div>
 
       {/* RIGHT (Desktop) */}
       <div className="nav-right">
         <ul className="nav-links">
           <li><Link to="/home">HOME</Link></li>
-          <li><Link to="/whatsapp-cart">ORDER</Link></li>
+          {/* <li><Link to="/whatsapp-cart">ORDER</Link></li> */}
           <li>
             <Link to="/cart">CART ({cart.length})</Link>
           </li>

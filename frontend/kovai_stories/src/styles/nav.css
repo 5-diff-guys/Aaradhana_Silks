@@ -167,7 +167,13 @@
   }
   
   .nav-links {
-    display: none;
+    display: flex !important;      /* <-- Make links visible */
+    gap: 8px;
+  }
+  
+  .nav-links li a {
+    font-size: 0.85rem !important; /* <-- Smaller text */
+    padding: 6px 10px !important;
   }
   
   .nav-right {

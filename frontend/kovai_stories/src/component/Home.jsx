@@ -4,7 +4,7 @@ import Navbar from "./nav";
 import TrendingCarousel from "./TrendingCarousel"; // ✅ ADD THIS IMPORT ONLY
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
-import StarRating from "../review_components/StarRating/StarRating";
+
 import API_BASE_URL from '../config/api';
 
 const Home = () => {
@@ -218,21 +218,13 @@ const Home = () => {
                       
                       <div className="product-bottom">
                         <div className="product-price-section">
-                        {product.discountedPrice && product.discountedPrice < product.price ? (
-                          <>
-                            <span className="original-price">₹{product.price}</span>
-                            <span className="discounted-price">₹{product.discountedPrice}</span>
-                            
-                            {/* 🌟 KEY JSX CHANGE HERE: Use the wrapper */}
-                            <div className="discount-badges-wrapper">
-                              <span className="discount-badge">{product.discountPercentage}%</span>
-                              <span className="off-badge">OFF</span>
-                            </div>
-                          </>
-                        ) : (
-                          <span className="regular-price">₹{product.price}</span>
-                        )}
-                      </div>
+                          <span className="original-price">₹{product.price}</span>
+                          <span className="discounted-price">₹{product.discountedPrice}</span>
+                        </div>
+                        <div className="discount-badges-wrapper">
+                          <span className="discount-badge">{product.discountPercentage}%</span>
+                          <span className="off-badge">OFF</span>
+                        </div>
                         <div className="product-card-actions">
                           <button className="buy-btn" onClick={() => handleBuyNow(product)}>
                             BUY
