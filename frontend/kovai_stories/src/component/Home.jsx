@@ -182,25 +182,7 @@ const Home = () => {
             <div className="product-grid">
               {products.map((product) => {
                 // Handle different image formats
-                let imageSrc = "https://via.placeholder.com/200?text=No+Image";
-
-                try {
-                  if (product.imageUrl) {
-                    imageSrc = product.imageUrl;
-                  } else if (product.images?.front?.data) {
-                    // Handle base64 images stored as string or Binary
-                    let base64Data = product.images.front.data;
-                    if (typeof base64Data === 'object' && base64Data.data) {
-                      base64Data = base64Data.data;
-                    }
-                    imageSrc = `data:${product.images.front.contentType};base64,${base64Data}`;
-                  } else if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-                    imageSrc = product.images[0];
-                  }
-                } catch (error) {
-                  console.error('Error processing image for product:', product.name, error);
-                  imageSrc = "https://via.placeholder.com/200?text=Image+Error";
-                }
+                let imageSrc = product.images?.front || "https://via.placeholder.com/300x300?text=No+Image"; // Use Supabase URL or fallback
 
                 return (
                   <div key={product.id} className="product-card">

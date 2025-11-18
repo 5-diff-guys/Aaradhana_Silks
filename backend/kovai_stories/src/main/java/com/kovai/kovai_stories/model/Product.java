@@ -33,7 +33,7 @@ public class Product {
     private String brand;
 
     @Field("images")
-    private Object images; // Can be ArrayList<String> for URLs or ProductImages for base64
+    private ArrayList<String> images; // Store Supabase URLs as a list of strings
 
     // Additional fields for enhanced product details
     private String description;

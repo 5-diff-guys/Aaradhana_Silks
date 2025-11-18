@@ -44,42 +44,19 @@ const Wishlist = () => {
     }
   };
 
-  // ✅ ADD THIS FUNCTION - Same image processing logic as Home.jsx
   const getProductImage = (product) => {
     try {
-      // Check if direct imageUrl exists
-      if (product.imageUrl) {
-        return product.imageUrl;
+      // Use Supabase URL directly if available
+      if (product.images?.front) {
+        return product.images.front; // Supabase URL
       }
-      
-      // Check for base64 image data (same as Home.jsx)
-      if (product.images?.front?.data) {
-        let base64Data = product.images.front.data;
-        
-        // Handle nested data structure
-        if (typeof base64Data === 'object' && base64Data.data) {
-          base64Data = base64Data.data;
-        }
-        
-        // If it's a Buffer object with 'data' array
-        if (Array.isArray(base64Data)) {
-          // Convert array to base64 string
-          const binaryString = base64Data.map(byte => String.fromCharCode(byte)).join('');
-          base64Data = btoa(binaryString);
-        }
-        
-        return `data:${product.images.front.contentType || 'image/jpeg'};base64,${base64Data}`;
-      }
-      
-      // Check for images array
-      if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-        return product.images[0];
-      }
+
+      // Fallback to placeholder image
+      return "https://via.placeholder.com/300x300?text=No+Image";
     } catch (error) {
-      console.error('Error processing image for product:', product.name, error);
+      console.error("Error processing image for product:", product.name, error);
+      return "https://via.placeholder.com/300x300?text=No+Image";
     }
-    
-    return 'https://via.placeholder.com/300x300?text=No+Image';
   };
 
   const removeFromWishlist = async (productId) => {

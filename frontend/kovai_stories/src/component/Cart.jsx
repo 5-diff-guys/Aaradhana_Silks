@@ -36,7 +36,7 @@ const Cart = () => {
   const handleProceedToPay = (item) => {
     navigate('/Checkout', { 
       state: { 
-        selectedItem: item, 
+        selectedItem: { ...item, imageUrl: item.images?.front }, // Pass imageUrl explicitly
         fromCart: true 
       } 
     }); 
@@ -92,11 +92,7 @@ const Cart = () => {
 
               const hasDiscount = displayPrice < rawPrice && rawPrice > 0;
 
-              let imageSrc =
-                item.imageUrl ||
-                (item.images?.front
-                  ? `data:${item.images.front.contentType};base64,${item.images.front.data.data}`
-                  : "https://via.placeholder.com/120");
+              let imageSrc = item.images?.front || "https://via.placeholder.com/300x300?text=No+Image"; // Use Supabase URL or fallback
 
               return (
                 <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="cart-card">

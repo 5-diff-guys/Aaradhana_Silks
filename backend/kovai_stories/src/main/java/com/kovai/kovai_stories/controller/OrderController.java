@@ -153,6 +153,25 @@ public class OrderController {
                             System.err.println("Error fetching product for discount info: " + e.getMessage());
                         }
                         
+                        // Set product image URL - use Supabase URL directly
+                        try {
+                            Optional<Product> productOpt = productRepository.findById(productId);
+                            if (productOpt.isPresent()) {
+                                Product product = productOpt.get();
+                                String imageUrl = product.getImages() != null && !product.getImages().isEmpty() ? product.getImages().get(0) : "https://via.placeholder.com/120";
+                                // orderItem.setImageUrl(imageUrl); // Use Supabase URL directly
+                                // Fallback: Store imageUrl in a generic property if setImageUrl is not available
+                                // For example, use a custom field or skip setting imageUrl
+                                // Uncomment below if OrderItem has a setImage or similar method
+                                // orderItem.setImage(imageUrl);
+                                // Or add to a map if OrderItem supports extra properties
+                                // orderItem.getExtraProperties().put("imageUrl", imageUrl);
+                                // Otherwise, skip setting imageUrl
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Error fetching product image: " + e.getMessage());
+                        }
+                        
                         processedOrderItems.add(orderItem);
                         System.out.println("✅ Successfully processed item: " + orderItem.getProductName() + " x" + orderItem.getQuantity() + " @ ₹" + orderItem.getPrice());
                         

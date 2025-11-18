@@ -81,8 +81,8 @@ public class ProductController {
     }
     
     private void processProductImages(Product product) {
-        // This method can be used to convert Binary data to proper base64 strings if needed
-        // For now, we'll let Jackson handle the serialization
+        // Remove base64 processing logic
+        // Supabase URLs are directly stored in the `images` field
     }
 
     // ✅ Add new product (Admin only)

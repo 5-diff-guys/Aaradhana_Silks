@@ -6,7 +6,7 @@ const ProductCard = ({ product }) => {
   return (
     <div className="product-card">
       <div className="product-image">
-        <img src={product.imageUrl} alt={product.name} />
+        <img src={product.imageUrl || "https://via.placeholder.com/120"} alt={product.name} />
       </div>
       
       <div className="product-details">

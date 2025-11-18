@@ -10,7 +10,7 @@ function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  
+
   const [product, setProduct] = useState(null);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -151,42 +151,9 @@ function ProductDetail() {
     if (!product || !product.images) {
       return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
     }
-    
-    const images = [];
-    
-    try {
-      // Handle base64 images stored in MongoDB format (front, back, etc.)
-      if (typeof product.images === 'object' && !Array.isArray(product.images)) {
-        // Check for front image
-        if (product.images.front?.data) {
-          let base64Data = product.images.front.data;
-          if (typeof base64Data === 'object' && base64Data.data) {
-            base64Data = base64Data.data;
-          }
-          images.push(`data:${product.images.front.contentType};base64,${base64Data}`);
-        }
-        
-        // Check for back image
-        if (product.images.back?.data) {
-          let base64Data = product.images.back.data;
-          if (typeof base64Data === 'object' && base64Data.data) {
-            base64Data = base64Data.data;
-          }
-          images.push(`data:${product.images.back.contentType};base64,${base64Data}`);
-        }
-      }
-      // Handle array of image URLs
-      else if (Array.isArray(product.images)) {
-        images.push(...product.images.filter(img => img));
-      }
-      
-    } catch (error) {
-      console.error('Error processing product images:', error);
-    }
-    
-    // Return images or placeholder if none found
-    return images.length > 0 ? images : ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
-  };
+    // Ensure product.images.front is used if available
+    return [product.images.front, product.images.back].filter(Boolean); // Use Supabase URLs directly
+};
 
   const productImages = getProductImages();
 
@@ -276,6 +243,10 @@ function ProductDetail() {
   if (!product) {
     return null;
   }
+
+  // Use Supabase URL or fallback
+  console.log("Image URL:", product.images?.front);
+  const imageSrc = product.images?.front || "https://via.placeholder.com/400x300?text=No+Image";
 
   return (
     <div className="product-detail-container">

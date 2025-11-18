@@ -372,13 +372,7 @@ const Checkout = () => {
                     <div className="order-summary">
                         <h2>Order Summary</h2>
                         <div className="order-item">
-                            <img 
-                                src={selectedItem.imageUrl || 
-                                     (selectedItem.images?.front ? 
-                                      `data:${selectedItem.images.front.contentType};base64,${selectedItem.images.front.data.data}` : 
-                                      'https://via.placeholder.com/80x80')} 
-                                alt={selectedItem.name}
-                            />
+                            <img src={selectedItem.imageUrl || "https://via.placeholder.com/80x80"} alt={selectedItem.name} />
                             <div className="item-details">
                                 <h4>{selectedItem.name}</h4>
                                 <p>{selectedItem.brand}</p>

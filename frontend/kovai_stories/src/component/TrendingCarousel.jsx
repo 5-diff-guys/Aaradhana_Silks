@@ -114,21 +114,17 @@ const TrendingCarousel = ({ products }) => {
   // Handle product image
   const getProductImage = (product) => {
     try {
-      if (product.imageUrl) {
-        return product.imageUrl;
-      } else if (product.images?.front?.data) {
-        let base64Data = product.images.front.data;
-        if (typeof base64Data === 'object' && base64Data.data) {
-          base64Data = base64Data.data;
-        }
-        return `data:${product.images.front.contentType};base64,${base64Data}`;
-      } else if (product.images && Array.isArray(product.images) && product.images.length > 0) {
-        return product.images[0];
+      // Use Supabase URL directly if available
+      if (product.images?.front) {
+        return product.images.front; // Supabase URL
       }
+
+      // Fallback to placeholder image
+      return "https://via.placeholder.com/300x300?text=No+Image";
     } catch (error) {
-      console.error('Error processing image:', error);
+      console.error("Error processing image:", error);
+      return "https://via.placeholder.com/300x300?text=No+Image";
     }
-    return "https://via.placeholder.com/300x300?text=No+Image";
   };
 
   if (!products || products.length === 0) {
