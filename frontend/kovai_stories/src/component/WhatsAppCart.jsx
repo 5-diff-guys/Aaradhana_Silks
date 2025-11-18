@@ -7,9 +7,12 @@ function WhatsAppCart() {
   const { cart } = useCart();
   const [selectedItems, setSelectedItems] = useState([]);
 
-  const toggleSelect = (id) => {
+  const makeKey = (item) =>
+    `${item.id}-${item.selectedSize ?? ""}-${item.selectedColor ?? ""}`;
+
+  const toggleSelect = (key) => {
     setSelectedItems((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.includes(key) ? prev.filter((i) => i !== key) : [...prev, key]
     );
   };
 
@@ -23,13 +26,23 @@ function WhatsAppCart() {
     let total = 0;
 
     cart.forEach((item) => {
-      if (selectedItems.includes(item.id)) {
-        message += `\n${item.name} x 1 = ₹${item.price ?? 0}`;
-        total += item.price ?? 0;
+      const key = makeKey(item);
+      if (selectedItems.includes(key)) {
+        const quantity = item.quantity || 1;
+
+        // Use same discount logic as Cart.jsx
+        const rawPrice = Number(item.price ?? 0);
+        const displayPrice =
+          item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
+            ? Number(item.discountedPrice)
+            : rawPrice;
+
+        total += displayPrice * quantity;
+        message += `\n${item.name} x ${quantity} = ₹${(displayPrice * quantity).toFixed(2)}`;
       }
     });
 
-    message += `\n\nTotal: ₹${total}`;
+    message += `\n\nTotal: ₹${total.toFixed(2)}`;
 
     const phone = "+917598218489"; // Replace with your WhatsApp number
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -46,30 +59,49 @@ function WhatsAppCart() {
           <p>Your cart is empty</p>
         ) : (
           cart.map((item) => {
+            const key = makeKey(item);
+
             let imageSrc = "";
             if (item.imageUrl) {
               imageSrc = item.imageUrl;
             } else if (item.images?.front) {
               imageSrc = `data:${item.images.front.contentType};base64,${item.images.front.data.data}`;
+            } else {
+              imageSrc = "https://via.placeholder.com/120";
             }
 
+            const rawPrice = Number(item.price ?? 0);
+            const displayPrice =
+              item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
+                ? Number(item.discountedPrice)
+                : rawPrice;
+
+            const hasDiscount = displayPrice < rawPrice && rawPrice > 0;
+
             return (
-              <div className="cart-item" key={item.id}>
+              <div className="cart-item" key={key}>
                 <img
-                  src={imageSrc || "https://via.placeholder.com/80"}
+                  src={imageSrc}
                   alt={item.name || "Product"}
                   className="cart-item-image"
                 />
                 <div className="cart-item-details">
                   <span className="cart-item-name">{item.name}</span>
-                  <span className="cart-item-price">₹{item.price ?? "N/A"}</span>
+                  <div className="price-row">
+                    <span className="cart-item-price">₹{displayPrice.toFixed(2)}</span>
+                    {hasDiscount && (
+                      <span className="cart-item-original">₹{rawPrice.toFixed(2)}</span>
+                    )}
+                    <span className="cart-qty">× {item.quantity || 1}</span>
+                  </div>
                 </div>
                 <div className="cart-checkbox">
                   <input
                     type="checkbox"
                     className="cart-select"
-                    checked={selectedItems.includes(item.id)}
-                    onChange={() => toggleSelect(item.id)}
+                    checked={selectedItems.includes(key)}
+                    onChange={() => toggleSelect(key)}
+                    aria-label={`Select ${item.name}`}
                   />
                 </div>
               </div>
@@ -86,6 +118,5 @@ function WhatsAppCart() {
     </>
   );
 }
-
 
 export default WhatsAppCart;

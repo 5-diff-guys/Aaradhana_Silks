@@ -83,11 +83,14 @@ const Cart = () => {
         ) : (
           <div className="cart-container">
             {cart.map((item) => {
-              // Apply discount logic for display price
+              // compute raw and display (discounted) prices
+              const rawPrice = Number(item.price ?? 0);
               const displayPrice =
                 item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
-                  ? item.discountedPrice
-                  : item.price;
+                  ? Number(item.discountedPrice)
+                  : rawPrice;
+
+              const hasDiscount = displayPrice < rawPrice && rawPrice > 0;
 
               let imageSrc =
                 item.imageUrl ||
@@ -125,8 +128,15 @@ const Cart = () => {
                     )}
                     <div className="cart-pricing">
                       <div className="pricing-row">
-                        <span className="unit-price">₹{displayPrice ?? "N/A"} × {item.quantity || 1}</span>
-                        <span className="total-price">₹{((displayPrice || 0) * (item.quantity || 1)).toFixed(2)}</span>
+                        {/* LEFT: show original (raw) unit price and qty (no discount applied here) */}
+                        <span className="unit-price">
+                          ₹{rawPrice.toFixed(2)} × {item.quantity || 1}
+                        </span>
+
+                        {/* RIGHT: show total using the displayPrice (discounted when applicable) */}
+                        <span className="total-price">
+                          ₹{((displayPrice || rawPrice) * (item.quantity || 1)).toFixed(2)}
+                        </span>
                       </div>
                     </div>
                   </div>
