@@ -125,13 +125,22 @@
 }
 
 .item-summary {
-  color: #4b5563;
-  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
 }
 
-.shipping-info p {
-  color: #4b5563;
-  margin: 2px 0;
+.item-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.item-details {
+  flex: 1;
 }
 
 .order-actions {

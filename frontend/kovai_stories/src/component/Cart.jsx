@@ -46,7 +46,7 @@ const Cart = () => {
     const loadCart = async () => {
       setLoading(true);
       try {
-        await fetchCart();
+        fetchCart().catch(() => {});
       } catch (err) {
         setError(err.message);
       } finally {

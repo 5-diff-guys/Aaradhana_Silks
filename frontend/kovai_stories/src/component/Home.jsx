@@ -187,7 +187,7 @@ const Home = () => {
                 return (
                   <div key={product.id} className="product-card">
                     <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>
-                      <img src={imageSrc} alt={product.name} className="product-image" />
+                      <img src={imageSrc} alt={product.name} className="product-image" loading="lazy" />
                       <div className="image-overlay">
                         <span>View Details</span>
                       </div>

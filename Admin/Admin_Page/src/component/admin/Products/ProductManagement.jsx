@@ -28,27 +28,28 @@ const ProductManagement = () => {
     fetchProducts();
   }, [page]);
 
-  const handleAddProduct = () => {
-    if (newProduct.name && newProduct.price && newProduct.stock && newProduct.category) {
-      const token = localStorage.getItem('adminToken');
-      fetch('http://localhost:8089/api/products', {
-        method: 'POST',
+  const handleAddProduct = async (productData) => {
+    const token = localStorage.getItem("adminToken");
+    try {
+      const response = await fetch("http://localhost:8089/api/products", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(newProduct)
-      })
-        .then(res => res.json())
-        .then(addedProduct => {
-          setProducts(prev => [addedProduct, ...prev]);
-          setNewProduct({ name: '', price: '', stock: '', category: '', description: '', availableSizes: [], availableColors: [], images: {} });
-          setShowAddProduct(false);
-        })
-        .catch(err => {
-          alert('Failed to add product');
-          console.error(err);
-        });
+        body: JSON.stringify(productData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to add product");
+      }
+
+      const addedProduct = await response.json();
+      setProducts((prev) => [addedProduct, ...prev]);
+      setShowAddProduct(false);
+    } catch (error) {
+      alert("Failed to add product");
+      console.error(error);
     }
   };
 

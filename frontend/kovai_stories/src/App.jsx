@@ -21,7 +21,7 @@ import PaymentMethods from './component/PaymentMethods';
 import NotFound from './component/NotFound';
 import Footer from './component/Footer';
 import { useLocation } from "react-router-dom";
-
+import { useEffect } from 'react';
 import {Routes , Route, Navigate} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 
@@ -35,6 +35,12 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function App() {
+
+  useEffect(() => {
+    // Scroll to the top of the page (header) on refresh
+    window.scrollTo(0, 0);
+  }, []);
+
   const location = useLocation();
 
   return (

@@ -188,8 +188,9 @@ export const CartProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    fetchCart(); 
-  }, [fetchCart]);
+  fetchCart().catch((err) => console.log("Cart fetch skipped:", err));
+}, []);
+
 
   // Automatic token refresh when token is about to expire
   useEffect(() => {
@@ -304,8 +305,14 @@ export const CartProvider = ({ children }) => {
 
       console.log(`Successfully added ${quantity} items to cart`);
       
+      if (!token || isTokenExpired(token)) {
+      console.log("Skipping cart fetch — no valid token.");
+      setCart([]);
+      return;
+    }
+
       // Refresh cart to show updated quantities
-      await fetchCart();
+      fetchCart().catch(() => {});
       alert(`${product.name} (${quantity}) added to cart!`);
       return true; // Return true to indicate success
     } catch (err) {

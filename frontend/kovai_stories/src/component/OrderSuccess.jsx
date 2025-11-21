@@ -9,17 +9,12 @@ const OrderSuccess = () => {
   const [orderDetails, setOrderDetails] = useState(null);
 
   useEffect(() => {
-    // Get order details from navigation state or localStorage
     const details = location.state?.orderDetails || JSON.parse(localStorage.getItem('lastOrder') || 'null');
-    
     if (!details) {
       navigate('/');
       return;
     }
-    
     setOrderDetails(details);
-    
-    // Clear the stored order after displaying
     setTimeout(() => {
       localStorage.removeItem('lastOrder');
     }, 1000);
@@ -62,7 +57,15 @@ const OrderSuccess = () => {
             <h4>Items:</h4>
             {orderDetails.items.map((item, index) => (
               <div key={index} className="item-summary">
-                {item.title} ({item.size}) - Qty: {item.quantity}
+                <img
+                  src={item.image || 'https://via.placeholder.com/150'}
+                  alt={item.title}
+                  className="item-image"
+                />
+                <div className="item-details">
+                  <p>{item.title} ({item.size})</p>
+                  <p>Qty: {item.quantity}</p>
+                </div>
               </div>
             ))}
           </div>

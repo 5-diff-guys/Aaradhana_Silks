@@ -27,6 +27,10 @@ public class Product {
         return this.name;
     }
 
+    public String getImageUrl() {
+        return images != null && !images.isEmpty() ? images.get(0) : null;
+    }
+    
     @Field("size")
     private ArrayList<String> size = new ArrayList<>();
 

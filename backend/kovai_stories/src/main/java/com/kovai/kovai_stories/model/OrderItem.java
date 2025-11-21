@@ -11,22 +11,22 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class OrderItem {
     @Field("id")
     private String id;
-    
+
     @Field("productId")
     private String productId;
-    
+
     @Field("productName")
     private String productName;
-    
+
     @Field("quantity")
     private int quantity;
-    
+
     @Field("price")
     private double price;
-    
+
     @Field("size")
     private String size;
-    
+
     @Field("color")
     private String color;
     
@@ -41,4 +41,8 @@ public class OrderItem {
     
     // ✅ Optional - Reference to full product (don't save this, just for processing)
     private transient Product product;
+
+    @Field("image") // Add this field
+    private String image;
+    
 }

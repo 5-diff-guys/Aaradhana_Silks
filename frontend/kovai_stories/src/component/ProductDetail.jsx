@@ -255,9 +255,10 @@ function ProductDetail() {
         <div className="product-images-section">
           <div className="main-image-container">
             <img
-              src={productImages[selectedImageIndex] || "https://via.placeholder.com/400x300?text=Product+Image"}
+              src={productImages[selectedImageIndex]}
               alt={product.name}
-              className="main-product-image"
+              loading="lazy" // Lazy loading added
+              className="product-detail-image"
             />
           </div>
           
