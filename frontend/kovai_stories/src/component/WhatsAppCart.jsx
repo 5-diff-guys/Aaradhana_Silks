@@ -65,7 +65,8 @@ function WhatsAppCart() {
             if (item.imageUrl) {
               imageSrc = item.imageUrl;
             } else if (item.images?.front) {
-              imageSrc = `data:${item.images.front.contentType};base64,${item.images.front.data.data}`;
+              // Use Supabase URL directly
+              imageSrc = item.images.front;
             } else {
               imageSrc = "https://via.placeholder.com/120";
             }

@@ -10,7 +10,7 @@ const Checkout = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { removeFromCart } = useCart();
-    
+
     const [user, setUser] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
     const [showPaymentDropdown, setShowPaymentDropdown] = useState(false);
@@ -38,7 +38,7 @@ const Checkout = () => {
         if (userData) {
             const userInfo = JSON.parse(userData);
             setUser(userInfo);
-            
+
             // ✅ Pre-fill user's email and name from login
             setOrderData(prev => ({
                 ...prev,
@@ -73,8 +73,8 @@ const Checkout = () => {
     const handlePlaceOrderClick = () => {
         // Validate shipping address
         const { shippingAddress } = orderData;
-        if (!shippingAddress.fullName || !shippingAddress.email || !shippingAddress.phone || 
-            !shippingAddress.address || !shippingAddress.city || 
+        if (!shippingAddress.fullName || !shippingAddress.email || !shippingAddress.phone ||
+            !shippingAddress.address || !shippingAddress.city ||
             !shippingAddress.state || !shippingAddress.pincode) {
             setError('Please fill all required fields');
             return;
@@ -101,7 +101,7 @@ const Checkout = () => {
 
     const handlePaymentSelection = (paymentMethod) => {
         setShowPaymentDropdown(false);
-        
+
         if (paymentMethod === 'cod') {
             handleCashOnDelivery();
         } else if (paymentMethod === 'online') {
@@ -151,7 +151,7 @@ const Checkout = () => {
             if (response.ok) {
                 const result = await response.json();
                 console.log('✅ Order creation response:', result);
-                
+
                 // Show order confirmation
                 setOrderConfirmationData({
                     orderId: result.orderId,
@@ -162,7 +162,7 @@ const Checkout = () => {
                     orderItems: orderPayload.orderItems
                 });
                 setShowOrderConfirmation(true);
-                
+
                 // Remove item from cart
                 removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
             } else {
@@ -216,7 +216,7 @@ const Checkout = () => {
             if (response.ok) {
                 const result = await response.json();
                 console.log('✅ Online payment order created:', result);
-                
+
                 setOrderConfirmationData({
                     orderId: result.orderId,
                     totalAmount: orderPayload.totalAmount,
@@ -226,7 +226,7 @@ const Checkout = () => {
                     orderItems: orderPayload.orderItems
                 });
                 setShowOrderConfirmation(true);
-                
+
                 removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
             } else {
                 const errorData = await response.text();
@@ -250,7 +250,7 @@ const Checkout = () => {
             console.log('=== CHECKOUT DEBUG ===');
             console.log('Current cart:', cart);
             console.log('User:', user);
-            
+
             const orderData = {
                 userId: user.id,
                 customerName: shippingDetails.fullName,
@@ -287,7 +287,7 @@ const Checkout = () => {
             if (response.ok) {
                 const result = await response.json();
                 console.log('Order placement response:', result);
-                
+
                 // ✅ Show order confirmation modal
                 setOrderConfirmationData({
                     orderId: result.orderId,
@@ -346,11 +346,11 @@ const Checkout = () => {
     }
 
     const displayPrice =
-  selectedItem.isDiscountActive &&
-  selectedItem.discountedPrice &&
-  selectedItem.discountedPrice < selectedItem.price
-    ? selectedItem.discountedPrice
-    : selectedItem.price;
+        selectedItem.isDiscountActive &&
+            selectedItem.discountedPrice &&
+            selectedItem.discountedPrice < selectedItem.price
+            ? selectedItem.discountedPrice
+            : selectedItem.price;
 
     const itemTotal = selectedItem.price * selectedItem.quantity; // price is already discounted
     const shipping = 50;
@@ -384,7 +384,7 @@ const Checkout = () => {
                                 ₹{(displayPrice * selectedItem.quantity).toFixed(2)}
                             </div>
                         </div>
-                        
+
                         <div className="order-total">
                             <div className="total-line">
                                 <span>Subtotal:</span>
@@ -406,7 +406,7 @@ const Checkout = () => {
                         <h2>Shipping Address</h2>
                         {error && <div className="error-message">{error}</div>}
                         {success && <div className="success-message">{success}</div>}
-                        
+
                         <form onSubmit={(e) => e.preventDefault()}>
                             <div className="form-row">
                                 <input
@@ -424,15 +424,15 @@ const Checkout = () => {
                                     value={orderData.shippingAddress.email}
                                     onChange={handleInputChange}
                                     required
-                                    style={{ 
-                                        backgroundColor: '#f0f8ff', 
+                                    style={{
+                                        backgroundColor: '#f0f8ff',
                                         border: '2px solid #4CAF50',
                                         color: '#333'
                                     }}
                                     readOnly // ✅ Make it read-only since it's from login
                                 />
                             </div>
-                            
+
                             <div className="form-row">
                                 <input
                                     type="tel"
@@ -453,7 +453,7 @@ const Checkout = () => {
                                     required
                                 />
                             </div>
-                            
+
                             <textarea
                                 name="address"
                                 placeholder="Complete Address *"
@@ -461,7 +461,7 @@ const Checkout = () => {
                                 onChange={handleInputChange}
                                 required
                             />
-                            
+
                             <div className="form-row">
                                 <input
                                     type="text"
@@ -480,7 +480,7 @@ const Checkout = () => {
                                     required
                                 />
                             </div>
-                            
+
                             <input
                                 type="text"
                                 name="landmark"
@@ -493,7 +493,7 @@ const Checkout = () => {
                         {/* Place Order Button with Dropdown */}
                         <div className="place-order-section">
                             <div className="place-order-container">
-                                <button 
+                                <button
                                     onClick={handlePlaceOrderClick}
                                     className="place-order-btn"
                                     disabled={loading}
@@ -501,13 +501,13 @@ const Checkout = () => {
                                 >
                                     {loading ? 'Processing...' : `Place Order (₹${totalAmount.toFixed(2)})`}
                                 </button>
-                                
+
                                 {/* Payment Options Dropdown */}
                                 {showPaymentDropdown && (
                                     <div className="payment-dropdown">
                                         <div className="dropdown-arrow"></div>
                                         <div className="payment-options">
-                                            <button 
+                                            <button
                                                 onClick={() => handlePaymentSelection('cod')}
                                                 className="payment-option"
                                                 disabled={loading}
@@ -519,8 +519,8 @@ const Checkout = () => {
                                                     <small>Pay ₹{totalAmount.toFixed(2)} when order arrives</small>
                                                 </div>
                                             </button>
-                                            
-                                            <button 
+
+                                            <button
                                                 onClick={() => handlePaymentSelection('online')}
                                                 className="payment-option"
                                                 disabled={loading}
@@ -549,15 +549,15 @@ const Checkout = () => {
 
                 {/* Click outside to close dropdown */}
                 {showPaymentDropdown && (
-                    <div 
-                        className="dropdown-overlay" 
+                    <div
+                        className="dropdown-overlay"
                         onClick={() => setShowPaymentDropdown(false)}
                     ></div>
                 )}
 
                 {/* ✅ Add Order Confirmation Modal */}
                 {showOrderConfirmation && (
-                    <OrderConfirmation 
+                    <OrderConfirmation
                         orderData={orderConfirmationData}
                         onClose={handleCloseConfirmation}
                     />

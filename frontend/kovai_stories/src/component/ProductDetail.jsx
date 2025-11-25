@@ -20,7 +20,6 @@ function ProductDetail() {
   const [error, setError] = useState(null);
   const [inWishlist, setInWishlist] = useState(false);
 
-
   useEffect(() => {
     fetchProduct();
   }, [id]);
@@ -250,6 +249,14 @@ function ProductDetail() {
 
   return (
     <div className="product-detail-container">
+      {/* Back to Products Button */}
+      <button
+        onClick={() => navigate("/home")}
+        className="back-to-products"
+      >
+        ← Back to Products
+      </button>
+
       <div className="product-detail-content">
         {/* Product Images Section */}
         <div className="product-images-section">
@@ -454,12 +461,6 @@ function ProductDetail() {
       <ReviewDisplay productId={product.id} />
 
       {/* Back Button */}
-      <button
-        onClick={() => navigate("/home")}
-        className="back-to-products"
-      >
-        ← Back to Products
-      </button>
     </div>
   );
 }

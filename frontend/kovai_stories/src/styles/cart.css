@@ -17,7 +17,7 @@
   right: -50%;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
   animation: float 20s ease-in-out infinite;
 }
 
@@ -28,15 +28,28 @@
   left: -50%;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
   animation: float 25s ease-in-out infinite reverse;
 }
 
 @keyframes float {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(10%, 10%) rotate(90deg); }
-  50% { transform: translate(0, 20%) rotate(180deg); }
-  75% { transform: translate(-10%, 10%) rotate(270deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(10%, 10%) rotate(90deg);
+  }
+
+  50% {
+    transform: translate(0, 20%) rotate(180deg);
+  }
+
+  75% {
+    transform: translate(-10%, 10%) rotate(270deg);
+  }
 }
 
 .cart-title {
@@ -47,7 +60,7 @@
   margin-bottom: 3rem;
   position: relative;
   z-index: 1;
-  text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   animation: slideDown 0.6s ease-out;
 }
 
@@ -56,6 +69,7 @@
     opacity: 0;
     transform: translateY(-30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -73,20 +87,34 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* ====== CART GRID ====== */
 .cart-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.25rem;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
   position: relative;
   z-index: 1;
+}
+
+/* Force single column on very narrow screens */
+@media (max-width: 600px) {
+  .cart-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 0 0.5rem;
+  }
 }
 
 .cart-card {
@@ -112,6 +140,7 @@
     opacity: 0;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -125,7 +154,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
   transition: left 0.5s ease;
 }
 
@@ -133,10 +162,21 @@
   left: 100%;
 }
 
-.cart-card:nth-child(1) { animation-delay: 0.1s; }
-.cart-card:nth-child(2) { animation-delay: 0.2s; }
-.cart-card:nth-child(3) { animation-delay: 0.3s; }
-.cart-card:nth-child(4) { animation-delay: 0.4s; }
+.cart-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.cart-card:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.cart-card:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.cart-card:nth-child(4) {
+  animation-delay: 0.4s;
+}
 
 .cart-card:hover {
   transform: translateY(-12px) scale(1.02);
@@ -147,15 +187,16 @@
 .cart-image {
   width: 100%;
   height: 160px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 0.75rem;
   transition: all 0.4s ease;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: #f8f9fa;
 }
 
 .cart-card:hover .cart-image {
   transform: scale(1.05);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 .cart-info {
@@ -174,6 +215,7 @@
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -485,50 +527,160 @@
 /* Medium tablets */
 @media (max-width: 768px) {
   .cart-container {
-    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
   }
 
   .cart-card {
-    padding: 1.25rem;
-    min-height: 420px;
+    padding: 1rem;
+    min-height: 400px;
   }
 
   .cart-image {
-    height: 160px;
+    height: 220px;
   }
 
   .cart-title {
     font-size: 1.75rem;
   }
 
-  .proceed-btn, .remove-btn-small {
-    padding: 0.75rem 1rem;
-    font-size: 0.85rem;
+  .proceed-btn,
+  .remove-btn-small {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.8rem;
   }
 }
 
-/* Small tablets and large phones */
-@media (max-width: 650px) {
+/* Small tablets and large phones - CRITICAL BREAKPOINT */
+@media (max-width: 600px) {
+  .cart-page {
+    padding: 60px 10px 25px;
+  }
+
   .cart-container {
-    grid-template-columns: repeat(2, minmax(180px, 1fr));
-    gap: 0.85rem;
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+    padding: 0 0.5rem;
   }
 
   .cart-card {
     padding: 1rem;
-    border-radius: 1rem;
-    min-height: 400px;
+    min-height: auto;
+    max-width: 100%;
   }
 
   .cart-image {
-    height: 140px;
-    border-radius: 0.75rem;
+    height: 250px;
+    width: 100%;
   }
 
   .cart-title {
     font-size: 1.5rem;
     margin-bottom: 1.5rem;
+  }
+
+  .cart-info h3 {
+    font-size: 1rem;
+  }
+
+  .cart-details-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .cart-size-info {
+    margin-left: 0;
+  }
+
+  .quantity-controls {
+    height: 44px;
+  }
+
+  .qty-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+
+  .qty-input {
+    width: 60px;
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .proceed-btn,
+  .remove-btn-small {
+    width: 100%;
+    flex: 1;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Smartphones */
+@media (max-width: 480px) {
+  .cart-page {
+    padding: 60px 8px 20px;
+  }
+
+  .cart-container {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding: 0 0.25rem;
+  }
+
+  .cart-card {
+    padding: 0.85rem;
+    min-height: auto;
+  }
+
+  .cart-image {
+    height: 220px;
+  }
+
+  .cart-title {
+    font-size: 1.3rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .cart-info h3 {
+    font-size: 0.95rem;
+  }
+
+  .cart-brand,
+  .cart-category {
+    font-size: 0.75rem;
+  }
+
+  .cart-size,
+  .cart-color {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .total-price {
+    font-size: 1.2rem;
+  }
+
+  .unit-price {
+    font-size: 0.85rem;
+  }
+
+  .proceed-btn,
+  .remove-btn-small {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.85rem;
+    border-radius: 0.6rem;
+  }
+
+  .action-buttons {
+    gap: 0.6rem;
   }
 
   .quantity-controls {
@@ -548,76 +700,52 @@
   }
 }
 
-/* Smartphones */
-@media (max-width: 480px) {
-  .cart-page {
-    padding: 60px 10px 25px;
-  }
-
-  .cart-container {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .cart-card {
-    padding: 0.85rem;
-    min-height: 380px;
-  }
-
-  .cart-image {
-    height: 130px;
-  }
-
-  .cart-title {
-    font-size: 1.3rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .cart-info h3 {
-    font-size: 0.95rem;
-  }
-
-  .cart-brand, .cart-category {
-    font-size: 0.75rem;
-  }
-
-  .cart-size, .cart-color {
-    font-size: 0.7rem;
-    padding: 0.25rem 0.5rem;
-  }
-
-  .total-price {
-    font-size: 1.2rem;
-  }
-
-  .proceed-btn, .remove-btn-small {
-    padding: 0.65rem 0.75rem;
-    font-size: 0.75rem;
-    border-radius: 0.6rem;
-  }
-
-  .action-buttons {
-    gap: 0.5rem;
-  }
-}
-
 /* Very small phones */
 @media (max-width: 360px) {
+  .cart-page {
+    padding: 55px 5px 15px;
+  }
+
   .cart-container {
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
 
   .cart-card {
-    min-height: 420px;
+    padding: 0.75rem;
+    min-height: auto;
   }
 
   .cart-image {
-    height: 180px;
+    height: 200px;
   }
 
   .cart-title {
     font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .cart-info h3 {
+    font-size: 0.9rem;
+  }
+
+  .cart-brand,
+  .cart-category {
+    font-size: 0.7rem;
+  }
+
+  .total-price {
+    font-size: 1.1rem;
+  }
+
+  .unit-price {
+    font-size: 0.8rem;
+  }
+
+  .proceed-btn,
+  .remove-btn-small {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -632,6 +760,13 @@
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
 }
