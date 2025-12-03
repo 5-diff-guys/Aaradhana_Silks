@@ -60,7 +60,7 @@ export const CartProvider = ({ children }) => {
 
   const fetchCart = useCallback(async () => {
     const storedUser = JSON.parse(localStorage.getItem("user"));
-    const token = localStorage.getItem("token");
+    let token = localStorage.getItem("token");
     
     console.log('Fetching cart - User:', storedUser?.id, 'Token exists:', !!token);
     
