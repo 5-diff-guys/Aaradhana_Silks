@@ -1,0 +1,143 @@
+.whatsapp-cart-container {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.whatsapp-cart-container h2 {
+  text-align: center;
+  font-size: 1.6rem;
+  margin-bottom: 14px;
+  color: #1a202c;
+  font-weight: 700;
+}
+
+/* Cart Item */
+.cart-item {
+  display: grid;
+  grid-template-columns: 100px 1fr 48px;
+  gap: 12px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+}
+
+.cart-item-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.cart-item-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cart-item-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+  white-space: normal; /* allow wrapping */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.cart-item-price {
+  color: #d32f2f;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.cart-item-original {
+  color: #888;
+  text-decoration: line-through;
+  font-size: 0.95rem;
+}
+
+.cart-qty {
+  color: #444;
+  font-size: 0.95rem;
+}
+
+/* Checkbox */
+.cart-checkbox {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cart-select {
+  transform: scale(1.2);
+  cursor: pointer;
+}
+
+/* Order button */
+.order-btn {
+  display: block;
+  width: 100%;
+  background: #25d366;
+  color: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  border: none;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .cart-item {
+    grid-template-columns: 80px 1fr 44px;
+    padding: 10px;
+  }
+
+  .cart-item-image {
+    width: 80px;
+    height: 80px;
+  }
+
+  .cart-item-name {
+    font-size: 0.98rem;
+  }
+
+  .cart-item-price {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .cart-item {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .cart-item-image {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+  }
+
+  .cart-checkbox {
+    justify-content: flex-start;
+  }
+}
