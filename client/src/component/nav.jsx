@@ -46,7 +46,7 @@ function Navbar() {
       {/* RIGHT (Desktop) */}
       <div className="nav-right">
         <ul className="nav-links">
-          {!user && <li><Link to="/home">HOME</Link></li>}
+           <li><Link to="/home">HOME</Link></li>
           <li>
             <Link to="/cart">CART ({cart.length})</Link>
           </li>
