@@ -46,12 +46,12 @@ function Navbar() {
       {/* RIGHT (Desktop) */}
       <div className="nav-right">
         <ul className="nav-links">
-           <li><Link to="/home">HOME</Link></li>
+          <li><Link to="/home">HOME</Link></li>
           <li>
             <Link to="/cart">CART ({cart.length})</Link>
           </li>
         </ul>
-        
+
         {user ? (
           <UserProfileDropdown user={user} onLogout={onLogout} />
         ) : (

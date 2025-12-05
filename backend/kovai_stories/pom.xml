@@ -75,6 +75,11 @@
 			<version>26.0.2-1</version>
 			<scope>compile</scope>
 		</dependency>
+		<!-- ✅ Email Support -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
