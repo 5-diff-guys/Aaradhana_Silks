@@ -126,13 +126,13 @@ const OrderManagement = () => {
                     className="order-status-select"
                     disabled={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
                   >
-                    <option value="PENDING">📋 Pending</option>
-                    <option value="CONFIRMED">✅ Confirmed</option>
-                    <option value="PROCESSING">⚙️ Processing</option>
-                    <option value="SHIPPED">🚚 Shipped</option>
-                    <option value="OUT_FOR_DELIVERY">🛵 Out for Delivery</option>
-                    <option value="DELIVERED">📦 Delivered</option>
-                    <option value="CANCELLED">❌ Cancelled</option>
+                    <option value="PENDING"> Pending</option>
+                    <option value="CONFIRMED"> Confirmed</option>
+                    <option value="PROCESSING">Processing</option>
+                    <option value="SHIPPED"> Shipped</option>
+                    <option value="OUT_FOR_DELIVERY"> Out for Delivery</option>
+                    <option value="DELIVERED"> Delivered</option>
+                    <option value="CANCELLED"> Cancelled</option>
                   </select>
                 </td>
                 <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : 'N/A'}</td>

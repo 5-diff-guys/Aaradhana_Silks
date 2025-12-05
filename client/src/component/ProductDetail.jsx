@@ -147,11 +147,18 @@ function ProductDetail() {
   };
 
   const getProductImages = () => {
-    if (!product || !product.images) {
-      return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
-    }
-    // Ensure product.images.front is used if available
-    return [product.images.front, product.images.back].filter(Boolean); // Use Supabase URLs directly
+  if (!product || !product.images) {
+    return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
+  }
+  
+  // Handle both array and object formats
+  if (Array.isArray(product.images)) {
+    return product.images; // New format: ["url1", "url2"]
+  } else if (product.images.front || product.images.back) {
+    return [product.images.front, product.images.back].filter(Boolean); // Old format
+  }
+  
+  return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
 };
 
   const productImages = getProductImages();
@@ -242,10 +249,6 @@ function ProductDetail() {
   if (!product) {
     return null;
   }
-
-  // Use Supabase URL or fallback
-  console.log("Image URL:", product.images?.front);
-  const imageSrc = product.images?.front || "https://via.placeholder.com/400x300?text=No+Image";
 
   return (
     <div className="product-detail-container">
