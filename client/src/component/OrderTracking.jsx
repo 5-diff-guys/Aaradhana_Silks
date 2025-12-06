@@ -29,9 +29,9 @@ const OrderTracking = () => {
         setLastUpdated(new Date());
       }
     };
-    
+
     window.addEventListener('orderStatusUpdated', handleStatusUpdate);
-    
+
     return () => {
       window.removeEventListener('orderStatusUpdated', handleStatusUpdate);
     };
@@ -109,9 +109,8 @@ const OrderTracking = () => {
       <>
         <Navbar />
         <div className="tracking-container">
-          <div className="loading-spinner">
-            <div className="spinner"></div>
-            <p>Loading order details...</p>
+          <div className="loading-message">
+            <p>Loading...</p>
           </div>
         </div>
       </>
@@ -141,7 +140,7 @@ const OrderTracking = () => {
     <>
       <Navbar />
       <div className="tracking-container">
-        
+
         {/* ✅ UPDATED: Header with automation indicator */}
         <div className="tracking-header">
           <div className="header-content">
@@ -182,11 +181,31 @@ const OrderTracking = () => {
           </div>
         </div>
 
+        {/* ✅ NEW: Email Notification Banner */}
+        <div className="email-notification-banner">
+          <div className="notification-icon">
+            <span className="icon-envelope">📧</span>
+            <span className="icon-bell">🔔</span>
+          </div>
+          <div className="notification-content">
+            <h3>📬 Stay Updated!</h3>
+            <p>
+              We'll send you real-time email notifications at every step of your order journey.
+              From confirmation to delivery, you'll never miss an update!
+            </p>
+            <div className="notification-features">
+              <span className="feature-tag">✓ Instant Updates</span>
+              <span className="feature-tag">✓ Delivery Alerts</span>
+              <span className="feature-tag">✓ Status Changes</span>
+            </div>
+          </div>
+        </div>
+
         {/* ✅ ADD: Progress Bar */}
         <div className="progress-container">
           <div className="progress-bar">
-            <div 
-              className="progress-fill" 
+            <div
+              className="progress-fill"
               style={{ width: `${(currentStatus.step / 6) * 100}%` }}
             ></div>
           </div>
@@ -202,10 +221,10 @@ const OrderTracking = () => {
             {trackingSteps.map((step) => {
               const isCompleted = step.id <= currentStatus.step;
               const isCurrent = step.id === currentStatus.step;
-              
+
               return (
-                <div 
-                  key={step.id} 
+                <div
+                  key={step.id}
                   className={`timeline-step ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}`}
                 >
                   <div className="step-icon">
