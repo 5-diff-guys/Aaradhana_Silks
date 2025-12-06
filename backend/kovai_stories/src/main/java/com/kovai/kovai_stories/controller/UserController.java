@@ -13,6 +13,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import com.kovai.kovai_stories.service.EmailService;
 
 @RestController
 @RequestMapping("/api/users")
@@ -26,6 +30,9 @@ public class UserController {
     private ProductRepository productRepository; // ✅ ADD THIS
     
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @Autowired
+    private EmailService emailService;
 
     public static class ProductRequest {
         public String productId;
@@ -74,13 +81,117 @@ public class UserController {
             return new ResponseEntity<>(new ApiResponse("Email already exists"), HttpStatus.CONFLICT);
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+        // Initialize verification status and code
+        user.setEmailVerified(false);
+        String code = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1000000));
+        user.setEmailVerificationCode(code);
+        user.setEmailVerificationExpiry(Date.from(Instant.now().plus(15, ChronoUnit.MINUTES)));
+
         User savedUser = userRepository.save(user);
-        savedUser.setPassword(null);
 
-        // ✅ Generate token for new user
-        String token = JwtUtil.generateToken(savedUser);
+        // Send verification code by email
+        try {
+            emailService.sendVerificationCode(savedUser.getEmail(), code);
+        } catch (Exception e) {
+            // proceed but inform client
+            System.err.println("Failed to send verification email: " + e.getMessage());
+        }
 
-        return new ResponseEntity<>(Map.of("user", savedUser, "token", token), HttpStatus.CREATED);
+        return new ResponseEntity<>(Map.of(
+                "message", "Signup successful. Please verify your email with the 6-digit code sent.",
+                "email", savedUser.getEmail()
+        ), HttpStatus.CREATED);
+    }
+
+    public static class VerifyRequest {
+        public String email;
+        public String code;
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<?> verifyEmail(@RequestBody VerifyRequest req) {
+        if (req == null || req.email == null || req.code == null)
+            return ResponseEntity.badRequest().body(new ApiResponse("Email and code are required"));
+
+        Optional<User> opt = userRepository.findByEmail(req.email);
+        if (opt.isEmpty())
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User not found"));
+
+        User u = opt.get();
+        if (u.isEmailVerified())
+            return ResponseEntity.ok(new ApiResponse("Email already verified"));
+
+        if (u.getEmailVerificationExpiry() == null || u.getEmailVerificationExpiry().before(new Date())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Verification code expired"));
+        }
+
+        if (!req.code.equals(u.getEmailVerificationCode())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Invalid verification code"));
+        }
+
+        u.setEmailVerified(true);
+        u.setEmailVerificationCode(null);
+        u.setEmailVerificationExpiry(null);
+        userRepository.save(u);
+
+        return ResponseEntity.ok(new ApiResponse("Email verified successfully"));
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<?> resendVerification(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null)
+            return ResponseEntity.badRequest().body(new ApiResponse("Email is required"));
+        Optional<User> opt = userRepository.findByEmail(email);
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("User not found"));
+        User u = opt.get();
+        if (u.isEmailVerified()) return ResponseEntity.ok(new ApiResponse("Email already verified"));
+
+        String code = String.format("%06d", ThreadLocalRandom.current().nextInt(0, 1000000));
+        u.setEmailVerificationCode(code);
+        u.setEmailVerificationExpiry(Date.from(Instant.now().plus(15, ChronoUnit.MINUTES)));
+        userRepository.save(u);
+        try { emailService.sendVerificationCode(u.getEmail(), code); } catch (Exception ignored) {}
+        return ResponseEntity.ok(new ApiResponse("Verification code resent"));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null) return ResponseEntity.badRequest().body(new ApiResponse("Email is required"));
+        Optional<User> opt = userRepository.findByEmail(email);
+        if (opt.isEmpty()) return ResponseEntity.ok(new ApiResponse("If the email exists, a reset link has been sent"));
+        User u = opt.get();
+        u.setResetPasswordToken(UUID.randomUUID().toString());
+        u.setResetPasswordExpiry(Date.from(Instant.now().plus(15, ChronoUnit.MINUTES)));
+        userRepository.save(u);
+        try { emailService.sendPasswordResetLink(u.getEmail(), u.getResetPasswordToken()); } catch (Exception ignored) {}
+        return ResponseEntity.ok(new ApiResponse("If the email exists, a reset link has been sent"));
+    }
+
+    public static class ResetRequest {
+        public String token;
+        public String newPassword;
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetRequest req) {
+        if (req == null || req.token == null || req.newPassword == null)
+            return ResponseEntity.badRequest().body(new ApiResponse("Token and newPassword are required"));
+
+        Optional<User> opt = userRepository.findAll().stream()
+                .filter(u -> req.token.equals(u.getResetPasswordToken()))
+                .findFirst();
+        if (opt.isEmpty()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Invalid token"));
+        User u = opt.get();
+        if (u.getResetPasswordExpiry() == null || u.getResetPasswordExpiry().before(new Date()))
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Token expired"));
+
+        u.setPassword(passwordEncoder.encode(req.newPassword));
+        u.setResetPasswordToken(null);
+        u.setResetPasswordExpiry(null);
+        userRepository.save(u);
+        return ResponseEntity.ok(new ApiResponse("Password reset successful"));
     }
 
 
@@ -93,6 +204,10 @@ public class UserController {
                     .body(new ApiResponse("Invalid email or password"));
 
         User u = opt.get();
+        if (!Boolean.TRUE.equals(u.isEmailVerified())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse("Email not verified. Please verify your email."));
+        }
         if (!passwordEncoder.matches(loginRequest.getPassword(), u.getPassword()))
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ApiResponse("Invalid email or password"));

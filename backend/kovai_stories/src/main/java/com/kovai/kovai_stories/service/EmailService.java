@@ -20,6 +20,9 @@ public class EmailService {
     @Value("${app.url:http://localhost:3000}")
     private String appUrl;
 
+    @Value("${spring.mail.username}")
+    private String mailFrom;
+
     public void sendOrderStatusEmail(Order order, String previousStatus) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -28,7 +31,7 @@ public class EmailService {
             helper.setTo(order.getCustomerEmail());
             helper.setSubject(getEmailSubject(order.getStatusString()));
             helper.setText(buildEmailContent(order, previousStatus), true);
-            helper.setFrom("noreply@kovaistories.com");
+            helper.setFrom(mailFrom);
 
             mailSender.send(message);
             System.out.println("✅ Email sent successfully to: " + order.getCustomerEmail());
@@ -214,5 +217,44 @@ public class EmailService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    public void sendVerificationCode(String toEmail, String code) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+        helper.setTo(toEmail);
+        helper.setSubject("Verify your email - Kovai Stories");
+        String html = """
+                <div style='font-family:Segoe UI,Arial,sans-serif'>
+                  <h2>Verify your email</h2>
+                  <p>Your 6-digit verification code is:</p>
+                  <div style='font-size:28px;font-weight:700;letter-spacing:6px'>%s</div>
+                  <p>This code expires in 15 minutes.</p>
+                </div>
+                """.formatted(code);
+        helper.setText(html, true);
+        helper.setFrom(mailFrom);
+        mailSender.send(message);
+    }
+
+    public void sendPasswordResetLink(String toEmail, String token) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+        helper.setTo(toEmail);
+        helper.setSubject("Reset your password - Kovai Stories");
+        String resetUrl = appUrl + "/reset-password?token=" + token;
+        String html = """
+                <div style='font-family:Segoe UI,Arial,sans-serif'>
+                  <h2>Password reset request</h2>
+                  <p>Click the button below to set a new password. This link expires in 15 minutes.</p>
+                  <p><a href='%s' style='background:#667eea;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none'>Reset Password</a></p>
+                  <p>If you didn't request this, you can safely ignore this email.</p>
+                </div>
+                """.formatted(resetUrl);
+        helper.setText(html, true);
+        helper.setFrom(mailFrom);
+        mailSender.send(message);
     }
 }

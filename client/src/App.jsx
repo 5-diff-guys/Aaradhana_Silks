@@ -20,6 +20,7 @@ import AddressBook from './component/AddressBook';
 import PaymentMethods from './component/PaymentMethods';
 import NotFound from './component/NotFound';
 import Footer from './component/Footer';
+import ResetPassword from './component/ResetPassword';
 import { useLocation } from "react-router-dom";
 import { useEffect } from 'react';
 import {Routes , Route, Navigate} from "react-router-dom";
@@ -57,6 +58,7 @@ function App() {
         <Route path="/login" element={<Authpage />} />
         <Route path="/register" element={<Authpage />} />
         <Route path="/forgot-password" element={<Authpage />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         
         {/* ✅ PROTECTED ROUTES - Need login */}
         <Route path="/cart" element={

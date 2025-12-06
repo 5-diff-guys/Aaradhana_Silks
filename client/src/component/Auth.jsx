@@ -4,6 +4,7 @@ import { useCart } from "../context/CartContext";
 import "../styles/auth.css";
 import API_BASE_URL from '../config/api';
 import { FiEye, FiEyeOff, FiUser, FiMail, FiLock, FiArrowLeft } from 'react-icons/fi';
+import GoogleLoginButton from './GoogleLoginButton';
 
 function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -18,6 +19,9 @@ function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [pendingVerification, setPendingVerification] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [emailForVerification, setEmailForVerification] = useState("");
   
   const navigate = useNavigate();
   const { setUser } = useCart();
@@ -47,6 +51,37 @@ function AuthPage() {
     
     // Clear auth error when user types
     if (authError) setAuthError("");
+  };
+
+  const verifyEmail = async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetch(`${API_BASE_URL}/api/users/verify-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailForVerification, code: verificationCode })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Verification failed');
+      // Auto-login after verification
+      setPendingVerification(false);
+      setAuthError('Email verified. Please sign in.');
+    } catch (e) {
+      setAuthError(e.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resendVerification = async () => {
+    try {
+      await fetch(`${API_BASE_URL}/api/users/resend-verification`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailForVerification })
+      });
+      alert('Verification code resent if email exists.');
+    } catch {}
   };
   
   const validateForm = () => {
@@ -116,9 +151,10 @@ function AuthPage() {
       const data = await res.json();
       throw new Error(data.message || "Signup failed");
     }
-
-    const { user, token } = await res.json();
-    await handleAuthSuccess(user, token);
+    const data = await res.json();
+    // New flow: show verification step
+    setPendingVerification(true);
+    setEmailForVerification(data.email || formData.email);
   };
 
   const handleSignin = async () => {
@@ -161,6 +197,14 @@ function AuthPage() {
     // Redirect to the intended page or home
     const from = location.state?.from?.pathname || '/home';
     navigate(from, { replace: true });
+  };
+
+  const handleGoogleSuccess = async (user, token) => {
+    try {
+      await handleAuthSuccess(user, token);
+    } catch (e) {
+      console.error('Post Google login handling failed', e);
+    }
   };
   
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
@@ -317,6 +361,62 @@ function AuthPage() {
     </form>
   );
 
+  // Forgot password page
+  if (location.pathname === '/forgot-password') {
+    return (
+      <div className="auth-container">
+        <div className="auth-grid">
+          <div className="auth-illustration">
+            <div className="illustration-content">
+              <h2>Forgot Password</h2>
+              <p>Enter your email to receive a reset link.</p>
+              <button 
+                type="button" 
+                className="ghost"
+                onClick={() => navigate('/login')}
+              >
+                <FiArrowLeft style={{ marginRight: '8px' }} />
+                Back to Login
+              </button>
+            </div>
+          </div>
+          <div className="auth-form-container">
+            <form className="auth-form" onSubmit={async (e) => {
+              e.preventDefault();
+              setIsLoading(true);
+              setAuthError("");
+              try {
+                const res = await fetch(`${API_BASE_URL}/api/users/forgot-password`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email: formData.email })
+                });
+                await res.json();
+                alert('If the email exists, a reset link has been sent.');
+                navigate('/login');
+              } catch (e) {
+                setAuthError('Failed to send reset link');
+              } finally {
+                setIsLoading(false);
+              }
+            }}>
+              <div className="form-group">
+                <label htmlFor="email">Email Address</label>
+                <div className="input-with-icon">
+                  <FiMail className="input-icon" />
+                  <input id="email" name="email" type="email" placeholder="your@email.com" value={formData.email} onChange={handleChange} />
+                </div>
+              </div>
+              <button type="submit" className={`auth-submit-btn ${isLoading ? 'loading' : ''}`} disabled={isLoading}>
+                {isLoading ? 'Sending...' : 'Send Reset Link'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="auth-container">
       <div className="auth-grid">
@@ -349,6 +449,23 @@ function AuthPage() {
         
         <div className="auth-form-container">
           {renderForm()}
+
+          {pendingVerification && (
+            <div className="verification-box" style={{ marginTop: '1rem' }}>
+              <div className="divider"><span>EMAIL VERIFICATION</span></div>
+              <p>Enter the 6-digit code sent to <strong>{emailForVerification}</strong></p>
+              <div className="form-group">
+                <label htmlFor="code">Verification Code</label>
+                <input id="code" name="code" type="text" placeholder="123456" value={verificationCode} onChange={(e)=>setVerificationCode(e.target.value)} maxLength={6} />
+              </div>
+              <button type="button" className="auth-submit-btn" onClick={verifyEmail} disabled={isLoading || verificationCode.length!==6}>
+                Verify Email
+              </button>
+              <button type="button" className="ghost" onClick={resendVerification} style={{ marginTop: 8 }}>
+                Resend Code
+              </button>
+            </div>
+          )}
           
           <div className="social-login">
             <div className="divider">
@@ -356,12 +473,9 @@ function AuthPage() {
             </div>
             
             <div className="social-buttons">
-              <button type="button" className="social-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24">
-                  <path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
-                </svg>
-                Google
-              </button>
+              <div className="social-btn" style={{ background: 'transparent' }}>
+                <GoogleLoginButton onAuth={handleGoogleSuccess} />
+              </div>
               
               <button type="button" className="social-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24">

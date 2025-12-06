@@ -5,8 +5,38 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="018e956a-170f-478c-b99a-9019f7a3c412" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../../Admin/Admin_Page/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../Admin/Admin_Page/package-lock.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../../client/src/component/nav.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/component/nav.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/KovaiStoriesApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/KovaiStoriesApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/controller/UserController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/model/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/service/EmailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/kovai/kovai_stories/service/EmailService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/KovaiStoriesApplication.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/KovaiStoriesApplication.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/AdminController$DiscountRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/AdminController$DiscountRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/AdminController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/AdminController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/CheckoutController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/CheckoutController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/DashboardController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/DashboardController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/OrderController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/OrderController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/ProductController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/ProductController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ApiResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ApiResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartItemRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartItemRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartUpdateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$CartUpdateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ProductRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController$ProductRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/controller/UserController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/Order$OrderStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/Order$OrderStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/Order$PaymentMethod.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/Order$PaymentMethod.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/User$CartItem.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/User$CartItem.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/User.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/model/User.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/repository/OrderRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/kovai/kovai_stories/repository/OrderRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/App.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/component/Auth.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/component/Auth.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/config/api.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/config/api.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../client/src/main.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/../../client/src/main.jsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -44,21 +74,22 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.KovaiStoriesApplication.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;karthi&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.KovaiStoriesApplication.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "nishanth",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/Projects/Working/Kovai_stories/backend/kovai_stories",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager">
     <configuration name="KovaiStoriesApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.kovai.kovai_stories.KovaiStoriesApplication" />
