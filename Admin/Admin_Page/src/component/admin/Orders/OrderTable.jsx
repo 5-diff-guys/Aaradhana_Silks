@@ -57,9 +57,20 @@ const OrderTable = ({ orders }) => {
                 )}
               </td>
               <td>
-                <span className={`order-status ${order.status?.toLowerCase()}`}>
-                  {order.status}
-                </span>
+                <select
+                  className={`order-status-select ${order.status?.toLowerCase()}`}
+                  value={order.status || 'PENDING'}
+                  onChange={(e) => handleOrderStatusChange(order.id, e.target.value)}
+                  disabled={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
+                >
+                  <option value="PENDING">Pending</option>
+                  <option value="CONFIRMED">Confirmed</option>
+                  <option value="PROCESSING">Processing</option>
+                  <option value="SHIPPED"> Shipped</option>
+                  <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                  <option value="DELIVERED">Delivered</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
               </td>
               <td>
                 <span className="order-date">

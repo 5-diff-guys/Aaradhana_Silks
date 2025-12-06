@@ -372,7 +372,16 @@ const Checkout = () => {
                     <div className="order-summary">
                         <h2>Order Summary</h2>
                         <div className="order-item">
-                            <img src={selectedItem.imageUrl || "https://via.placeholder.com/80x80"} alt={selectedItem.name} />
+                            <img 
+                            src={
+                                selectedItem.imageUrl || 
+                                (Array.isArray(selectedItem.images) && selectedItem.images.length > 0 
+                                ? selectedItem.images[0] 
+                                : selectedItem.images?.front) || 
+                                "https://via.placeholder.com/80x80"
+                            } 
+                            alt={selectedItem.name} 
+                            />
                             <div className="item-details">
                                 <h4>{selectedItem.name}</h4>
                                 <p>{selectedItem.brand}</p>

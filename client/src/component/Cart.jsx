@@ -35,10 +35,15 @@ const Cart = () => {
   // ✅ Add this function to handle checkout navigation
   const handleProceedToPay = (item) => {
     navigate('/Checkout', { 
-      state: { 
-        selectedItem: { ...item, imageUrl: item.images?.front }, // Pass imageUrl explicitly
-        fromCart: true 
-      } 
+          state: { 
+      selectedItem: { 
+        ...item, 
+        imageUrl: Array.isArray(item.images) && item.images.length > 0 
+          ? item.images[0] 
+          : item.images?.front || "https://via.placeholder.com/300x300?text=No+Image"
+      },
+      fromCart: true 
+    }
     }); 
   };
 
@@ -92,8 +97,14 @@ const Cart = () => {
 
               const hasDiscount = displayPrice < rawPrice && rawPrice > 0;
 
-              let imageSrc = item.images?.front || "https://via.placeholder.com/300x300?text=No+Image"; // Use Supabase URL or fallback
-
+              let imageSrc;
+              if (Array.isArray(item.images) && item.images.length > 0) {
+                imageSrc = item.images[0]; // New format
+              } else if (item.images?.front) {
+                imageSrc = item.images.front; // Old format
+              } else {
+                imageSrc = "https://via.placeholder.com/300x300?text=No+Image";
+              }
               return (
                 <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="cart-card">
                   <img

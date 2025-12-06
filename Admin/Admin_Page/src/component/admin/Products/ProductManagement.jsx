@@ -57,10 +57,29 @@ const ProductManagement = () => {
     setEditingProduct(product);
   };
 
-  const handleUpdateProduct = () => {
-    setProducts(products.map(p => p.id === editingProduct.id ? editingProduct : p));
+  const handleUpdateProduct = async (productData) => {
+  const token = localStorage.getItem("adminToken");
+  try {
+    const response = await fetch(`http://localhost:8089/api/products/${editingProduct.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(productData),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to update product");
+    }
+    const updatedProduct = await response.json();
+    setProducts(products.map(p => p.id === editingProduct.id ? updatedProduct : p));
     setEditingProduct(null);
-  };
+    alert("Product updated successfully!");
+  } catch (error) {
+    alert("Failed to update product");
+    console.error(error);
+  }
+};
 
   const handleDelete = async (productId) => {
     try {
@@ -168,11 +187,10 @@ const ProductManagement = () => {
             {products.map(product => (
               <tr key={product.id}>
                 <td>
-                  {product.images?.main && (
-                    <img
-                      src={product.images.main}
-                      alt={product.name}
-                      style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4, marginRight: 8 }}
+                  {product.images && product.images.length > 0 && (
+                    <img src={product.images[0]} 
+                    alt={product.name}
+                    style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4, marginRight: 8 }}
                     />
                   )}
                   {product.name}

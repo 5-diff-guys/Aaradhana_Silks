@@ -4,13 +4,13 @@ import '../styles/Sidebar.css';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const menuItems = [
-    { path: '/admin/dashboard', icon: '📊', label: 'Dashboard' },
-    { path: '/admin/products', icon: '📦', label: 'Products' },
-    { path: '/admin/orders', icon: '🛒', label: 'Orders' },
-    { path: '/admin/users', icon: '👥', label: 'Users' },
-    { path: '/admin/notifications', icon: '🔔', label: 'Notifications' },
-    { path: '/admin/settings', icon: '⚙️', label: 'Settings' },
-    { path: '/admin/complaints', icon: '📝', label: 'User Issues & Complaints' },
+    { path: '/admin/dashboard', label: 'Dashboard' },
+    { path: '/admin/products', label: 'Products' },
+    { path: '/admin/orders', label: 'Orders' },
+    { path: '/admin/users', label: 'Users' },
+    { path: '/admin/notifications', label: 'Notifications' },
+    { path: '/admin/settings', label: 'Settings' },
+    { path: '/admin/complaints', label: 'User Issues & Complaints' },
   ];
 
   return (
@@ -30,7 +30,6 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               to={item.path}
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
             >
-              <span className="nav-icon">{item.icon}</span>
               {isOpen && <span className="nav-label">{item.label}</span>}
             </NavLink>
           ))}

@@ -182,8 +182,14 @@ const Home = () => {
             <div className="product-grid">
               {products.map((product) => {
                 // Handle different image formats
-                let imageSrc = product.images?.front || "https://via.placeholder.com/300x300?text=No+Image"; // Use Supabase URL or fallback
-
+                let imageSrc;
+                if (Array.isArray(product.images) && product.images.length > 0) {
+                  imageSrc = product.images[0]; // New format
+                } else if (product.images?.front) {
+                  imageSrc = product.images.front; // Old format
+                } else {
+                  imageSrc = "https://via.placeholder.com/300x300?text=No+Image";
+                }
                 return (
                   <div key={product.id} className="product-card">
                     <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>

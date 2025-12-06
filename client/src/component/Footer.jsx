@@ -25,48 +25,6 @@ const Footer = () => {
       </div>
 
       <div className="footer-container">
-        {/* Newsletter Section */}
-        <div className="newsletter-card">
-          <div className="newsletter-content">
-            <div className="newsletter-text">
-              <h2 className="newsletter-title">
-                <span className="newsletter-emoji">🎉</span>
-                Unlock VIP Discounts on Fresh Drops!
-              </h2>
-              <p className="newsletter-subtitle">Join our exclusive community and get 15% off your first order</p>
-            </div>
-            <div className="newsletter-form-wrapper">
-              <div className="newsletter-input-group">
-                <Mail className="newsletter-input-icon" size={20} />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email..."
-                  className="newsletter-input"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                onClick={handleSubscribe}
-                className={`newsletter-btn ${subscribed ? 'subscribed' : ''}`}
-              >
-                {subscribed ? (
-                  <>
-                    <Check size={20} />
-                    <span>Subscribed!</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={20} />
-                    <span>Subscribe</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
 
         {/* Main Footer Content */}
         <div className="footer-grid">

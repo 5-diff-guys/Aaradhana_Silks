@@ -63,7 +63,7 @@ const Dashboard = () => {
                 <h3>Total Revenue</h3>
                 <p>${stats.revenue}</p>
               </div>
-              <span className="stat-icon">💰</span>
+              <span className="stat-icon"></span>
             </div>
           </div>
           <div className="stat-card">
@@ -72,7 +72,7 @@ const Dashboard = () => {
                 <h3>Products</h3>
                 <p>{stats.products}</p>
               </div>
-              <span className="stat-icon">📦</span>
+              <span className="stat-icon"></span>
             </div>
           </div>
           <div className="stat-card green">
@@ -81,7 +81,7 @@ const Dashboard = () => {
                 <h3>Users</h3>
                 <p>{stats.users}</p>
               </div>
-              <span className="stat-icon">👤</span>
+              <span className="stat-icon"></span>
             </div>
           </div>
           <div className="stat-card orange">
@@ -90,7 +90,7 @@ const Dashboard = () => {
                 <h3>Total Orders</h3>
                 <p>{stats.orders}</p>
               </div>
-              <span className="stat-icon">🛒</span>
+              <span className="stat-icon"></span>
             </div>
           </div>
         </div>

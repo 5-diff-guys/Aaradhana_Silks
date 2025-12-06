@@ -115,8 +115,10 @@ const TrendingCarousel = ({ products }) => {
   const getProductImage = (product) => {
     try {
       // Use Supabase URL directly if available
-      if (product.images?.front) {
-        return product.images.front; // Supabase URL
+      if (Array.isArray(product.images) && product.images.length > 0) {
+        return product.images[0]; // New format
+      } else if (product.images?.front) {
+        return product.images.front; // Old format
       }
 
       // Fallback to placeholder image
