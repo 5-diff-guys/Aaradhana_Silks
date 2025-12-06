@@ -48,7 +48,7 @@ function Navbar() {
         <ul className="nav-links">
           <li><Link to="/home">HOME</Link></li>
           <li>
-            <Link to="/cart">CART ({cart.length})</Link>
+            <Link to="/cart">CART</Link>
           </li>
         </ul>
 

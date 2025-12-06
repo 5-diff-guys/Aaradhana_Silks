@@ -45,6 +45,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")  // This line is crucial
                         // ✅ Allow admin to get all users
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                        .requestMatchers(
+                            "/api/users/verify-email",
+                            "/api/users/resend-verification",
+                            "/api/users/forgot-password",
+                            "/api/users/reset-password"
+                        ).permitAll()
                         // ⚠️ All other requests require authentication (including cart operations)
                         .anyRequest().authenticated()
                 )

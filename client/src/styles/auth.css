@@ -758,3 +758,5 @@ input.error:focus {
   align-items: center;
   justify-content: center;
 }
+
+.modal { background: #ffffff; }

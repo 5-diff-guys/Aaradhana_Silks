@@ -451,19 +451,65 @@ function AuthPage() {
           {renderForm()}
 
           {pendingVerification && (
-            <div className="verification-box" style={{ marginTop: '1rem' }}>
-              <div className="divider"><span>EMAIL VERIFICATION</span></div>
-              <p>Enter the 6-digit code sent to <strong>{emailForVerification}</strong></p>
-              <div className="form-group">
-                <label htmlFor="code">Verification Code</label>
-                <input id="code" name="code" type="text" placeholder="123456" value={verificationCode} onChange={(e)=>setVerificationCode(e.target.value)} maxLength={6} />
+            <div className="modal-overlay">
+              <div className="modal">
+                <div className="modal-header">
+                  <h3>Email Verification</h3>
+                  <button
+                    type="button"
+                    className="modal-close"
+                    aria-label="Close"
+                    onClick={() => setPendingVerification(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="modal-body">
+                  <p>Enter the 6-digit code sent to <strong>{emailForVerification}</strong></p>
+                  <div className="form-group">
+                    <label htmlFor="code">Verification Code</label>
+                    <input
+                      id="code"
+                      name="code"
+                      type="text"
+                      placeholder="123456"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value.replace(/[^0-9]/g, ''))}
+                      maxLength={6}
+                      autoFocus
+                    />
+                  </div>
+                  {authError && (
+                    <div className="error-message" style={{ textAlign: 'center', marginBottom: '0.75rem' }}>
+                      {authError}
+                    </div>
+                  )}
+                </div>
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className={`auth-submit-btn ${isLoading ? 'loading' : ''}`}
+                    onClick={verifyEmail}
+                    disabled={isLoading || verificationCode.length !== 6}
+                  >
+                    Verify Email
+                  </button>
+                  <button
+                    type="button"
+                    className="modal-text-btn"
+                    onClick={resendVerification}
+                  >
+                    Resend Code
+                  </button>
+                  <button
+                    type="button"
+                    className="modal-text-btn"
+                    onClick={() => setPendingVerification(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
-              <button type="button" className="auth-submit-btn" onClick={verifyEmail} disabled={isLoading || verificationCode.length!==6}>
-                Verify Email
-              </button>
-              <button type="button" className="ghost" onClick={resendVerification} style={{ marginTop: 8 }}>
-                Resend Code
-              </button>
             </div>
           )}
           

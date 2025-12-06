@@ -220,6 +220,7 @@ public class EmailService {
     }
 
     public void sendVerificationCode(String toEmail, String code) throws MessagingException {
+        System.out.println("[Email] Sending verification code to: " + toEmail + ", code: " + code);
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
@@ -236,9 +237,11 @@ public class EmailService {
         helper.setText(html, true);
         helper.setFrom(mailFrom);
         mailSender.send(message);
+        System.out.println("✅ Verification email sent successfully to: " + toEmail);
     }
 
     public void sendPasswordResetLink(String toEmail, String token) throws MessagingException {
+        System.out.println("[Email] Sending password reset to: " + toEmail + ", token: " + token);
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
@@ -256,5 +259,6 @@ public class EmailService {
         helper.setText(html, true);
         helper.setFrom(mailFrom);
         mailSender.send(message);
+        System.out.println("✅ Password reset email sent successfully to: " + toEmail);
     }
 }

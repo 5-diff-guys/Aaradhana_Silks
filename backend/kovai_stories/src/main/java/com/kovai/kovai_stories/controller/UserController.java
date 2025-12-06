@@ -122,7 +122,15 @@ public class UserController {
             return ResponseEntity.ok(new ApiResponse("Email already verified"));
 
         if (u.getEmailVerificationExpiry() == null || u.getEmailVerificationExpiry().before(new Date())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse("Verification code expired"));
+            // Auto-remove unverified user if code expired
+            try {
+                userRepository.delete(u);
+                System.out.println("🗑️ Removed unverified user due to expired code: " + u.getEmail());
+            } catch (Exception ex) {
+                System.err.println("Failed to remove unverified user: " + ex.getMessage());
+            }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse("Verification code expired. Account removed. Please sign up again."));
         }
 
         if (!req.code.equals(u.getEmailVerificationCode())) {
