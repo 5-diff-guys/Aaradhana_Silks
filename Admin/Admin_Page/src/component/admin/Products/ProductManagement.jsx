@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProductForm from './ProductForm';
 import Modal from '../../../shared/Modal';
 import '../../../styles/ProductManagement.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const ProductManagement = () => {
   const [products, setProducts] = useState([]);
@@ -20,7 +21,7 @@ const ProductManagement = () => {
   // Fetch products from backend
   useEffect(() => {
     const fetchProducts = async () => {
-      const res = await fetch(`http://localhost:8089/api/products?page=${page}&size=${size}`);
+      const res = await fetch(`${ADMIN_API_BASE_URL}/api/products?page=${page}&size=${size}`);
       const data = await res.json();
       if (data.length < size) setHasMore(false);
       setProducts(prev => page === 0 ? data : [...prev, ...data]);
@@ -31,7 +32,7 @@ const ProductManagement = () => {
   const handleAddProduct = async (productData) => {
     const token = localStorage.getItem("adminToken");
     try {
-      const response = await fetch("http://localhost:8089/api/products", {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/products`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -58,33 +59,33 @@ const ProductManagement = () => {
   };
 
   const handleUpdateProduct = async (productData) => {
-  const token = localStorage.getItem("adminToken");
-  try {
-    const response = await fetch(`http://localhost:8089/api/products/${editingProduct.id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(productData),
-    });
-    if (!response.ok) {
-      throw new Error("Failed to update product");
+    const token = localStorage.getItem("adminToken");
+    try {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/products/${editingProduct.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(productData),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to update product");
+      }
+      const updatedProduct = await response.json();
+      setProducts(products.map(p => p.id === editingProduct.id ? updatedProduct : p));
+      setEditingProduct(null);
+      alert("Product updated successfully!");
+    } catch (error) {
+      alert("Failed to update product");
+      console.error(error);
     }
-    const updatedProduct = await response.json();
-    setProducts(products.map(p => p.id === editingProduct.id ? updatedProduct : p));
-    setEditingProduct(null);
-    alert("Product updated successfully!");
-  } catch (error) {
-    alert("Failed to update product");
-    console.error(error);
-  }
-};
+  };
 
   const handleDelete = async (productId) => {
     try {
       const token = localStorage.getItem("adminToken");
-      const res = await fetch(`http://localhost:8089/api/products/${productId}`, {
+      const res = await fetch(`${ADMIN_API_BASE_URL}/api/products/${productId}`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`
@@ -116,7 +117,7 @@ const ProductManagement = () => {
         return;
       }
       const response = await fetch(
-        `http://localhost:8089/api/admin/products/${productId}/discount`,
+        `${ADMIN_API_BASE_URL}/api/admin/products/${productId}/discount`,
         {
           method: 'PUT',
           headers: {
@@ -188,9 +189,9 @@ const ProductManagement = () => {
               <tr key={product.id}>
                 <td>
                   {product.images && product.images.length > 0 && (
-                    <img src={product.images[0]} 
-                    alt={product.name}
-                    style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4, marginRight: 8 }}
+                    <img src={product.images[0]}
+                      alt={product.name}
+                      style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4, marginRight: 8 }}
                     />
                   )}
                   {product.name}

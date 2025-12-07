@@ -5,9 +5,9 @@ import '../styles/OrderDetails.css';
 import API_BASE_URL from '../config/api';
 
 const getDisplayPrice = (item) => {
-  return item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
-    ? item.discountedPrice
-    : item.price;
+    return item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
+        ? item.discountedPrice
+        : item.price;
 };
 
 const OrderDetails = () => {
@@ -23,7 +23,7 @@ const OrderDetails = () => {
     const fetchOrderDetails = async () => {
         try {
             const token = localStorage.getItem('token');
-            
+
             console.log('Fetching order details for ID:', orderId);
 
             const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`, {
@@ -77,7 +77,7 @@ const OrderDetails = () => {
     const parseShippingInfo = (order) => {
         console.log('Parsing shipping info for order:', order.id);
         console.log('Raw shipping address:', order.shippingAddress);
-        
+
         const shippingInfo = {
             name: order.customerName || 'Not provided',
             email: order.customerEmail || 'Not provided',
@@ -88,7 +88,7 @@ const OrderDetails = () => {
         // Parse the shipping address string
         if (order.shippingAddress) {
             const addressStr = order.shippingAddress;
-            
+
             // Try to extract structured data from the address string
             if (addressStr.includes('fullName=')) {
                 // Parse the complex address format
@@ -104,7 +104,7 @@ const OrderDetails = () => {
                 if (fullNameMatch) shippingInfo.name = fullNameMatch[1].trim();
                 if (emailMatch) shippingInfo.email = emailMatch[1].trim();
                 if (phoneMatch) shippingInfo.phone = phoneMatch[1].trim();
-                
+
                 // Construct clean address
                 let addressParts = [];
                 if (addressMatch) addressParts.push(addressMatch[1].trim());
@@ -112,7 +112,7 @@ const OrderDetails = () => {
                 if (stateMatch) addressParts.push(stateMatch[1].trim());
                 if (pincodeMatch) addressParts.push(pincodeMatch[1].trim());
                 if (landmarkMatch) addressParts.push('Landmark: ' + landmarkMatch[1].trim());
-                
+
                 if (addressParts.length > 0) {
                     shippingInfo.address = addressParts.join(', ');
                 }
@@ -131,14 +131,14 @@ const OrderDetails = () => {
         console.log('Getting order items for order:', order.id);
         console.log('Order.items:', order.items);
         console.log('Order.orderItems:', order.orderItems);
-        
+
         const items = order.items || order.orderItems || [];
-        
+
         if (!items || items.length === 0) {
             return (
                 <div className="no-items">
                     <p>No items found in this order</p>
-                    <p style={{fontSize: '12px', color: '#666', marginTop: '10px'}}>
+                    <p style={{ fontSize: '12px', color: '#666', marginTop: '10px' }}>
                         Debug Info: Items array is empty in database
                     </p>
                 </div>
@@ -151,19 +151,43 @@ const OrderDetails = () => {
             const price = item.price || 0;
             const size = item.size || item.selectedSize || '';
             const color = item.color || item.selectedColor || '';
-            
+
+            // Get product image
+            let imageSrc;
+            if (item.images) {
+                if (Array.isArray(item.images) && item.images.length > 0) {
+                    imageSrc = item.images[0];
+                } else if (item.images.front) {
+                    imageSrc = item.images.front;
+                }
+            } else if (item.imageUrl) {
+                imageSrc = item.imageUrl;
+            }
+
+            if (!imageSrc) {
+                imageSrc = "https://placehold.co/100x100/png?text=No+Image";
+            }
+
             return (
                 <div key={`${item.id || item.productId || index}`} className="item-card">
+                    <img
+                        src={imageSrc}
+                        alt={productName}
+                        className="order-item-image"
+                        onError={(e) => {
+                            e.target.src = "https://placehold.co/100x100/png?text=No+Image";
+                        }}
+                    />
                     <div className="item-details">
                         <h4 className="item-name">{productName}</h4>
                         {size && <p className="item-size">Size: {size}</p>}
                         {color && <p className="item-color">Color: {color}</p>}
                         <div className="item-pricing">
                             <span className="order-item-price">
-                              ₹{getDisplayPrice(item)} × {item.quantity}
+                                ₹{getDisplayPrice(item)} × {item.quantity}
                             </span>
                             <span className="order-item-total">
-                              ₹{(getDisplayPrice(item) * item.quantity).toFixed(2)}
+                                ₹{(getDisplayPrice(item) * item.quantity).toFixed(2)}
                             </span>
                         </div>
                     </div>
@@ -191,8 +215,8 @@ const OrderDetails = () => {
     const shippingInfo = parseShippingInfo(order);
 
     const orderTotal = order.items
-      ? order.items.reduce((sum, item) => sum + getDisplayPrice(item) * item.quantity, 0)
-      : order.total || order.totalAmount || 0;
+        ? order.items.reduce((sum, item) => sum + getDisplayPrice(item) * item.quantity, 0)
+        : order.total || order.totalAmount || 0;
 
     return (
         <div className="order-details-container">
@@ -232,7 +256,7 @@ const OrderDetails = () => {
                         <span className="payment-text">{getPaymentMethod(order)}</span>
                         {(order.paymentMethod === 'COD' || order.paymentMethod === 'CASH_ON_DELIVERY') && (
                             <div className="cod-payment-note">
-                              💰 Pay ₹{orderTotal.toFixed(2)} on delivery
+                                💰 Pay ₹{orderTotal.toFixed(2)} on delivery
                             </div>
                         )}
                     </div>

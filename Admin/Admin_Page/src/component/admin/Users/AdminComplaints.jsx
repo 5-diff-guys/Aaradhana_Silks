@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../../../styles/AdminComplaints.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const AdminComplaints = () => {
   const [complaints, setComplaints] = useState([]);
@@ -7,7 +8,7 @@ const AdminComplaints = () => {
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
-    fetch('http://localhost:8089/api/complaints', {
+    fetch(`${ADMIN_API_BASE_URL}/api/complaints`, {
       headers: {
         'Authorization': `Bearer ${token}`
       }

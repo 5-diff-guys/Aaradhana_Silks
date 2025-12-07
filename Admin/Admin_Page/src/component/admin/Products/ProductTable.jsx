@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './ProductTable.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const ProductTable = ({ products, onRefresh }) => {
   const [editingId, setEditingId] = useState(null);
@@ -26,7 +27,7 @@ const ProductTable = ({ products, onRefresh }) => {
         return;
       }
       const response = await fetch(
-        `http://localhost:8089/api/admin/products/${productId}/discount`,
+        `${ADMIN_API_BASE_URL}/api/admin/products/${productId}/discount`,
         {
           method: 'PUT',
           headers: {

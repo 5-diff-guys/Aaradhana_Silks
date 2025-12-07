@@ -118,7 +118,7 @@ const MyOrders = () => {
     const getOrderStatus = (status) => {
         const statusMap = {
             'PENDING': { text: 'Order Placed', color: '#fbbf24', bgColor: '#fef3c7' },
-            'CONFIRMED': { text: 'Confirmed', color: '#3b82f6', bgColor: '#dbeafe' },
+            'CONFIRMED': { text: 'Confirmed', color: '#f0f3f7ff', bgColor: '#dbeafe' },
             'PROCESSING': { text: 'Processing', color: '#8b5cf6', bgColor: '#e9d5ff' },
             'SHIPPED': { text: 'Shipped', color: '#06b6d4', bgColor: '#cffafe' },
             'OUT_FOR_DELIVERY': { text: 'Out for Delivery', color: '#f59e0b', bgColor: '#fef3c7' },
@@ -223,8 +223,6 @@ const MyOrders = () => {
             <div className="my-orders-container">
                 <div className="loading">
                     <div className="loading-spinner">
-                        <div className="spinner"></div>
-                        <p>Loading...</p>
                     </div>
                 </div>
             </div>
@@ -269,11 +267,7 @@ const MyOrders = () => {
                                 <div className="order-summary-header">
                                     <div className="order-header-left">
                                         <h3 className="order-id-blue">Order #{order.id}</h3>
-                                        {automationActive && (
-                                            <span className="automation-indicator">
-                                                🤖 Auto-updating
-                                            </span>
-                                        )}
+                                        
                                     </div>
                                     <span className="order-date-gray">{formatDate(order.createdAt)}</span>
                                 </div>

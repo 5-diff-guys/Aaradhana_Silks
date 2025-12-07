@@ -29,7 +29,7 @@ public class OrderItem {
 
     @Field("color")
     private String color;
-    
+
     @Field("discountedPrice")
     private Double discountedPrice;
 
@@ -38,11 +38,14 @@ public class OrderItem {
 
     @Field("discountPercentage")
     private Double discountPercentage;
-    
+
     // ✅ Optional - Reference to full product (don't save this, just for processing)
     private transient Product product;
 
-    @Field("image") // Add this field
+    @Field("image") // Single image (for backward compatibility)
     private String image;
-    
+
+    @Field("images") // Product images array
+    private Object images;
+
 }

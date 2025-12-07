@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../../../styles/PaymentManagement.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const PaymentManagement = () => {
   const [orders, setOrders] = useState([]);
@@ -15,10 +16,10 @@ const PaymentManagement = () => {
   const fetchOrders = async () => {
     try {
       const token = localStorage.getItem('token');
-      let url = 'http://localhost:8089/api/admin/orders/list';
-      
+      let url = `${ADMIN_API_BASE_URL}/api/admin/orders/list`;
+
       if (filter === 'pending') {
-        url = 'http://localhost:8089/api/admin/orders/pending-payments';
+        url = `${ADMIN_API_BASE_URL}/api/admin/orders/pending-payments`;
       }
 
       const response = await fetch(url, {
@@ -31,13 +32,13 @@ const PaymentManagement = () => {
       if (response.ok) {
         const data = await response.json();
         let filteredOrders = data;
-        
+
         if (filter !== 'all' && filter !== 'pending') {
-          filteredOrders = data.filter(order => 
+          filteredOrders = data.filter(order =>
             order.paymentStatus?.toLowerCase() === filter.toLowerCase()
           );
         }
-        
+
         setOrders(filteredOrders);
       }
     } catch (error) {
@@ -50,7 +51,7 @@ const PaymentManagement = () => {
   const fetchPaymentSummary = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8089/api/admin/orders/payment-summary', {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/orders/payment-summary`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -70,7 +71,7 @@ const PaymentManagement = () => {
   const handlePaymentStatusChange = async (orderId, newPaymentStatus, remarks = '') => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:8089/api/admin/orders/${orderId}/update-payment-status`, {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/orders/${orderId}/update-payment-status`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -84,15 +85,15 @@ const PaymentManagement = () => {
 
       if (response.ok) {
         // Update local state
-        setOrders(orders.map(order => 
-          order.id === orderId 
-            ? { ...order, paymentStatus: newPaymentStatus } 
+        setOrders(orders.map(order =>
+          order.id === orderId
+            ? { ...order, paymentStatus: newPaymentStatus }
             : order
         ));
-        
+
         // Refresh payment summary
         fetchPaymentSummary();
-        
+
         alert(`Payment status updated to ${newPaymentStatus} successfully!`);
       } else {
         throw new Error('Failed to update payment status');
@@ -127,7 +128,7 @@ const PaymentManagement = () => {
     <div className="payment-management-container">
       <div className="payment-header">
         <h2 className="page-title">Payment Management</h2>
-        
+
         {/* Payment Summary Cards */}
         <div className="payment-summary-grid">
           <div className="summary-card total-revenue">
@@ -137,7 +138,7 @@ const PaymentManagement = () => {
             </div>
             <div className="card-icon">💰</div>
           </div>
-          
+
           <div className="summary-card pending-payments">
             <div className="card-content">
               <h3>Pending Payments</h3>
@@ -146,7 +147,7 @@ const PaymentManagement = () => {
             </div>
             <div className="card-icon">⏳</div>
           </div>
-          
+
           <div className="summary-card completed-payments">
             <div className="card-content">
               <h3>Completed Payments</h3>
@@ -159,25 +160,25 @@ const PaymentManagement = () => {
 
       {/* Filter Buttons */}
       <div className="filter-buttons">
-        <button 
+        <button
           className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
           onClick={() => setFilter('all')}
         >
           All Orders
         </button>
-        <button 
+        <button
           className={`filter-btn ${filter === 'pending' ? 'active' : ''}`}
           onClick={() => setFilter('pending')}
         >
           Pending Payments
         </button>
-        <button 
+        <button
           className={`filter-btn ${filter === 'completed' ? 'active' : ''}`}
           onClick={() => setFilter('completed')}
         >
           Completed
         </button>
-        <button 
+        <button
           className={`filter-btn ${filter === 'failed' ? 'active' : ''}`}
           onClick={() => setFilter('failed')}
         >

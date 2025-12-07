@@ -1,4 +1,6 @@
-const API_BASE_URL = 'http://localhost:8089/api';
+import ADMIN_API_BASE_URL from '../Admin_Page/src/config/api.js';
+
+const API_BASE_URL = `${ADMIN_API_BASE_URL}/api`;
 
 export const orderService = {
   // Get all orders for admin

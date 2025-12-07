@@ -148,11 +148,7 @@ const OrderTracking = () => {
               <button onClick={() => navigate('/my-orders')} className="back-button">
                 ← Back to Orders
               </button>
-              {isAutomationActive && (
-                <div className="automation-status">
-                  🤖 Auto-updating
-                </div>
-              )}
+              
             </div>
             <h1>Track Your Order</h1>
             <div className="order-info">

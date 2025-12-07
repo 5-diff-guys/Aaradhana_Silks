@@ -150,9 +150,24 @@ public class OrderController {
                 System.out.println("Found order: " + order.getId());
                 System.out.println("Order items count: " + (order.getItems() != null ? order.getItems().size() : 0));
 
+                // ✅ Fetch product images for each order item
                 if (order.getItems() != null) {
                     for (OrderItem item : order.getItems()) {
                         System.out.println("  Item: " + item.getProductName() + " x" + item.getQuantity());
+
+                        // Fetch product details to get images
+                        if (item.getProductId() != null) {
+                            try {
+                                Optional<Product> productOpt = productRepository.findById(item.getProductId());
+                                if (productOpt.isPresent()) {
+                                    Product product = productOpt.get();
+                                    item.setImages(product.getImages());
+                                    System.out.println("  ✅ Added images for product: " + product.getName());
+                                }
+                            } catch (Exception e) {
+                                System.err.println("  ⚠️ Error fetching product images: " + e.getMessage());
+                            }
+                        }
                     }
                 } else {
                     System.out.println("No items found in order");
@@ -172,7 +187,6 @@ public class OrderController {
 
     // ✅ NEW: Update order status endpoint (for admin)
     @PutMapping("/{orderId}/status")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateOrderStatus(
             @PathVariable String orderId,
             @RequestBody Map<String, String> request) {
@@ -222,7 +236,6 @@ public class OrderController {
     }
 
     @PutMapping("/{orderId}/update-payment-status")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updatePaymentStatus(
             @PathVariable String orderId,
             @RequestBody Map<String, String> request) {

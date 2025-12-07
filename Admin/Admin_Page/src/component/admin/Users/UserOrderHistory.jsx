@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Package, CreditCard, User, Phone, MapPin } from 'lucide-react';
 import '../../../styles/UserOrderHistory.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const UserOrderHistory = ({ userEmail, userName, onBack }) => {
   const [orders, setOrders] = useState([]);
@@ -18,7 +19,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
     try {
       setLoading(true);
       const token = localStorage.getItem('adminToken');
-      const response = await fetch(`http://localhost:8089/api/admin/user-orders/email/${encodeURIComponent(userEmail)}`, {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/user-orders/email/${encodeURIComponent(userEmail)}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -34,7 +35,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
       setOrders(data.orders || []);
       setTotalOrders(data.totalOrders || 0);
       setTotalAmount(data.totalAmount || 0);
-      
+
       // ✅ SET USER DETAILS FROM FIRST ORDER
       if (data.orders && data.orders.length > 0) {
         const firstOrder = data.orders[0];
@@ -45,7 +46,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
           address: firstOrder.shippingAddress
         });
       }
-      
+
       setError(null);
     } catch (error) {
       console.error('Error fetching user orders:', error);
@@ -58,7 +59,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
   const handlePaymentStatusChange = async (orderId, newStatus) => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await fetch(`http://localhost:8089/api/admin/user-orders/${orderId}/payment-status`, {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/user-orders/${orderId}/payment-status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -163,7 +164,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
       {/* Orders Table */}
       <div className="orders-section">
         <h3>Order History & Management</h3>
-        
+
         {orders.length === 0 ? (
           <div className="no-orders">
             <Package size={48} />
@@ -189,7 +190,7 @@ const UserOrderHistory = ({ userEmail, userName, onBack }) => {
                   <tr key={order.id}>
                     <td className="order-id-cell">#{order.id?.substring(0, 8) || 'N/A'}</td>
                     <td className="date-cell">
-                      {order.createdAt 
+                      {order.createdAt
                         ? new Date(order.createdAt).toLocaleDateString('en-GB')
                         : 'N/A'
                       }

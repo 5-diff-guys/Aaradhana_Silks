@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../../../styles/Dashboard.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const admin = JSON.parse(localStorage.getItem('admin'));
 
@@ -13,10 +14,10 @@ const Dashboard = () => {
   });
 
   useEffect(() => {
-    fetch('http://localhost:8089/api/dashboard/stats')
+    fetch(`${ADMIN_API_BASE_URL}/api/dashboard/stats`)
       .then(res => res.json())
       .then(data => setStats(data))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   return (
@@ -55,7 +56,7 @@ const Dashboard = () => {
       {/* Dashboard content */}
       <div className="dashboard-content">
         <h2>Dashboard</h2>
-        
+
         <div className="stats-grid">
           <div className="stat-card blue">
             <div className="stat-content">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../../../styles/AdminLogin.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('');
@@ -23,10 +24,10 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8089/api/auth/admin/login', {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/auth/admin/login`, {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json' 
+        headers: {
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ email, password })
       });
@@ -36,13 +37,13 @@ const AdminLogin = () => {
       }
 
       const data = await response.json();
-      
+
       // ✅ Store token and user info
       if (data.token) {
         localStorage.setItem('adminToken', data.token);
         localStorage.setItem('adminEmail', email);
         console.log('✅ Admin logged in successfully');
-        
+
         // ✅ Navigate to dashboard
         navigate('/admin/dashboard');
       } else {
@@ -97,8 +98,8 @@ const AdminLogin = () => {
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="login-btn"
             disabled={loading}
           >
