@@ -157,16 +157,26 @@ const OrderDetails = () => {
             if (item.images) {
                 if (Array.isArray(item.images) && item.images.length > 0) {
                     imageSrc = item.images[0];
-                } else if (item.images.front) {
+                } else if (typeof item.images === 'object' && item.images.front) {
                     imageSrc = item.images.front;
                 }
             } else if (item.imageUrl) {
                 imageSrc = item.imageUrl;
+            } else if (item.image) {
+                imageSrc = item.image;
             }
 
-            if (!imageSrc) {
+            // ✅ FIX: Ensure image URL is properly formatted
+            if (imageSrc) {
+                // If image is a relative path or doesn't start with http, prepend API_BASE_URL
+                if (!imageSrc.startsWith('http')) {
+                    imageSrc = `${API_BASE_URL}${imageSrc.startsWith('/') ? '' : '/'}${imageSrc}`;
+                }
+            } else {
                 imageSrc = "https://placehold.co/100x100/png?text=No+Image";
             }
+
+            console.log('Image source for', productName, ':', imageSrc);
 
             return (
                 <div key={`${item.id || item.productId || index}`} className="item-card">

@@ -154,6 +154,7 @@ public class OrderController {
                 if (order.getItems() != null) {
                     for (OrderItem item : order.getItems()) {
                         System.out.println("  Item: " + item.getProductName() + " x" + item.getQuantity());
+                        System.out.println("  Product ID: " + item.getProductId());
 
                         // Fetch product details to get images
                         if (item.getProductId() != null) {
@@ -161,12 +162,37 @@ public class OrderController {
                                 Optional<Product> productOpt = productRepository.findById(item.getProductId());
                                 if (productOpt.isPresent()) {
                                     Product product = productOpt.get();
-                                    item.setImages(product.getImages());
-                                    System.out.println("  ✅ Added images for product: " + product.getName());
+
+                                    // Set images from product
+                                    if (product.getImages() != null && !product.getImages().isEmpty()) {
+                                        item.setImages(product.getImages());
+                                        System.out.println("  ✅ Added " + product.getImages().size()
+                                                + " images for product: " + product.getName());
+                                        System.out.println("  First image: " + product.getImages().get(0));
+                                    } else {
+                                        System.out.println("  ⚠️ No images found for product: " + product.getName());
+                                        // Set a placeholder
+                                        item.setImage("https://placehold.co/100x100/png?text=No+Image");
+                                    }
+
+                                    // Also set discount info if available
+                                    if (product.getIsDiscountActive() != null && product.getIsDiscountActive()) {
+                                        item.setIsDiscountActive(true);
+                                        item.setDiscountedPrice(product.getDiscountedPrice());
+                                        item.setDiscountPercentage(product.getDiscountPercentage());
+                                    }
+                                } else {
+                                    System.out.println("  ⚠️ Product not found with ID: " + item.getProductId());
+                                    item.setImage("https://placehold.co/100x100/png?text=No+Image");
                                 }
                             } catch (Exception e) {
                                 System.err.println("  ⚠️ Error fetching product images: " + e.getMessage());
+                                e.printStackTrace();
+                                item.setImage("https://placehold.co/100x100/png?text=No+Image");
                             }
+                        } else {
+                            System.out.println("  ⚠️ Item has no product ID");
+                            item.setImage("https://placehold.co/100x100/png?text=No+Image");
                         }
                     }
                 } else {
