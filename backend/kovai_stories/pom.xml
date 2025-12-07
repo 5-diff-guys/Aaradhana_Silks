@@ -80,6 +80,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
+		<!-- SendGrid for Render (SMTP blocked) -->
+		<dependency>
+			<groupId>com.sendgrid</groupId>
+			<artifactId>sendgrid-java</artifactId>
+			<version>4.10.2</version>
+		</dependency>
 		<!-- Google API Client for verifying Google ID tokens -->
 		<dependency>
 			<groupId>com.google.api-client</groupId>

@@ -1,42 +1,149 @@
 package com.kovai.kovai_stories.service;
 
 import com.kovai.kovai_stories.model.Order;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sendgrid.*;
+import com.sendgrid.helpers.mail.Mail;
+import com.sendgrid.helpers.mail.objects.Content;
+import com.sendgrid.helpers.mail.objects.Email;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 
 @Service
-public class EmailService {
+public class SendGridEmailService {
 
-    @Autowired
-    private JavaMailSender mailSender;
+    @Value("${sendgrid.api.key:}")
+    private String sendGridApiKey;
+
+    @Value("${sendgrid.from.email}")
+    private String fromEmail;
+
+    @Value("${sendgrid.from.name}")
+    private String fromName;
 
     @Value("${app.url:http://localhost:3000}")
     private String appUrl;
 
-    @Value("${spring.mail.username}")
-    private String mailFrom;
-
     public void sendOrderStatusEmail(Order order, String previousStatus) {
+        // Check if SendGrid is configured
+        if (sendGridApiKey == null || sendGridApiKey.trim().isEmpty()) {
+            System.err.println("⚠️ SendGrid API key not configured. Skipping email.");
+            return;
+        }
+
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            Email from = new Email(fromEmail, fromName);
+            Email to = new Email(order.getCustomerEmail());
+            String subject = getEmailSubject(order.getStatusString());
+            Content content = new Content("text/html", buildEmailContent(order, previousStatus));
 
-            helper.setTo(order.getCustomerEmail());
-            helper.setSubject(getEmailSubject(order.getStatusString()));
-            helper.setText(buildEmailContent(order, previousStatus), true);
-            helper.setFrom(mailFrom);
+            Mail mail = new Mail(from, subject, to, content);
 
-            mailSender.send(message);
-            System.out.println("✅ Email sent successfully to: " + order.getCustomerEmail());
-        } catch (MessagingException e) {
-            System.err.println("❌ Failed to send email: " + e.getMessage());
+            SendGrid sg = new SendGrid(sendGridApiKey);
+            Request request = new Request();
+
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+
+            if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
+                System.out.println("✅ Email sent successfully via SendGrid to: " + order.getCustomerEmail());
+            } else {
+                System.err.println("⚠️ SendGrid returned status: " + response.getStatusCode());
+                System.err.println("   Response body: " + response.getBody());
+            }
+        } catch (IOException e) {
+            System.err.println("⚠️ Failed to send email via SendGrid: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public void sendVerificationCode(String toEmail, String code) {
+        if (sendGridApiKey == null || sendGridApiKey.trim().isEmpty()) {
+            System.err.println("⚠️ SendGrid API key not configured. Skipping email.");
+            return;
+        }
+
+        try {
+            Email from = new Email(fromEmail, fromName);
+            Email to = new Email(toEmail);
+            String subject = "Verify your email - Kovai Stories";
+
+            String html = """
+                    <div style='font-family:Segoe UI,Arial,sans-serif'>
+                      <h2>Verify your email</h2>
+                      <p>Your 6-digit verification code is:</p>
+                      <div style='font-size:28px;font-weight:700;letter-spacing:6px'>%s</div>
+                      <p>This code expires in 15 minutes.</p>
+                    </div>
+                    """.formatted(code);
+
+            Content content = new Content("text/html", html);
+            Mail mail = new Mail(from, subject, to, content);
+
+            SendGrid sg = new SendGrid(sendGridApiKey);
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+
+            if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
+                System.out.println("✅ Verification email sent successfully via SendGrid to: " + toEmail);
+            } else {
+                System.err.println("⚠️ SendGrid returned status: " + response.getStatusCode());
+            }
+        } catch (IOException e) {
+            System.err.println("⚠️ Failed to send verification email: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public void sendPasswordResetLink(String toEmail, String token) {
+        if (sendGridApiKey == null || sendGridApiKey.trim().isEmpty()) {
+            System.err.println("⚠️ SendGrid API key not configured. Skipping email.");
+            return;
+        }
+
+        try {
+            Email from = new Email(fromEmail, fromName);
+            Email to = new Email(toEmail);
+            String subject = "Reset your password - Kovai Stories";
+            String resetUrl = appUrl + "/reset-password?token=" + token;
+
+            String html = """
+                    <div style='font-family:Segoe UI,Arial,sans-serif'>
+                      <h2>Password reset request</h2>
+                      <p>Click the button below to set a new password. This link expires in 15 minutes.</p>
+                      <p><a href='%s' style='background:#667eea;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none'>Reset Password</a></p>
+                      <p>If you didn't request this, you can safely ignore this email.</p>
+                    </div>
+                    """
+                    .formatted(resetUrl);
+
+            Content content = new Content("text/html", html);
+            Mail mail = new Mail(from, subject, to, content);
+
+            SendGrid sg = new SendGrid(sendGridApiKey);
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+
+            if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
+                System.out.println("✅ Password reset email sent successfully via SendGrid to: " + toEmail);
+            } else {
+                System.err.println("⚠️ SendGrid returned status: " + response.getStatusCode());
+            }
+        } catch (IOException e) {
+            System.err.println("⚠️ Failed to send password reset email: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -163,11 +270,8 @@ public class EmailService {
             return "N/A";
         }
 
-        // Parse the JSON-like string format
         try {
             StringBuilder formatted = new StringBuilder();
-
-            // Extract values using simple string parsing
             String fullName = extractValue(address, "fullName");
             String addressLine = extractValue(address, "address");
             String city = extractValue(address, "city");
@@ -195,7 +299,7 @@ public class EmailService {
 
             return formatted.length() > 0 ? formatted.toString() : address;
         } catch (Exception e) {
-            return address; // Return original if parsing fails
+            return address;
         }
     }
 
@@ -217,48 +321,5 @@ public class EmailService {
         } catch (Exception e) {
             return null;
         }
-    }
-
-    public void sendVerificationCode(String toEmail, String code) throws MessagingException {
-        System.out.println("[Email] Sending verification code to: " + toEmail + ", code: " + code);
-        MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-        helper.setTo(toEmail);
-        helper.setSubject("Verify your email - Kovai Stories");
-        String html = """
-                <div style='font-family:Segoe UI,Arial,sans-serif'>
-                  <h2>Verify your email</h2>
-                  <p>Your 6-digit verification code is:</p>
-                  <div style='font-size:28px;font-weight:700;letter-spacing:6px'>%s</div>
-                  <p>This code expires in 15 minutes.</p>
-                </div>
-                """.formatted(code);
-        helper.setText(html, true);
-        helper.setFrom(mailFrom);
-        mailSender.send(message);
-        System.out.println("✅ Verification email sent successfully to: " + toEmail);
-    }
-
-    public void sendPasswordResetLink(String toEmail, String token) throws MessagingException {
-        System.out.println("[Email] Sending password reset to: " + toEmail + ", token: " + token);
-        MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-        helper.setTo(toEmail);
-        helper.setSubject("Reset your password - Kovai Stories");
-        String resetUrl = appUrl + "/reset-password?token=" + token;
-        String html = """
-                <div style='font-family:Segoe UI,Arial,sans-serif'>
-                  <h2>Password reset request</h2>
-                  <p>Click the button below to set a new password. This link expires in 15 minutes.</p>
-                  <p><a href='%s' style='background:#667eea;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none'>Reset Password</a></p>
-                  <p>If you didn't request this, you can safely ignore this email.</p>
-                </div>
-                """.formatted(resetUrl);
-        helper.setText(html, true);
-        helper.setFrom(mailFrom);
-        mailSender.send(message);
-        System.out.println("✅ Password reset email sent successfully to: " + toEmail);
     }
 }

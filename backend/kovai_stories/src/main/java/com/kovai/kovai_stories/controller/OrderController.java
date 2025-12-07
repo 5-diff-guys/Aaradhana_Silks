@@ -6,7 +6,7 @@ import com.kovai.kovai_stories.model.Product;
 import com.kovai.kovai_stories.repository.OrderRepository;
 import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.repository.UserRepository;
-import com.kovai.kovai_stories.service.EmailService;
+import com.kovai.kovai_stories.service.SendGridEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,7 +35,7 @@ public class OrderController {
     private ProductRepository productRepository;
 
     @Autowired
-    private EmailService emailService;
+    private SendGridEmailService emailService;
 
     // Get orders for a specific user
     @GetMapping("/user/{userId}")
