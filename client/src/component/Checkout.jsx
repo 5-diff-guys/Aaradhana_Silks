@@ -127,12 +127,12 @@ const Checkout = () => {
                 customerPhone: orderData.shippingAddress.phone,
                 shippingAddress: `{fullName=${orderData.shippingAddress.fullName}, email=${orderData.shippingAddress.email}, phone=${orderData.shippingAddress.phone}, address=${orderData.shippingAddress.address}, city=${orderData.shippingAddress.city}, state=${orderData.shippingAddress.state}, pincode=${orderData.shippingAddress.pincode}, landmark=${orderData.shippingAddress.landmark}}`,
                 paymentMethod: 'COD',
-                totalAmount: (selectedItem.price * selectedItem.quantity) + 50,
+                totalAmount: ((selectedItem.discountedPrice && selectedItem.discountedPrice < selectedItem.price ? selectedItem.discountedPrice : selectedItem.price) * selectedItem.quantity) + 50,
                 orderItems: [{ // ✅ CRITICAL - Ensure this is sent correctly
                     productId: selectedItem.id,
                     productName: selectedItem.name || selectedItem.title,
                     quantity: selectedItem.quantity || 1,
-                    price: selectedItem.price,
+                    price: selectedItem.discountedPrice && selectedItem.discountedPrice < selectedItem.price ? selectedItem.discountedPrice : selectedItem.price,
                     selectedSize: selectedItem.selectedSize || 'S',
                     selectedColor: selectedItem.selectedColor || ''
                 }]

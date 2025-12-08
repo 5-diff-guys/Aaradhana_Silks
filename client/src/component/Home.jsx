@@ -15,6 +15,7 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [categories, setCategories] = useState([]);
+  const [displayCount, setDisplayCount] = useState(15);
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
@@ -88,6 +89,10 @@ const Home = () => {
   const handleViewDetails = (productId) => {
     // Anyone can view product details
     navigate(`/product/${productId}`);
+  };
+
+  const handleLoadMore = () => {
+    setDisplayCount(prev => prev + 15);
   };
 
   if (loading) return <div className="loader-container"><div className="loader"></div></div>;
@@ -179,51 +184,63 @@ const Home = () => {
               </button>
             </div>
           ) : (
-            <div className="product-grid">
-              {products.map((product) => {
-                // Handle different image formats
-                let imageSrc;
-                if (Array.isArray(product.images) && product.images.length > 0) {
-                  imageSrc = product.images[0]; // New format
-                } else if (product.images?.front) {
-                  imageSrc = product.images.front; // Old format
-                } else {
-                  imageSrc = "https://via.placeholder.com/300x300?text=No+Image";
-                }
-                return (
-                  <div key={product.id} className="product-card">
-                    <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>
-                      <img src={imageSrc} alt={product.name} className="product-image" loading="lazy" />
-                      <div className="image-overlay">
-                        <span>View Details</span>
-                      </div>
-                    </div>
-                    <div className="product-info">
-                      <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
-                      <p className="product-brand">{product.brand}</p>
-                      {/* <p className="product-category">Category: {product.category}</p> */}
-
-
-                      <div className="product-bottom">
-                        <div className="product-price-section">
-                          <span className="original-price">₹{product.price}</span>
-                          <span className="discounted-price">₹{product.discountedPrice}</span>
-                        </div>
-                        <div className="discount-badges-wrapper">
-                          <span className="discount-badge">{product.discountPercentage}%</span>
-                          <span className="off-badge">OFF</span>
-                        </div>
-                        <div className="product-card-actions">
-                          <button className="buy-btn" onClick={() => handleBuyNow(product)}>
-                            BUY
-                          </button>
+            <>
+              <div className="product-grid">
+                {products.slice(0, displayCount).map((product) => {
+                  // Handle different image formats
+                  let imageSrc;
+                  if (Array.isArray(product.images) && product.images.length > 0) {
+                    imageSrc = product.images[0]; // New format
+                  } else if (product.images?.front) {
+                    imageSrc = product.images.front; // Old format
+                  } else {
+                    imageSrc = "https://via.placeholder.com/300x300?text=No+Image";
+                  }
+                  return (
+                    <div key={product.id} className="product-card">
+                      <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>
+                        <img src={imageSrc} alt={product.name} className="product-image" loading="lazy" />
+                        <div className="image-overlay">
+                          <span>View Details</span>
                         </div>
                       </div>
+                      <div className="product-info">
+                        <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
+                        <p className="product-brand">{product.brand}</p>
+                        {/* <p className="product-category">Category: {product.category}</p> */}
+
+
+                        <div className="product-bottom">
+                          <div className="product-price-section">
+                            <span className="original-price">₹{product.price}</span>
+                            <span className="discounted-price">₹{product.discountedPrice}</span>
+                          </div>
+                          <div className="discount-badges-wrapper">
+                            <span className="discount-badge">{product.discountPercentage}%</span>
+                            <span className="off-badge">OFF</span>
+                          </div>
+                          <div className="product-card-actions">
+                            <button className="buy-btn" onClick={() => handleBuyNow(product)}>
+                              BUY
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+              {displayCount < products.length && (
+                <div className="load-more-container">
+                  <p className="showing-count">
+                    Showing {displayCount} of {products.length} products
+                  </p>
+                  <button className="load-more-btn" onClick={handleLoadMore}>
+                    Load More Products
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -231,5 +248,4 @@ const Home = () => {
     </>
   );
 };
-
 export default Home;

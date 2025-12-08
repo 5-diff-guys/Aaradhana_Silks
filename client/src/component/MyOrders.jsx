@@ -16,21 +16,21 @@ const MyOrders = () => {
 
     useEffect(() => {
         fetchUserOrders();
-        
+
         // ✅ ADD: Listen for order status updates
         const handleOrderUpdate = (event) => {
             const { orderId, newStatus } = event.detail;
-            setOrders(prevOrders => 
-                prevOrders.map(order => 
-                    order.id === orderId 
+            setOrders(prevOrders =>
+                prevOrders.map(order =>
+                    order.id === orderId
                         ? { ...order, status: newStatus, updatedAt: new Date().toISOString() }
                         : order
                 )
             );
         };
-        
+
         window.addEventListener('orderStatusUpdated', handleOrderUpdate);
-        
+
         return () => {
             window.removeEventListener('orderStatusUpdated', handleOrderUpdate);
         };
@@ -55,9 +55,9 @@ const MyOrders = () => {
         try {
             const token = localStorage.getItem('token');
             const user = JSON.parse(localStorage.getItem('user'));
-            
+
             console.log('Fetching orders for user:', user?.id);
-            
+
             if (!user || !user.id) {
                 console.error('User not found');
                 setLoading(false);
@@ -132,7 +132,7 @@ const MyOrders = () => {
     const getItemsCount = (order) => {
         const items = order.items || order.orderItems || [];
         const count = items.length;
-        
+
         if (count === 0) {
             return 'No items';
         } else if (count === 1) {
@@ -143,19 +143,26 @@ const MyOrders = () => {
     };
 
     const getOrderTotal = (order) => {
-        // If order has items, calculate total using discount logic
+        // Debug: log what we're getting
+        console.log(`Order ${order.id}: total=${order.total}, totalAmount=${order.totalAmount}`);
+
+        // Use totalAmount (BigDecimal) which is set correctly in backend
+        if (order.totalAmount) {
+            return order.totalAmount;
+        }
+
+        // Fallback to total (double)
+        if (order.total) {
+            return order.total;
+        }
+
+        // Last resort: calculate from items
         const items = order.items || order.orderItems || [];
         if (items.length > 0) {
-            return items.reduce((sum, item) => {
-                const displayPrice =
-                    item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
-                        ? item.discountedPrice
-                        : item.price;
-                return sum + displayPrice * (item.quantity || 1);
-            }, 0);
+            return items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
         }
-        // Fallback to order.total or order.totalAmount
-        return order.total || order.totalAmount || 0;
+
+        return 0;
     };
 
     // ✅ ADD: Check if automation is active for order
@@ -234,7 +241,7 @@ const MyOrders = () => {
             {/* ✅ UPDATED: Header */}
             <div className="orders-header">
                 <h1>My Orders</h1>
-                <button 
+                <button
                     className="continue-shopping-btn"
                     onClick={() => navigate('/home')} // ✅ FIXED: Navigate to home route
                 >
@@ -249,7 +256,7 @@ const MyOrders = () => {
                         <div className="no-orders-icon">📦</div>
                         <h3>No orders found</h3>
                         <p>You haven't placed any orders yet.</p>
-                        <button 
+                        <button
                             className="start-shopping-btn"
                             onClick={() => navigate('/')} // ✅ FIXED: Navigate to home route
                         >
@@ -260,14 +267,14 @@ const MyOrders = () => {
                     orders.map((order) => {
                         const orderStatus = getOrderStatus(order.status);
                         const automationActive = isAutomationActive(order.id);
-                        
+
                         return (
                             <div key={order.id} className="order-card-summary">
                                 {/* ✅ UPDATED: Order Header with automation indicator */}
                                 <div className="order-summary-header">
                                     <div className="order-header-left">
                                         <h3 className="order-id-blue">Order #{order.id}</h3>
-                                        
+
                                     </div>
                                     <span className="order-date-gray">{formatDate(order.createdAt)}</span>
                                 </div>
@@ -279,7 +286,7 @@ const MyOrders = () => {
 
                                 {/* ✅ UPDATED: Dynamic Status Badges */}
                                 <div className="status-badges-row">
-                                    <span 
+                                    <span
                                         className="order-status-badge"
                                         style={{
                                             backgroundColor: orderStatus.bgColor,
@@ -314,13 +321,13 @@ const MyOrders = () => {
 
                                 {/* ✅ UPDATED: Action Buttons with better styling */}
                                 <div className="order-actions">
-                                    <button 
+                                    <button
                                         onClick={() => navigate(`/order/${order.id}`)}
                                         className="view-details-btn"
                                     >
                                         VIEW DETAILS
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => navigate(`/track/${order.id}`)}
                                         className="track-order-btn"
                                     >
@@ -328,7 +335,7 @@ const MyOrders = () => {
                                     </button>
                                     {/* ✅ ADD: Cancel Order button */}
                                     {canCancelOrder(order.status) && (
-                                        <button 
+                                        <button
                                             className="cancel-order-btn"
                                             onClick={() => openCancelModal(order)}
                                             disabled={cancellingOrderId === order.id}
@@ -368,12 +375,12 @@ const MyOrders = () => {
                         <div className="modal-body">
                             <p>Are you sure you want to cancel this order?</p>
                             <p className="order-id-display">Order ID: #{selectedOrder?.id.substring(0, 8)}</p>
-                            
+
                             <div className="cancellation-reason-section">
                                 <label htmlFor="cancellation-reason">
                                     Reason for Cancellation <span className="required">*</span>
                                 </label>
-                                <select 
+                                <select
                                     id="cancellation-reason"
                                     value={cancellationReason}
                                     onChange={(e) => setCancellationReason(e.target.value)}
@@ -387,7 +394,7 @@ const MyOrders = () => {
                                     <option value="Want to change shipping address">Want to change shipping address</option>
                                     <option value="Other">Other</option>
                                 </select>
-                                
+
                                 {cancellationReason === 'Other' && (
                                     <textarea
                                         placeholder="Please specify your reason..."
@@ -398,14 +405,14 @@ const MyOrders = () => {
                             </div>
 
                             <div className="modal-actions">
-                                <button 
-                                    className="modal-cancel-btn" 
+                                <button
+                                    className="modal-cancel-btn"
                                     onClick={closeCancelModal}
                                 >
                                     Keep Order
                                 </button>
-                                <button 
-                                    className="modal-confirm-btn" 
+                                <button
+                                    className="modal-confirm-btn"
                                     onClick={handleCancelOrder}
                                     disabled={!cancellationReason || cancellingOrderId === selectedOrder?.id}
                                 >
