@@ -185,3 +185,45 @@
     font-size: 12px;
   }
 }
+
+
+/* Wordmark logo: Kovai [o] Stories */
+.nav-logo-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+}
+
+.nav-logo-text .kv,
+.nav-logo-text .st {
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Animated colored dot 'o' */
+.nav-logo-text .logo-o {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #84cc16; /* lime */
+  box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.25);
+  animation: logoPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%   { background: #84cc16; box-shadow: 0 0 0 3px rgba(132,204,22,0.25); }
+  50%  { background: #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,0.25); }
+  100% { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.25); }
+}
+
+/* Optional: slightly smaller on mobile */
+@media (max-width: 768px) {
+  .nav-logo-text .kv,
+  .nav-logo-text .st { font-size: 18px; }
+  .nav-logo-text .logo-o { width: 12px; height: 12px; }
+}

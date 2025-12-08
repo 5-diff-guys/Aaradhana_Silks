@@ -1,5 +1,6 @@
 import Authpage from "./component/Auth"; 
 import Home from "./component/Home";
+import Landing from "./component/Landing";
 import Cart from "./component/Cart";
 import WhatsAppCart from "./component/WhatsAppCart";
 import ProductDetail from "./component/ProductDetail";
@@ -48,7 +49,7 @@ function App() {
     <CartProvider>
       <Routes>
         {/* ✅ CHANGED: Home is now the default route */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Landing />} />
         <Route path="/home" element={<Home />} />
         
         {/* ✅ PUBLIC ROUTES - Anyone can view */}

@@ -5,6 +5,7 @@ import "../styles/auth.css";
 import API_BASE_URL from '../config/api';
 import { FiEye, FiEyeOff, FiUser, FiMail, FiLock, FiArrowLeft } from 'react-icons/fi';
 import GoogleLoginButton from './GoogleLoginButton';
+import FullScreenLoader from './FullScreenLoader';
 
 function AuthPage() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -201,9 +202,12 @@ function AuthPage() {
 
   const handleGoogleSuccess = async (user, token) => {
     try {
+      setIsLoading(true);
       await handleAuthSuccess(user, token);
     } catch (e) {
       console.error('Post Google login handling failed', e);
+    } finally {
+      setIsLoading(false);
     }
   };
   
@@ -419,6 +423,7 @@ function AuthPage() {
 
   return (
     <div className="auth-container">
+      {isLoading && <FullScreenLoader />}
       <div className="auth-grid">
         <div className="auth-illustration">
           <div className="illustration-content">
@@ -522,13 +527,6 @@ function AuthPage() {
               <div className="social-btn" style={{ background: 'transparent' }}>
                 <GoogleLoginButton onAuth={handleGoogleSuccess} />
               </div>
-              
-              <button type="button" className="social-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24">
-                  <path fill="currentColor" d="M22 12.07c0-5.52-4.48-10-10-10s-10 4.48-10 10c0 4.54 3.02 8.4 7.2 9.7.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.3-3.4-1.3-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.7 1 .8-.2 1.6-.3 2.4-.3s1.6.1 2.4.3c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.6 4.9.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5 4.18-1.3 7.2-5.16 7.2-9.7z"/>
-                </svg>
-                GitHub
-              </button>
             </div>
             
             <p className="terms-text">

@@ -61,7 +61,7 @@ a {
   color: #667eea;
   text-decoration: none;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: none;         /* disable animations to prevent shifting */
 }
 
 a:hover {
@@ -170,6 +170,7 @@ form {
   width: 100%;
   margin-bottom: 1.25rem;
   text-align: left;
+  min-height: 92px; /* Locks vertical space even if error appears */
 }
 
 label {
@@ -188,37 +189,53 @@ input {
   border-radius: 8px;
   background-color: #f8fafc;
   color: #1e293b;
-  transition: all 0.2s ease;
+  transition: none;
+  height: 46px;            /* fixed height to keep icon centered */
+  line-height: 1.2;        /* use natural line-height for text */
   -webkit-appearance: none;
+  appearance: none;        /* standard property for compatibility */
+}
+/* Lock box size so inputs NEVER shift */
+input,
+input.error {
+  box-sizing: border-box;
+  border-width: 1px;
 }
 
 /* Input with icon container */
 .input-with-icon {
   position: relative;
   width: 100%;
+  min-height: 46px;        /* prevent height shifts when errors show */
 }
 
 .input-icon {
   position: absolute;
   left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  margin-block: auto;       /* center vertically regardless of line-height */
+  transform: translateY(1px); /* tiny optical nudge */
   color: #94a3b8;
   font-size: 18px;
   pointer-events: none;
+  display: flex;
+  align-items: center;
 }
 
 /* Adjust input padding when there's an icon */
 .input-with-icon input {
   padding-left: 40px !important; /* Force override any other styles */
   text-indent: 10px; /* Additional text indentation */
+  padding-right: 48px !important; /* keep space for the eye toggle */
+  transition: none !important;   /* no animation on state changes */
 }
 
 /* Ensure no other styles are overriding this */
 .form-group input[type="text"],
 .form-group input[type="email"],
 .form-group input[type="password"] {
-  padding-left: 40px !important;
+  /* intentionally empty to avoid conflicting padding overrides */
 }
 
 /* Password toggle button */
@@ -255,12 +272,13 @@ input {
 .password-input-container input,
 input[type="password"] {
   padding-right: 48px; /* space for the eye toggle */
+  height: 46px;        /* keep same height as other inputs */
 }
 
 input:focus {
   outline: none;
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.3);
+  border-color: #93c5fd;     /* color only, no glow */
+  box-shadow: none;          /* avoid layout jiggle */
   background-color: white;
 }
 
@@ -701,33 +719,44 @@ input::placeholder {
 
 /* Form Validation */
 .error-message {
-  color: #ef4444;
-  font-size: 0.75rem;
-  margin: 0.1rem 0 0.25rem 0;
+  color: #b91c1c;
+  font-size: 0.8rem;
+  margin: 4px 0 0 2px;
   line-height: 1.1;
   font-weight: 500;
-  display: inline-block;
-  padding: 0.5rem 0.5rem;
-  background-color: rgba(239, 68, 68, 0.05);
-  border-radius: 3px;
+  display: block;          /* sit under the input */
+  padding: 0;              /* no big red boxes */
+  background: transparent; 
+}
+
+/* ensure field-level error is tight */
+.form-group .error-message {
+  margin: 4px 0 0 2px;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
 }
 
 /* Specific style for auth error messages */
 .error-message[style*="text-align: center"] {
-  margin: 0.25rem 0 0.5rem;
-  padding: 0.5rem 0.5rem;
+  margin: 0.5rem auto 0.75rem;
+  padding: 0.35rem 0.6rem;
   display: inline-block;
   width: auto;
+  color: #7f1d1d;
+  background: #fdecec;        /* subtle pill */
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
 }
 
 input.error {
   border-color: #fca5a5 !important;
   background-color: #fef2f2;
-  box-shadow: 0 0 0 1px #fca5a5;
+  box-shadow: none;          /* keep same box model */
 }
 
 input.error:focus {
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  box-shadow: none;          /* no focus glow on error */
 }
 
 /* Success Message */
@@ -753,10 +782,18 @@ input.error:focus {
   top: 0 !important;
   bottom: 0 !important;
   margin-block: auto !important;
-  transform: none !important;
+  transform: translateY(1px) !important; /* match left icon nudge */
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* Disable animations that might cause layout shifts */
+input,
+input.error,
+.form-group,
+.error-message {
+  transition: none !important;
+  animation: none !important;
 }
 
 .modal { background: #ffffff; }

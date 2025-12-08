@@ -40,7 +40,11 @@ function Navbar() {
     <nav className="navbar">
       {/* LEFT */}
       <div className="nav-left">
-        <div className="nav-logo">KS</div>
+        <Link to="/" className="nav-logo-text" aria-label="Kovai Stories Home">
+          <span className="kv">Kovai</span>
+          <span className="logo-o" aria-hidden="true" />
+          <span className="st">Stories</span>
+        </Link>
       </div>
 
       {/* RIGHT (Desktop) */}
