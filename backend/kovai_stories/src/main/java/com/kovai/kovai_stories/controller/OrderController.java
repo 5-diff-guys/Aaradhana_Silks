@@ -8,6 +8,7 @@ import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.repository.UserRepository;
 import com.kovai.kovai_stories.service.SendGridEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +37,9 @@ public class OrderController {
 
     @Autowired
     private SendGridEmailService emailService;
+
+    @Value("${admin.email}")
+    private String adminEmail;
 
     // Get orders for a specific user
     @GetMapping("/user/{userId}")
@@ -124,6 +128,14 @@ public class OrderController {
                 System.out.println("✅ Order confirmation email sent to: " + customerEmail);
             } catch (Exception e) {
                 System.err.println("⚠️ Failed to send email: " + e.getMessage());
+            }
+
+            // ✅ Send admin notification
+            try {
+                emailService.sendNewOrderNotificationToAdmin(savedOrder, adminEmail);
+                System.out.println("✅ Admin notification sent for order: " + savedOrder.getId());
+            } catch (Exception e) {
+                System.err.println("⚠️ Failed to send admin notification: " + e.getMessage());
             }
 
             return ResponseEntity.ok(Map.of(

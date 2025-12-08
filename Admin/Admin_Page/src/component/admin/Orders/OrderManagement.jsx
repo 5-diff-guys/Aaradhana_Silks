@@ -103,7 +103,7 @@ const OrderManagement = () => {
                   </span>
                 </td>
                 <td>
-                  {order.paymentMethod?.toUpperCase() === 'COD' ? (
+                  {order.paymentStatus?.toUpperCase() !== 'COMPLETED' ? (
                     <select
                       value={order.paymentStatus || 'PENDING'}
                       onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
@@ -115,7 +115,7 @@ const OrderManagement = () => {
                     </select>
                   ) : (
                     <span className={`status-badge ${order.paymentStatus?.toLowerCase()}`}>
-                      {order.paymentStatus || 'COMPLETED'}
+                      {order.paymentStatus}
                     </span>
                   )}
                 </td>

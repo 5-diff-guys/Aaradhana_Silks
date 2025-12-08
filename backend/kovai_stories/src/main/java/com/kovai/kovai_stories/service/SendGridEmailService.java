@@ -322,4 +322,116 @@ public class SendGridEmailService {
             return null;
         }
     }
+
+    // ✅ NEW: Send notification to admin when new order is placed
+    public void sendNewOrderNotificationToAdmin(Order order, String adminEmail) {
+        if (sendGridApiKey == null || sendGridApiKey.trim().isEmpty()) {
+            System.err.println("⚠️ SendGrid API key not configured. Skipping admin notification.");
+            return;
+        }
+
+        try {
+            Email from = new Email(fromEmail, fromName);
+            Email to = new Email(adminEmail);
+            String subject = "🔔 New Order Received - #" + order.getId();
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
+            String formattedDate = order.getCreatedAt().format(formatter);
+
+            String htmlContent = String.format(
+                    """
+                            <!DOCTYPE html>
+                            <html>
+                            <head>
+                                <meta charset="UTF-8">
+                                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                <style>
+                                    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f4f4f4; }
+                                    .container { max-width: 600px; margin: 20px auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+                                    .header { background: linear-gradient(135deg, #f59e0b 0%%, #ef4444 100%%); color: white; padding: 30px; text-align: center; }
+                                    .header h1 { margin: 0; font-size: 28px; }
+                                    .content { padding: 30px; }
+                                    .alert-badge { display: inline-block; background: #ef4444; color: white; padding: 10px 20px; border-radius: 25px; font-weight: bold; margin: 20px 0; }
+                                    .order-details { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                                    .order-details p { margin: 10px 0; }
+                                    .order-details strong { color: #ef4444; }
+                                    .customer-info { background: #fff7ed; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #f59e0b; }
+                                    .cta-button { display: inline-block; background: #ef4444; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; font-weight: bold; }
+                                    .footer { background: #f8f9fa; padding: 20px; text-align: center; color: #666; font-size: 14px; }
+                                </style>
+                            </head>
+                            <body>
+                                <div class="container">
+                                    <div class="header">
+                                        <h1>🔔 New Order Alert!</h1>
+                                        <p>Admin Notification</p>
+                                    </div>
+                                    <div class="content">
+                                        <h2>Hello Admin! 👋</h2>
+                                        <p>A new order has been placed on Kovai Stories.</p>
+                                        <div style="text-align: center;">
+                                            <span class="alert-badge">NEW ORDER</span>
+                                        </div>
+                                        <div class="order-details">
+                                            <h3>Order Information</h3>
+                                            <p><strong>Order ID:</strong> #%s</p>
+                                            <p><strong>Order Date:</strong> %s</p>
+                                            <p><strong>Total Amount:</strong> ₹%.2f</p>
+                                            <p><strong>Payment Method:</strong> %s</p>
+                                            <p><strong>Payment Status:</strong> %s</p>
+                                        </div>
+                                        <div class="customer-info">
+                                            <h3>Customer Details</h3>
+                                            <p><strong>Name:</strong> %s</p>
+                                            <p><strong>Email:</strong> %s</p>
+                                            <p><strong>Phone:</strong> %s</p>
+                                            <p><strong>Shipping Address:</strong><br>%s</p>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <a href="%s/admin/orders" class="cta-button">View Order in Admin Panel 📋</a>
+                                        </div>
+                                        <p style="margin-top: 30px; color: #666;">
+                                            <small>Please process this order as soon as possible.</small>
+                                        </p>
+                                    </div>
+                                    <div class="footer">
+                                        <p>Kovai Stories Admin Panel</p>
+                                        <p>© 2024 Kovai Stories. All rights reserved.</p>
+                                    </div>
+                                </div>
+                            </body>
+                            </html>
+                            """,
+                    order.getId(),
+                    formattedDate,
+                    order.getTotal(),
+                    order.getPaymentMethod() != null ? order.getPaymentMethod() : "N/A",
+                    order.getPaymentStatus() != null ? order.getPaymentStatus() : "PENDING",
+                    order.getCustomerName(),
+                    order.getCustomerEmail(),
+                    order.getCustomerPhone() != null ? order.getCustomerPhone() : "N/A",
+                    formatShippingAddress(order.getShippingAddress()),
+                    appUrl);
+
+            Content content = new Content("text/html", htmlContent);
+            Mail mail = new Mail(from, subject, to, content);
+
+            SendGrid sg = new SendGrid(sendGridApiKey);
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = sg.api(request);
+
+            if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
+                System.out.println("✅ Admin notification sent successfully to: " + adminEmail);
+            } else {
+                System.err.println("⚠️ Failed to send admin notification. Status: " + response.getStatusCode());
+            }
+        } catch (IOException e) {
+            System.err.println("⚠️ Failed to send admin notification: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 }

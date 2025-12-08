@@ -33,10 +33,10 @@ const Home = () => {
         const data = await response.json();
         setProducts(data);
         setAllProducts(data);
-        
+
         const uniqueCategories = [...new Set(data.map(p => p.category).filter(Boolean))];
         setCategories(uniqueCategories);
-        
+
       } catch (err) {
         setError(err.message);
       } finally {
@@ -97,14 +97,14 @@ const Home = () => {
     <>
       <Navbar />
       <div className="home">
-        
+
         {/* ✅ KEEP YOUR EXISTING PURPLE SEARCH SECTION - NO CHANGES */}
         <div className="home-search-section">
           <div className="search-header">
             <h1>Discover Amazing Products</h1>
             <p>Find exactly what you're looking for</p>
           </div>
-          
+
           <div className="quick-search-container">
             <div className="search-input-wrapper">
               <input
@@ -115,9 +115,9 @@ const Home = () => {
                 className="quick-search-input"
                 onKeyPress={(e) => e.key === 'Enter' && handleAdvancedSearch()}
               />
-              
+
             </div>
-            
+
             <div className="quick-filters">
               <select
                 value={selectedCategory}
@@ -141,7 +141,7 @@ const Home = () => {
                 {selectedCategory !== 'all' && <> in <strong>{selectedCategory}</strong></>}
               </p>
               {(searchQuery || selectedCategory !== 'all') && (
-                <button 
+                <button
                   className="clear-search-btn"
                   onClick={() => {
                     setSearchQuery('');
@@ -157,18 +157,18 @@ const Home = () => {
 
         {/* ✅ ADD CAROUSEL ONLY HERE - AFTER SEARCH SECTION */}
         <TrendingCarousel products={allProducts} />
-        
+
         {/* ✅ KEEP YOUR EXISTING MAIN CONTENT - NO CHANGES */}
         <div className="main-content">
           <div className="section-title">
             <h2>All Products</h2>
           </div>
-          
+
           {products.length === 0 && !loading ? (
             <div className="no-products-message">
               <h3>No products found</h3>
               <p>Try different keywords or browse all categories</p>
-              <button 
+              <button
                 className="browse-all-btn"
                 onClick={() => {
                   setSearchQuery('');
@@ -202,8 +202,8 @@ const Home = () => {
                       <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
                       <p className="product-brand">{product.brand}</p>
                       {/* <p className="product-category">Category: {product.category}</p> */}
-                    
-                      
+
+
                       <div className="product-bottom">
                         <div className="product-price-section">
                           <span className="original-price">₹{product.price}</span>
@@ -226,7 +226,7 @@ const Home = () => {
             </div>
           )}
         </div>
-        
+
       </div>
     </>
   );

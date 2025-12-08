@@ -99,13 +99,16 @@ const Checkout = () => {
         setError('');
     };
 
+    const [showOnlinePaymentModal, setShowOnlinePaymentModal] = useState(false);
+
     const handlePaymentSelection = (paymentMethod) => {
         setShowPaymentDropdown(false);
 
         if (paymentMethod === 'cod') {
             handleCashOnDelivery();
         } else if (paymentMethod === 'online') {
-            handleOnlinePayment();
+            // Show "coming soon" modal instead of processing
+            setShowOnlinePaymentModal(true);
         }
     };
 
@@ -372,15 +375,15 @@ const Checkout = () => {
                     <div className="order-summary">
                         <h2>Order Summary</h2>
                         <div className="order-item">
-                            <img 
-                            src={
-                                selectedItem.imageUrl || 
-                                (Array.isArray(selectedItem.images) && selectedItem.images.length > 0 
-                                ? selectedItem.images[0] 
-                                : selectedItem.images?.front) || 
-                                "https://via.placeholder.com/80x80"
-                            } 
-                            alt={selectedItem.name} 
+                            <img
+                                src={
+                                    selectedItem.imageUrl ||
+                                    (Array.isArray(selectedItem.images) && selectedItem.images.length > 0
+                                        ? selectedItem.images[0]
+                                        : selectedItem.images?.front) ||
+                                    "https://via.placeholder.com/80x80"
+                                }
+                                alt={selectedItem.name}
                             />
                             <div className="item-details">
                                 <h4>{selectedItem.name}</h4>
@@ -562,6 +565,65 @@ const Checkout = () => {
                         className="dropdown-overlay"
                         onClick={() => setShowPaymentDropdown(false)}
                     ></div>
+                )}
+
+                {/* Online Payment Coming Soon Modal */}
+                {showOnlinePaymentModal && (
+                    <div className="modal-overlay" onClick={() => setShowOnlinePaymentModal(false)}>
+                        <div className="online-payment-modal" onClick={(e) => e.stopPropagation()}>
+                            <button className="modal-close" onClick={() => setShowOnlinePaymentModal(false)}>
+                                ✕
+                            </button>
+
+                            <div className="modal-icon">
+                                🚀
+                            </div>
+
+                            <h2>Online Payment Coming Soon!</h2>
+
+                            <p className="modal-description">
+                                We're working hard to bring you secure online payment options.
+                                In the meantime, enjoy hassle-free shopping with our flexible payment methods!
+                            </p>
+
+                            <div className="payment-benefits">
+                                <div className="benefit-card">
+                                    <div className="benefit-icon">💵</div>
+                                    <h3>Cash on Delivery</h3>
+                                    <p>Pay when you receive your order</p>
+                                </div>
+
+                                <div className="benefit-card highlight">
+                                    <div className="benefit-icon">📱</div>
+                                    <h3>Digital Payment at Delivery</h3>
+                                    <p>Pay via GPay, PhonePe, Paytm or UPI when your order arrives!</p>
+                                    <div className="payment-icons">
+                                        <span>💳</span>
+                                        <span>📲</span>
+                                        <span>💰</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="modal-actions">
+                                <button
+                                    className="btn-primary-modal"
+                                    onClick={() => {
+                                        setShowOnlinePaymentModal(false);
+                                        handleCashOnDelivery();
+                                    }}
+                                >
+                                    Continue with COD 🎉
+                                </button>
+                                <button
+                                    className="btn-secondary-modal"
+                                    onClick={() => setShowOnlinePaymentModal(false)}
+                                >
+                                    Go Back
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 )}
 
                 {/* ✅ Add Order Confirmation Modal */}
