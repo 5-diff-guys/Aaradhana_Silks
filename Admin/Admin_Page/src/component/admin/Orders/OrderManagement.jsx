@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { orderService } from "../../../../../services/orderService";// ✅ FIXED - Changed from default import to named import
+import { orderService } from "../../../../../services/orderService";
 import '../../../styles/OrderManagement.css';
+import '../../../styles/StatusDropdowns.css';
 
 const OrderManagement = () => {
   const [orders, setOrders] = useState([]);
@@ -11,7 +12,6 @@ const OrderManagement = () => {
     fetchOrders();
   }, []);
 
-  // Fetch orders from the server
   const fetchOrders = async () => {
     try {
       setLoading(true);
@@ -26,18 +26,14 @@ const OrderManagement = () => {
     }
   };
 
-  // Add payment status change handler
   const handlePaymentStatusChange = async (orderId, newPaymentStatus) => {
     try {
       await orderService.updatePaymentStatus(orderId, newPaymentStatus);
-
-      // Update local state
       setOrders(
         orders.map((order) =>
           order.id === orderId ? { ...order, paymentStatus: newPaymentStatus } : order
         )
       );
-
       alert('Payment status updated successfully!');
     } catch (error) {
       console.error('Error updating payment status:', error);
@@ -45,7 +41,22 @@ const OrderManagement = () => {
     }
   };
 
-  // Enhanced order table rendering
+  const handleOrderStatusChange = async (orderId, newStatus) => {
+    try {
+      console.log(`Updating order ${orderId} to status: ${newStatus}`);
+      await orderService.updateOrderStatus(orderId, newStatus);
+      setOrders(
+        orders.map((order) =>
+          order.id === orderId ? { ...order, status: newStatus } : order
+        )
+      );
+      alert('Order status updated successfully!');
+    } catch (error) {
+      console.error('Error updating order status:', error);
+      alert('Failed to update order status. Please try again.');
+    }
+  };
+
   const renderOrdersTable = () => {
     if (loading) {
       return <div className="loading">Loading orders...</div>;
@@ -77,7 +88,6 @@ const OrderManagement = () => {
               <th>Payment Status</th>
               <th>Order Status</th>
               <th>Date</th>
-              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -93,7 +103,7 @@ const OrderManagement = () => {
                   </span>
                 </td>
                 <td>
-                  {order.paymentMethod === 'COD' ? (
+                  {order.paymentStatus?.toUpperCase() !== 'COMPLETED' ? (
                     <select
                       value={order.paymentStatus || 'PENDING'}
                       onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
@@ -105,26 +115,27 @@ const OrderManagement = () => {
                     </select>
                   ) : (
                     <span className={`status-badge ${order.paymentStatus?.toLowerCase()}`}>
-                      {order.paymentStatus || 'COMPLETED'}
+                      {order.paymentStatus}
                     </span>
                   )}
                 </td>
                 <td>
-                  <span className={`status-badge ${order.status?.toLowerCase()}`}>
-                    {order.status || order.orderStatus || 'PENDING'}
-                  </span>
+                  <select
+                    value={order.status || 'CONFIRMED'}
+                    onChange={(e) => handleOrderStatusChange(order.id, e.target.value)}
+                    className="order-status-select"
+                    disabled={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
+                  >
+                    <option value="PENDING"> Pending</option>
+                    <option value="CONFIRMED"> Confirmed</option>
+                    <option value="PROCESSING">Processing</option>
+                    <option value="SHIPPED"> Shipped</option>
+                    <option value="OUT_FOR_DELIVERY"> Out for Delivery</option>
+                    <option value="DELIVERED"> Delivered</option>
+                    <option value="CANCELLED"> Cancelled</option>
+                  </select>
                 </td>
                 <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : 'N/A'}</td>
-                <td>
-                  <div className="action-buttons">
-                    <button className="btn-view" title="View Details">
-                      👁️
-                    </button>
-                    <button className="btn-complete" title="Mark Complete">
-                      ✅
-                    </button>
-                  </div>
-                </td>
               </tr>
             ))}
           </tbody>
@@ -136,10 +147,13 @@ const OrderManagement = () => {
   return (
     <div className="order-management-container">
       <div className="page-header">
-        <h2 className="page-title">Order Management</h2>
+        <h2 className="page-title">📦 Order Management</h2>
         <button onClick={fetchOrders} className="btn btn-secondary">
-          Refresh Orders
+          🔄 Refresh Orders
         </button>
+      </div>
+      <div className="email-notice">
+        ✉️ <strong>Email notifications enabled!</strong> Customers will be notified when you update order status.
       </div>
       {renderOrdersTable()}
     </div>

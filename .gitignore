@@ -1,0 +1,17 @@
+client/node_modules/
+Admin_Page/node_modules/
+node_modules/
+backend/kovai_stories/target/
+backend/kovai_stories/.idea/
+Admin/node_modules/
+
+# Default ignored files
+/shelf/
+/workspace.xml
+# Environment-dependent path to Maven home directory
+/mavenHomeManager.xml
+.idea/
+Admin/.vscode/
+.vcs.xml
+.modules.xml
+.misc.xml

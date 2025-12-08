@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Package } from 'lucide-react';
 import UserOrderHistory from './UserOrderHistory';
 import '../../../styles/UserManagement.css';
+import ADMIN_API_BASE_URL from '../../../config/api';
 
 const UserManagement = () => {
   const [usersWithOrders, setUsersWithOrders] = useState([]);
@@ -20,26 +21,26 @@ const UserManagement = () => {
       const token = localStorage.getItem('adminToken');
       console.log('Token exists:', !!token);
       console.log('Token value:', token);
-      
+
       if (!token) {
         setError('No authentication token found. Please login again.');
         return;
       }
 
       // Test with a simple endpoint first
-      const response = await fetch('http://localhost:8089/api/admin/user-orders/test', {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/user-orders/test`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      
+
       console.log('Auth test response status:', response.status);
-      
+
       if (response.status === 401) {
         setError('Token expired. Please login again.');
         localStorage.removeItem('token');
         window.location.href = '/admin/login';
         return;
       }
-      
+
       if (response.status === 403) {
         setError('Access denied. Admin privileges required.');
         return;
@@ -58,48 +59,48 @@ const UserManagement = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const token = localStorage.getItem('adminToken');
-      
+
       if (!token) {
         setError('No authentication token found');
         return;
       }
 
       console.log('Fetching users order summary...');
-      
-      const response = await fetch('http://localhost:8089/api/admin/user-orders/users-summary', {
+
+      const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/user-orders/users-summary`, {
         method: 'GET',
-        headers: { 
+        headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
-      
+
       console.log('Response status:', response.status);
       console.log('Response headers:', response.headers);
-      
+
       if (response.status === 401) {
         setError('Session expired. Please login again.');
         localStorage.removeItem('token');
         window.location.href = '/admin/login';
         return;
       }
-      
+
       if (response.status === 403) {
         setError('Access denied. You need admin privileges to view this data.');
         return;
       }
-      
+
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`Server error: ${response.status} - ${errorText}`);
       }
-      
+
       const data = await response.json();
       console.log('Users order summary data:', data);
       setUsersWithOrders(data);
-      
+
     } catch (error) {
       console.error('Error fetching users order summary:', error);
       setError('Failed to fetch users order summary: ' + error.message);
@@ -169,7 +170,7 @@ const UserManagement = () => {
           <h3>Users with Orders</h3>
           <span className="users-count">{usersWithOrders.length} customers</span>
         </div>
-        
+
         {usersWithOrders.length === 0 ? (
           <div className="no-data">
             <Package size={48} />
@@ -207,7 +208,7 @@ const UserManagement = () => {
                       {user.lastOrderDate ? new Date(user.lastOrderDate).toLocaleDateString() : 'N/A'}
                     </td>
                     <td className="actions-cell">
-                      <button 
+                      <button
                         className="btn btn-primary view-orders-btn"
                         onClick={() => handleViewOrders(user)}
                       >

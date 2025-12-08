@@ -29,7 +29,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> {})
+                .cors(cors -> {
+                })
                 .authorizeHttpRequests(auth -> auth
                         // ✅ Allow specific public endpoints first
                         .requestMatchers("/api/users/login", "/api/users/create").permitAll()
@@ -42,12 +43,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/reviews/**").permitAll() // ✅ ADD THIS LINE
                         .requestMatchers("/api/dashboard/stats").permitAll()
                         // ✅ IMPORTANT - Allow admin endpoints for authenticated admins
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")  // This line is crucial
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN") // This line is crucial
                         // ✅ Allow admin to get all users
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                        .requestMatchers(
+                                "/api/users/verify-email",
+                                "/api/users/resend-verification",
+                                "/api/users/forgot-password",
+                                "/api/users/reset-password")
+                        .permitAll()
                         // ⚠️ All other requests require authentication (including cart operations)
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated())
                 // Add JWT filter before UsernamePasswordAuthenticationFilter
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -59,7 +65,8 @@ public class SecurityConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(List.of("https://kovai-stories.web.app","http://localhost:5173"));
+        // Temporarily allow all origins for debugging - CHANGE THIS IN PRODUCTION
+        config.addAllowedOriginPattern("*");
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
 

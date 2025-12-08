@@ -3,11 +3,12 @@ package com.kovai.kovai_stories.controller;
 import com.kovai.kovai_stories.model.Order;
 import com.kovai.kovai_stories.model.OrderItem;
 import com.kovai.kovai_stories.model.Product;
-import com.kovai.kovai_stories.model.User;
 import com.kovai.kovai_stories.repository.OrderRepository;
 import com.kovai.kovai_stories.repository.ProductRepository;
 import com.kovai.kovai_stories.repository.UserRepository;
+import com.kovai.kovai_stories.service.SendGridEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -16,31 +17,36 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/orders")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"})
+@CrossOrigin(origins = { "http://localhost:3000", "http://localhost:5173" })
 public class OrderController {
-    
+
     @Autowired
     private OrderRepository orderRepository;
-    
+
     @Autowired
     private UserRepository userRepository;
-    
+
     @Autowired
     private ProductRepository productRepository;
-    
+
+    @Autowired
+    private SendGridEmailService emailService;
+
+    @Value("${admin.email}")
+    private String adminEmail;
+
     // Get orders for a specific user
     @GetMapping("/user/{userId}")
     public List<Order> getOrdersByUser(@PathVariable String userId) {
         return orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
     }
-    
+
     @PostMapping("/create")
     public ResponseEntity<?> createOrder(@RequestBody Map<String, Object> orderData) {
         try {
@@ -66,9 +72,10 @@ public class OrderController {
                     String selectedColor = extractString(itemData.get("selectedColor"));
 
                     // Validate item data
-                    if (productId != null && !productId.trim().isEmpty() && quantity != null && quantity > 0 && price != null && price > 0) {
+                    if (productId != null && !productId.trim().isEmpty() && quantity != null && quantity > 0
+                            && price != null && price > 0) {
                         OrderItem orderItem = new OrderItem();
-                        orderItem.setId("ITEM_" + System.currentTimeMillis() + "_" + (int)(Math.random() * 1000));
+                        orderItem.setId("ITEM_" + System.currentTimeMillis() + "_" + (int) (Math.random() * 1000));
                         orderItem.setProductId(productId);
                         orderItem.setProductName(productName != null ? productName : "Product " + productId);
                         orderItem.setQuantity(quantity);
@@ -81,14 +88,14 @@ public class OrderController {
                             Optional<Product> productOpt = productRepository.findById(productId);
                             if (productOpt.isPresent()) {
                                 Product product = productOpt.get();
-                                String imageUrl = product.getImageUrl(); // Use the getter method
-                                orderItem.setImage(imageUrl != null ? imageUrl : "https://via.placeholder.com/120"); // Add image to the order item
+                                String imageUrl = product.getImageUrl();
+                                orderItem.setImage(imageUrl != null ? imageUrl : "https://via.placeholder.com/120");
                             } else {
-                                orderItem.setImage("https://via.placeholder.com/120"); // Fallback image
+                                orderItem.setImage("https://via.placeholder.com/120");
                             }
                         } catch (Exception e) {
                             System.err.println("Error fetching product image: " + e.getMessage());
-                            orderItem.setImage("https://via.placeholder.com/120"); // Fallback image
+                            orderItem.setImage("https://via.placeholder.com/120");
                         }
 
                         processedOrderItems.add(orderItem);
@@ -109,43 +116,101 @@ public class OrderController {
             order.setPaymentStatus("PENDING");
             order.setCreatedAt(LocalDateTime.now());
             order.setUpdatedAt(LocalDateTime.now());
+            order.setConfirmedAt(LocalDateTime.now());
             order.setOrderItems(processedOrderItems);
 
             // Save order
             Order savedOrder = orderRepository.save(order);
 
+            // ✅ Send confirmation email
+            try {
+                emailService.sendOrderStatusEmail(savedOrder, "NEW");
+                System.out.println("✅ Order confirmation email sent to: " + customerEmail);
+            } catch (Exception e) {
+                System.err.println("⚠️ Failed to send email: " + e.getMessage());
+            }
+
+            // ✅ Send admin notification
+            try {
+                emailService.sendNewOrderNotificationToAdmin(savedOrder, adminEmail);
+                System.out.println("✅ Admin notification sent for order: " + savedOrder.getId());
+            } catch (Exception e) {
+                System.err.println("⚠️ Failed to send admin notification: " + e.getMessage());
+            }
+
             return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Order placed successfully!",
-                "orderId", savedOrder.getId(),
-                "itemsCount", savedOrder.getOrderItems().size()
-            ));
+                    "success", true,
+                    "message", "Order placed successfully!",
+                    "orderId", savedOrder.getId(),
+                    "itemsCount", savedOrder.getOrderItems().size()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Error placing order: " + e.getMessage()));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "Error placing order: " + e.getMessage()));
         }
     }
-    
+
     @GetMapping("/{orderId}")
     public ResponseEntity<Order> getOrderById(@PathVariable String orderId) {
         try {
             System.out.println("=== GET ORDER DEBUG ===");
             System.out.println("Fetching order with ID: " + orderId);
-            
+
             Optional<Order> orderOpt = orderRepository.findById(orderId);
             if (orderOpt.isPresent()) {
                 Order order = orderOpt.get();
-                
+
                 System.out.println("Found order: " + order.getId());
                 System.out.println("Order items count: " + (order.getItems() != null ? order.getItems().size() : 0));
-                
+
+                // ✅ Fetch product images for each order item
                 if (order.getItems() != null) {
                     for (OrderItem item : order.getItems()) {
                         System.out.println("  Item: " + item.getProductName() + " x" + item.getQuantity());
+                        System.out.println("  Product ID: " + item.getProductId());
+
+                        // Fetch product details to get images
+                        if (item.getProductId() != null) {
+                            try {
+                                Optional<Product> productOpt = productRepository.findById(item.getProductId());
+                                if (productOpt.isPresent()) {
+                                    Product product = productOpt.get();
+
+                                    // Set images from product
+                                    if (product.getImages() != null && !product.getImages().isEmpty()) {
+                                        item.setImages(product.getImages());
+                                        System.out.println("  ✅ Added " + product.getImages().size()
+                                                + " images for product: " + product.getName());
+                                        System.out.println("  First image: " + product.getImages().get(0));
+                                    } else {
+                                        System.out.println("  ⚠️ No images found for product: " + product.getName());
+                                        // Set a placeholder
+                                        item.setImage("https://placehold.co/100x100/png?text=No+Image");
+                                    }
+
+                                    // Also set discount info if available
+                                    if (product.getIsDiscountActive() != null && product.getIsDiscountActive()) {
+                                        item.setIsDiscountActive(true);
+                                        item.setDiscountedPrice(product.getDiscountedPrice());
+                                        item.setDiscountPercentage(product.getDiscountPercentage());
+                                    }
+                                } else {
+                                    System.out.println("  ⚠️ Product not found with ID: " + item.getProductId());
+                                    item.setImage("https://placehold.co/100x100/png?text=No+Image");
+                                }
+                            } catch (Exception e) {
+                                System.err.println("  ⚠️ Error fetching product images: " + e.getMessage());
+                                e.printStackTrace();
+                                item.setImage("https://placehold.co/100x100/png?text=No+Image");
+                            }
+                        } else {
+                            System.out.println("  ⚠️ Item has no product ID");
+                            item.setImage("https://placehold.co/100x100/png?text=No+Image");
+                        }
                     }
                 } else {
                     System.out.println("No items found in order");
                 }
-                
+
                 return ResponseEntity.ok(order);
             } else {
                 System.err.println("Order not found: " + orderId);
@@ -157,88 +222,139 @@ public class OrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-    
-    @PutMapping("/{orderId}/update-payment-status")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updatePaymentStatus(
-        @PathVariable String orderId,
-        @RequestBody Map<String, String> request
-    ) {
+
+    // ✅ NEW: Update order status endpoint (for admin)
+    @PutMapping("/{orderId}/status")
+    public ResponseEntity<?> updateOrderStatus(
+            @PathVariable String orderId,
+            @RequestBody Map<String, String> request) {
         try {
-            String newStatus = request.get("paymentStatus");
-            String remarks = request.get("remarks");
-            
+            String newStatus = request.get("status");
+
             Optional<Order> orderOpt = orderRepository.findById(orderId);
             if (orderOpt.isEmpty()) {
                 return ResponseEntity.notFound().build();
             }
-            
+
+            Order order = orderOpt.get();
+            String previousStatus = order.getStatusString();
+
+            // Update status
+            order.setStatus(newStatus);
+            order.setUpdatedAt(LocalDateTime.now());
+
+            // Update timestamp based on status
+            switch (newStatus.toUpperCase()) {
+                case "CONFIRMED" -> order.setConfirmedAt(LocalDateTime.now());
+                case "PROCESSING" -> order.setProcessingAt(LocalDateTime.now());
+                case "SHIPPED" -> order.setShippedAt(LocalDateTime.now());
+                case "OUT_FOR_DELIVERY" -> order.setOutForDeliveryAt(LocalDateTime.now());
+                case "DELIVERED" -> order.setDeliveredAt(LocalDateTime.now());
+                case "CANCELLED" -> order.setCancelledAt(LocalDateTime.now());
+            }
+
+            Order updatedOrder = orderRepository.save(order);
+
+            // ✅ Send status update email
+            try {
+                emailService.sendOrderStatusEmail(updatedOrder, previousStatus);
+                System.out.println("✅ Status update email sent for order: " + orderId);
+            } catch (Exception e) {
+                System.err.println("⚠️ Failed to send email: " + e.getMessage());
+            }
+
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Order status updated successfully",
+                    "order", updatedOrder));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Failed to update order status: " + e.getMessage()));
+        }
+    }
+
+    @PutMapping("/{orderId}/update-payment-status")
+    public ResponseEntity<?> updatePaymentStatus(
+            @PathVariable String orderId,
+            @RequestBody Map<String, String> request) {
+        try {
+            String newStatus = request.get("paymentStatus");
+
+            Optional<Order> orderOpt = orderRepository.findById(orderId);
+            if (orderOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
             Order order = orderOpt.get();
             order.setPaymentStatus(newStatus);
             order.setUpdatedAt(LocalDateTime.now());
-            
+
             Order updatedOrder = orderRepository.save(order);
-            
+
             return ResponseEntity.ok(updatedOrder);
         } catch (Exception e) {
             return ResponseEntity.badRequest()
-                .body(Map.of("error", "Failed to update payment status"));
+                    .body(Map.of("error", "Failed to update payment status"));
         }
     }
-    
-    // ✅ ADD THIS NEW METHOD - Don't change existing methods
+
     @PutMapping("/{orderId}/cancel")
     public ResponseEntity<?> cancelOrder(@PathVariable String orderId, @RequestBody Map<String, String> payload) {
         try {
             Optional<Order> orderOpt = orderRepository.findById(orderId);
-            
+
             if (!orderOpt.isPresent()) {
                 return ResponseEntity.status(404).body(Map.of(
-                    "success", false,
-                    "message", "Order not found"
-                ));
+                        "success", false,
+                        "message", "Order not found"));
             }
 
             Order order = orderOpt.get();
-            
+
             // Check if order can be cancelled
             String currentStatus = order.getStatusString();
             List<String> cancellableStatuses = Arrays.asList("PENDING", "CONFIRMED", "PROCESSING");
-            
+
             if (!cancellableStatuses.contains(currentStatus.toUpperCase())) {
                 return ResponseEntity.status(400).body(Map.of(
-                    "success", false,
-                    "message", "Order cannot be cancelled. Current status: " + currentStatus
-                ));
+                        "success", false,
+                        "message", "Order cannot be cancelled. Current status: " + currentStatus));
             }
 
             // Update order status
+            String previousStatus = order.getStatusString();
             order.setStatus("CANCELLED");
             String cancellationReason = payload.getOrDefault("reason", "Customer requested cancellation");
             order.setCancellationReason(cancellationReason);
             order.setCancelledAt(LocalDateTime.now());
-            
-            orderRepository.save(order);
+            order.setUpdatedAt(LocalDateTime.now());
+
+            Order cancelledOrder = orderRepository.save(order);
+
+            // ✅ Send cancellation email
+            try {
+                emailService.sendOrderStatusEmail(cancelledOrder, previousStatus);
+                System.out.println("✅ Cancellation email sent for order: " + orderId);
+            } catch (Exception e) {
+                System.err.println("⚠️ Failed to send email: " + e.getMessage());
+            }
 
             return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Order cancelled successfully",
-                "order", order
-            ));
+                    "success", true,
+                    "message", "Order cancelled successfully",
+                    "order", cancelledOrder));
 
         } catch (Exception e) {
             return ResponseEntity.status(500).body(Map.of(
-                "success", false,
-                "message", "Error cancelling order: " + e.getMessage()
-            ));
+                    "success", false,
+                    "message", "Error cancelling order: " + e.getMessage()));
         }
     }
-    
-    // ✅ Helper methods
-    // ✅ Update helper methods with better validation
 
+    // ✅ Helper methods
     private String extractString(Object obj) {
-        if (obj == null) return null;
+        if (obj == null)
+            return null;
         if (obj instanceof String) {
             String str = (String) obj;
             return str.trim().isEmpty() ? null : str;
@@ -247,9 +363,12 @@ public class OrderController {
     }
 
     private BigDecimal extractBigDecimal(Object obj) {
-        if (obj == null) return BigDecimal.ZERO;
-        if (obj instanceof BigDecimal) return (BigDecimal) obj;
-        if (obj instanceof Number) return BigDecimal.valueOf(((Number) obj).doubleValue());
+        if (obj == null)
+            return BigDecimal.ZERO;
+        if (obj instanceof BigDecimal)
+            return (BigDecimal) obj;
+        if (obj instanceof Number)
+            return BigDecimal.valueOf(((Number) obj).doubleValue());
         if (obj instanceof String) {
             try {
                 String str = ((String) obj).trim();
@@ -263,9 +382,12 @@ public class OrderController {
     }
 
     private Integer extractInteger(Object obj) {
-        if (obj == null) return 0;
-        if (obj instanceof Integer) return (Integer) obj;
-        if (obj instanceof Number) return ((Number) obj).intValue();
+        if (obj == null)
+            return 0;
+        if (obj instanceof Integer)
+            return (Integer) obj;
+        if (obj instanceof Number)
+            return ((Number) obj).intValue();
         if (obj instanceof String) {
             try {
                 String str = ((String) obj).trim();
@@ -279,9 +401,12 @@ public class OrderController {
     }
 
     private Double extractDouble(Object obj) {
-        if (obj == null) return 0.0;
-        if (obj instanceof Double) return (Double) obj;
-        if (obj instanceof Number) return ((Number) obj).doubleValue();
+        if (obj == null)
+            return 0.0;
+        if (obj instanceof Double)
+            return (Double) obj;
+        if (obj instanceof Number)
+            return ((Number) obj).doubleValue();
         if (obj instanceof String) {
             try {
                 String str = ((String) obj).trim();
