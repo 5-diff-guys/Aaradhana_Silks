@@ -259,6 +259,22 @@
   border-color: #cbd5e1;
 }
 
+.helpful-btn:disabled,
+.helpful-btn.already-helpful {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+  color: #0369a1;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.helpful-btn:disabled:hover,
+.helpful-btn.already-helpful:hover {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+  transform: none;
+}
+
 .no-reviews {
   text-align: center;
   padding: 40px 20px;
@@ -280,26 +296,26 @@
     gap: 16px;
     text-align: center;
   }
-  
+
   .rating-overview {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  
+
   .reviews-controls {
     flex-direction: column;
     gap: 12px;
   }
-  
+
   .review-header {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .reviewer-info {
     align-self: flex-start;
   }
-  
+
   .review-date {
     align-self: flex-start;
   }

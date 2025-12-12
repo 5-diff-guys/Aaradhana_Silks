@@ -23,7 +23,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
   pointer-events: none;
 }
 
@@ -31,7 +31,7 @@
   font-size: 24px;
   font-weight: 800;
   letter-spacing: 0.5px;
-  text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
   position: relative;
   z-index: 1;
   cursor: pointer;
@@ -117,11 +117,11 @@
   .navbar {
     padding: 0 20px;
   }
-  
+
   .nav-links {
     gap: 15px;
   }
-  
+
   .nav-links li a {
     font-size: 14px;
     padding: 6px 12px;
@@ -133,24 +133,24 @@
     padding: 0 15px;
     height: 60px;
   }
-  
+
   .nav-left {
     font-size: 20px;
   }
-  
+
   .nav-right {
     gap: 15px;
   }
-  
+
   .nav-links {
     gap: 12px;
   }
-  
+
   .nav-links li a {
     font-size: 13px;
     padding: 6px 10px;
   }
-  
+
   .desktop-logout-btn {
     padding: 8px 18px;
     font-size: 13px;
@@ -161,25 +161,27 @@
   .navbar {
     padding: 0 12px;
   }
-  
+
   .nav-left {
     font-size: 18px;
   }
-  
+
   .nav-links {
-    display: flex !important;      /* <-- Make links visible */
+    display: flex !important;
+    /* <-- Make links visible */
     gap: 8px;
   }
-  
+
   .nav-links li a {
-    font-size: 0.85rem !important; /* <-- Smaller text */
+    font-size: 0.85rem !important;
+    /* <-- Smaller text */
     padding: 6px 10px !important;
   }
-  
+
   .nav-right {
     gap: 10px;
   }
-  
+
   .desktop-logout-btn {
     padding: 8px 16px;
     font-size: 12px;
@@ -210,20 +212,39 @@
   height: 16px;
   border-radius: 50%;
   display: inline-block;
-  background: #84cc16; /* lime */
+  background: #84cc16;
+  /* lime */
   box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.25);
   animation: logoPulse 2.2s ease-in-out infinite;
 }
 
 @keyframes logoPulse {
-  0%   { background: #84cc16; box-shadow: 0 0 0 3px rgba(132,204,22,0.25); }
-  50%  { background: #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,0.25); }
-  100% { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.25); }
+  0% {
+    background: #84cc16;
+    box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.25);
+  }
+
+  50% {
+    background: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+  }
+
+  100% {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+  }
 }
 
 /* Optional: slightly smaller on mobile */
 @media (max-width: 768px) {
+
   .nav-logo-text .kv,
-  .nav-logo-text .st { font-size: 18px; }
-  .nav-logo-text .logo-o { width: 12px; height: 12px; }
+  .nav-logo-text .st {
+    font-size: 18px;
+  }
+
+  .nav-logo-text .logo-o {
+    width: 12px;
+    height: 12px;
+  }
 }

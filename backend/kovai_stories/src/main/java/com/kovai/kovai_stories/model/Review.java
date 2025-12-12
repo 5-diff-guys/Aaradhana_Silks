@@ -7,11 +7,12 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-@Data                     // ✅ Generates Getters, Setters, toString, equals, hashCode
-@NoArgsConstructor        // ✅ Generates a no-arg constructor
-@AllArgsConstructor       // ✅ Generates a constructor with all fields
+@Data // ✅ Generates Getters, Setters, toString, equals, hashCode
+@NoArgsConstructor // ✅ Generates a no-arg constructor
+@AllArgsConstructor // ✅ Generates a constructor with all fields
 @Document(collection = "reviews")
 public class Review {
 
@@ -28,5 +29,6 @@ public class Review {
     private LocalDateTime createdAt = LocalDateTime.now();
     private Boolean verified = false; // Verified purchase
     private Integer helpfulCount = 0;
+    private List<String> helpfulUserIds = new ArrayList<>(); // Track users who marked as helpful
     private String orderNumber; // Link to purchase
 }

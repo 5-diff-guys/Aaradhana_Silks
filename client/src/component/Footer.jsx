@@ -36,12 +36,15 @@ const Footer = () => {
                 <span className="brand-name">Kovai Stories</span>
               </div>
               <p className="brand-description">
-                Your destination for premium fashion and exclusive deals. Quality meets affordability.
+                Media | Marketing | Merchandise
+                Every noun tells a story💫
+                We make brands unstoppable🌪
+                Build, Connect, Deliver.💬.
               </p>
               <div className="contact-info">
                 <div className="contact-item">
                   <Phone size={18} className="contact-icon" />
-                  <span>87542 49791</span>
+                  <span>+91 73588 05222</span>
                 </div>
                 <div className="contact-item">
                   <Mail size={18} className="contact-icon" />
@@ -49,7 +52,7 @@ const Footer = () => {
                 </div>
                 <div className="contact-item">
                   <MapPin size={18} className="contact-icon" />
-                  <span>123 Fashion Street, Style City, SC 12345</span>
+                  <span>2nd Floor, Heaven Radha Krishna Enclave, 1741, Trichy Rd, Aryan Soap Colony, Ramasamy Nagar, Ramanathapuram, Coimbatore, Tamil Nadu 641045, India</span>
                 </div>
               </div>
             </div>

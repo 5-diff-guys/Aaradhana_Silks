@@ -1,7 +1,5 @@
 /* ====== MODERN DESIGN WITH VIBRANT COLORS ====== */
 body {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  min-height: 100vh;
   color: #2d3748;
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -12,6 +10,8 @@ body {
 .home {
   width: 100%;
   max-width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
 * {

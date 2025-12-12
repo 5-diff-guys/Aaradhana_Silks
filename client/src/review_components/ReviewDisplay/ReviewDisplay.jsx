@@ -39,10 +39,18 @@ const ReviewDisplay = ({ productId }) => {
 
   const handleMarkHelpful = async (reviewId) => {
     try {
-      await reviewService.markHelpful(reviewId);
+      // Get userId from localStorage
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || !user.id) {
+        alert('Please log in to mark reviews as helpful');
+        return;
+      }
+
+      await reviewService.markHelpful(reviewId, user.id);
       fetchReviews(); // Refresh to show updated helpful count
     } catch (error) {
       console.error('Error marking review as helpful:', error);
+      alert(error.message || 'Failed to mark review as helpful');
     }
   };
 
@@ -93,7 +101,7 @@ const ReviewDisplay = ({ productId }) => {
       <div className="reviews-summary">
         <div className="summary-header">
           <h3>Customer Reviews</h3>
-          <button 
+          <button
             className="write-review-btn"
             onClick={() => setShowReviewForm(!showReviewForm)}
           >
@@ -116,8 +124,8 @@ const ReviewDisplay = ({ productId }) => {
                 <div key={rating} className="rating-bar-item">
                   <span className="rating-label">{rating} ★</span>
                   <div className="rating-bar">
-                    <div 
-                      className="rating-fill" 
+                    <div
+                      className="rating-fill"
                       style={{ width: `${getRatingPercentage(rating)}%` }}
                     ></div>
                   </div>
@@ -145,8 +153,8 @@ const ReviewDisplay = ({ productId }) => {
         <div className="reviews-controls">
           <div className="filter-controls">
             <label>Filter by rating:</label>
-            <select 
-              value={filterRating} 
+            <select
+              value={filterRating}
               onChange={(e) => setFilterRating(Number(e.target.value))}
             >
               <option value={0}>All ratings</option>
@@ -160,8 +168,8 @@ const ReviewDisplay = ({ productId }) => {
 
           <div className="sort-controls">
             <label>Sort by:</label>
-            <select 
-              value={sortBy} 
+            <select
+              value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
               <option value="newest">Newest first</option>
@@ -210,12 +218,20 @@ const ReviewDisplay = ({ productId }) => {
               <div className="review-comment">{review.comment}</div>
 
               <div className="review-actions">
-                <button 
-                  className="helpful-btn"
-                  onClick={() => handleMarkHelpful(review.id)}
-                >
-                  👍 Helpful ({review.helpfulCount || 0})
-                </button>
+                {(() => {
+                  const user = JSON.parse(localStorage.getItem('user') || '{}');
+                  const hasLiked = review.helpfulUserIds?.includes(user.id);
+
+                  return (
+                    <button
+                      className={`helpful-btn ${hasLiked ? 'already-helpful' : ''}`}
+                      onClick={() => handleMarkHelpful(review.id)}
+                      disabled={hasLiked}
+                    >
+                      👍 {hasLiked ? 'Already marked helpful' : 'Helpful'} ({review.helpfulCount || 0})
+                    </button>
+                  );
+                })()}
               </div>
             </div>
           ))

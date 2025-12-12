@@ -28,7 +28,7 @@ function ProductDetail() {
     const checkWishlistStatus = async () => {
       const user = JSON.parse(localStorage.getItem('user'));
       const token = localStorage.getItem('token');
-      
+
       if (user && token && product) {
         try {
           const response = await fetch(
@@ -40,7 +40,7 @@ function ProductDetail() {
               }
             }
           );
-          
+
           if (response.ok) {
             const data = await response.json();
             setInWishlist(data.inWishlist);
@@ -50,7 +50,7 @@ function ProductDetail() {
         }
       }
     };
-    
+
     checkWishlistStatus();
   }, [product]);
 
@@ -78,14 +78,14 @@ function ProductDetail() {
   // ✅ UPDATED: Check login before adding to cart
   const handleAddToCart = async () => {
     const token = localStorage.getItem('token');
-    
+
     if (!token) {
       alert('Please login to add items to cart');
-      navigate('/login', { 
-        state: { 
-          from: `/product/${id}`, 
-          message: 'Please login to add items to cart' 
-        } 
+      navigate('/login', {
+        state: {
+          from: `/product/${id}`,
+          message: 'Please login to add items to cart'
+        }
       });
       return;
     }
@@ -109,14 +109,14 @@ function ProductDetail() {
   // ✅ UPDATED: Check login before buying
   const handleBuyNow = async () => {
     const token = localStorage.getItem('token');
-    
+
     if (!token) {
       alert('Please login to purchase products');
-      navigate('/login', { 
-        state: { 
-          from: `/product/${id}`, 
-          message: 'Please login to purchase products' 
-        } 
+      navigate('/login', {
+        state: {
+          from: `/product/${id}`,
+          message: 'Please login to purchase products'
+        }
       });
       return;
     }
@@ -147,32 +147,32 @@ function ProductDetail() {
   };
 
   const getProductImages = () => {
-  if (!product || !product.images) {
+    if (!product || !product.images) {
+      return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
+    }
+
+    // Handle both array and object formats
+    if (Array.isArray(product.images)) {
+      return product.images; // New format: ["url1", "url2"]
+    } else if (product.images.front || product.images.back) {
+      return [product.images.front, product.images.back].filter(Boolean); // Old format
+    }
+
     return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
-  }
-  
-  // Handle both array and object formats
-  if (Array.isArray(product.images)) {
-    return product.images; // New format: ["url1", "url2"]
-  } else if (product.images.front || product.images.back) {
-    return [product.images.front, product.images.back].filter(Boolean); // Old format
-  }
-  
-  return ["https://via.placeholder.com/500x500/f8f9fa/666?text=Product+Image"];
-};
+  };
 
   const productImages = getProductImages();
 
   const handleWishlistToggle = async () => {
     const user = JSON.parse(localStorage.getItem('user'));
     const token = localStorage.getItem('token');
-    
+
     if (!token) {
       alert('Please login to add to wishlist');
       navigate('/login');
       return;
     }
-    
+
     try {
       if (inWishlist) {
         // Remove from wishlist
@@ -186,7 +186,7 @@ function ProductDetail() {
             }
           }
         );
-        
+
         if (response.ok) {
           setInWishlist(false);
           alert('Removed from wishlist');
@@ -204,7 +204,7 @@ function ProductDetail() {
             body: JSON.stringify({ productId: product.id })
           }
         );
-        
+
         if (response.ok) {
           setInWishlist(true);
           alert('Added to wishlist');
@@ -271,7 +271,7 @@ function ProductDetail() {
               className="product-detail-image"
             />
           </div>
-          
+
           {productImages.length > 1 && (
             <div className="image-thumbnails">
               {productImages.map((image, index) => (
@@ -293,7 +293,7 @@ function ProductDetail() {
             <h1 className="product-title">{product.name}</h1>
             <p className="product-category">{product.category}</p>
             <p className="product-brand">{product.brand}</p>
-            
+
             {/* ADD RATING HERE */}
             <div className="product-rating">
               <StarRating rating={product.averageRating || 0} size="medium" />
@@ -327,8 +327,8 @@ function ProductDetail() {
               <h3>Available Colors:</h3>
               <div className="color-options">
                 {product.colors.map((color, index) => (
-                  <div 
-                    key={index} 
+                  <div
+                    key={index}
                     className={`color-option ${selectedColor === color ? 'selected' : ''}`}
                     onClick={() => handleColorSelect(color)}
                   >
@@ -353,9 +353,6 @@ function ProductDetail() {
                     {size}
                   </button>
                 ))}
-              </div>
-              <div className="size-helper">
-                <span>Size not available? <a href="#" className="notify-link">Notify Me</a></span>
               </div>
             </div>
           )}
@@ -412,7 +409,7 @@ function ProductDetail() {
             >
               BUY NOW
             </button>
-            <button 
+            <button
               onClick={handleWishlistToggle}
               className="wishlist-btn"
             >
@@ -439,19 +436,19 @@ function ProductDetail() {
                 <p><strong>Material & Care:</strong></p>
                 <p>{product.material || "100% Cotton"}</p>
                 <p>{product.care || "Machine Wash"}</p>
-                
+
                 {product.fit && <p><strong>Fit:</strong> {product.fit}</p>}
-                
+
                 <p><strong>Country of Origin:</strong> {product.countryOfOrigin || "India (and proud)"}</p>
-                
+
                 {product.manufacturer && (
                   <p><strong>Manufactured & Sold By:</strong> {product.manufacturer}</p>
                 )}
-                
+
                 {product.description && (
                   <p><strong>Description:</strong> {product.description}</p>
                 )}
-                
+
                 <p><strong>Return Policy:</strong></p>
                 <p>This product is eligible for return or exchange under our 30-day return or exchange policy. No questions asked.</p>
               </div>
