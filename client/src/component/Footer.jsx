@@ -58,7 +58,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
+          
           <div className="footer-column">
             <h3 className="footer-heading">
               <span className="heading-accent"></span>
