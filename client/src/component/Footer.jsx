@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, Linkedin, Youtube, Send, Check } from 'lucide-react';
 import '../styles/Footer.css';
 
@@ -36,10 +37,10 @@ const Footer = () => {
                 <span className="brand-name">Kovai Stories</span>
               </div>
               <p className="brand-description">
-                Media | Marketing | Merchandise
-                Every noun tells a story💫
-                We make brands unstoppable🌪
-                Build, Connect, Deliver.💬.
+                Media | Marketing | Merchandise<br />
+                Every noun tells a story💫<br />
+                We make brands unstoppable🌪<br />
+                Build, Connect, Deliver.💬
               </p>
               <div className="contact-info">
                 <div className="contact-item">
@@ -65,11 +66,18 @@ const Footer = () => {
               Quick Links
             </h3>
             <ul className="footer-links">
-              {['About Us', 'Shop All', 'New Arrivals', 'Best Sellers'].map((link) => (
-                <li key={link}>
-                  <a href="/home">{link}</a>
-                </li>
-              ))}
+              <li>
+                <Link to="/">About Us</Link>
+              </li>
+              <li>
+                <Link to="/home">Shop All</Link>
+              </li>
+              <li>
+                <Link to="/home">New Arrivals</Link>
+              </li>
+              <li>
+                <Link to="/home">Best Sellers</Link>
+              </li>
             </ul>
           </div>
 
@@ -103,17 +111,21 @@ const Footer = () => {
               Connect With Us
             </h3>
             <div className="social-links">
-              {[
-                { Icon: Facebook, className: 'social-facebook' },
-                { Icon: Instagram, className: 'social-instagram' },
-                { Icon: Twitter, className: 'social-twitter' },
-                { Icon: Youtube, className: 'social-youtube' },
-                { Icon: Linkedin, className: 'social-linkedin' }
-              ].map(({ Icon, className }, index) => (
-                <a key={index} href="#" className={`social-link ${className}`}>
-                  <Icon size={20} />
-                </a>
-              ))}
+              <a href="#" className="social-link social-facebook">
+                <Facebook size={20} />
+              </a>
+              <a href="https://www.instagram.com/kovaistoriesofficial/" target="_blank" rel="noopener noreferrer" className="social-link social-instagram">
+                <Instagram size={20} />
+              </a>
+              <a href="#" className="social-link social-twitter">
+                <Twitter size={20} />
+              </a>
+              <a href="#" className="social-link social-youtube">
+                <Youtube size={20} />
+              </a>
+              <a href="#" className="social-link social-linkedin">
+                <Linkedin size={20} />
+              </a>
             </div>
           </div>
         </div>
