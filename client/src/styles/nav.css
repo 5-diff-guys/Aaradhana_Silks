@@ -60,7 +60,7 @@
 
 /* LOGO IMAGE (ZOOMED) */
 .nav-logo-img {
-  width: 32px;          /* ZOOM IN */
+  width: 32px;
   height: 32px;
   object-fit: cover;   /* fills circle nicely */
   border-radius: 50%;
