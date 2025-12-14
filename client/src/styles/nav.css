@@ -46,8 +46,8 @@
 
 /* ROUND LOGO CONTAINER */
 .nav-logo-wrapper {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background: #ffffff;
   display: flex;
@@ -60,8 +60,8 @@
 
 /* LOGO IMAGE (ZOOMED) */
 .nav-logo-img {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   object-fit: cover;   /* fills circle nicely */
   border-radius: 50%;
 }
