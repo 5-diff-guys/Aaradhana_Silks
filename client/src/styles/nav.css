@@ -19,29 +19,44 @@
 .navbar::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
+/* ====== LEFT (LOGO) ====== */
 .nav-left {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* IMAGE LOGO */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
   cursor: pointer;
-  transition: transform 0.3s ease;
 }
 
-.nav-left:hover {
-  transform: scale(1.05);
+.nav-logo-img {
+  height: 42px;
+  width: auto;
+  transition: transform 0.3s ease, filter 0.3s ease;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
 }
 
+.nav-logo:hover .nav-logo-img {
+  transform: scale(1.08);
+  filter: drop-shadow(0 4px 14px rgba(255, 255, 255, 0.4));
+}
+
+/* ====== RIGHT ====== */
 .nav-right {
   display: flex;
   align-items: center;
@@ -50,6 +65,7 @@
   z-index: 1;
 }
 
+/* ====== NAV LINKS ====== */
 .nav-links {
   list-style: none;
   display: flex;
@@ -64,10 +80,10 @@
   text-decoration: none;
   font-weight: 600;
   font-size: 15px;
-  transition: all 0.3s ease;
   padding: 8px 16px;
   border-radius: 20px;
   position: relative;
+  transition: all 0.3s ease;
 }
 
 .nav-links li a::before {
@@ -84,13 +100,13 @@
 
 .nav-links li a:hover {
   background: rgba(255, 255, 255, 0.15);
-  text-decoration: none;
 }
 
 .nav-links li a:hover::before {
   width: 70%;
 }
 
+/* ====== LOGIN / LOGOUT BUTTON ====== */
 .desktop-logout-btn {
   background: white;
   color: #667eea;
@@ -100,10 +116,10 @@
   cursor: pointer;
   font-weight: 700;
   text-decoration: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
   font-size: 14px;
   letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
 }
 
 .desktop-logout-btn:hover {
@@ -112,7 +128,7 @@
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
 }
 
-/* ====== RESPONSIVE DESIGN - NAVBAR ====== */
+/* ====== RESPONSIVE DESIGN ====== */
 @media (max-width: 968px) {
   .navbar {
     padding: 0 20px;
@@ -126,16 +142,15 @@
     font-size: 14px;
     padding: 6px 12px;
   }
+
+  .nav-logo-img {
+    height: 38px;
+  }
 }
 
 @media (max-width: 768px) {
   .navbar {
     padding: 0 15px;
-    height: 60px;
-  }
-
-  .nav-left {
-    font-size: 20px;
   }
 
   .nav-right {
@@ -155,6 +170,10 @@
     padding: 8px 18px;
     font-size: 13px;
   }
+
+  .nav-logo-img {
+    height: 34px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -162,19 +181,13 @@
     padding: 0 12px;
   }
 
-  .nav-left {
-    font-size: 18px;
-  }
-
   .nav-links {
     display: flex !important;
-    /* <-- Make links visible */
     gap: 8px;
   }
 
   .nav-links li a {
     font-size: 0.85rem !important;
-    /* <-- Smaller text */
     padding: 6px 10px !important;
   }
 
@@ -186,65 +199,8 @@
     padding: 8px 16px;
     font-size: 12px;
   }
-}
 
-
-/* Wordmark logo: Kovai [o] Stories */
-.nav-logo-text {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 900;
-  letter-spacing: 0.3px;
-}
-
-.nav-logo-text .kv,
-.nav-logo-text .st {
-  font-size: 22px;
-  line-height: 1;
-}
-
-/* Animated colored dot 'o' */
-.nav-logo-text .logo-o {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: inline-block;
-  background: #84cc16;
-  /* lime */
-  box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.25);
-  animation: logoPulse 2.2s ease-in-out infinite;
-}
-
-@keyframes logoPulse {
-  0% {
-    background: #84cc16;
-    box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.25);
-  }
-
-  50% {
-    background: #22d3ee;
-    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
-  }
-
-  100% {
-    background: #f59e0b;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
-  }
-}
-
-/* Optional: slightly smaller on mobile */
-@media (max-width: 768px) {
-
-  .nav-logo-text .kv,
-  .nav-logo-text .st {
-    font-size: 18px;
-  }
-
-  .nav-logo-text .logo-o {
-    width: 12px;
-    height: 12px;
+  .nav-logo-img {
+    height: 30px;
   }
 }
