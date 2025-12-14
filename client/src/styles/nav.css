@@ -60,8 +60,8 @@
 
 /* LOGO IMAGE (ZOOMED) */
 .nav-logo-img {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   object-fit: cover;   /* fills circle nicely */
   border-radius: 50%;
 }
