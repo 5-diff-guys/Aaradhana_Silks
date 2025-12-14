@@ -17,7 +17,7 @@
 }
 
 .navbar::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -36,7 +36,7 @@
   align-items: center;
 }
 
-/* IMAGE LOGO */
+/* LOGO LINK */
 .nav-logo {
   display: flex;
   align-items: center;
@@ -44,16 +44,31 @@
   cursor: pointer;
 }
 
-.nav-logo-img {
-  height: 42px;
-  width: auto;
-  transition: transform 0.3s ease, filter 0.3s ease;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+/* ROUND LOGO CONTAINER */
+.nav-logo-wrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.nav-logo:hover .nav-logo-img {
-  transform: scale(1.08);
-  filter: drop-shadow(0 4px 14px rgba(255, 255, 255, 0.4));
+/* LOGO IMAGE */
+.nav-logo-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+/* LOGO HOVER */
+.nav-logo:hover .nav-logo-wrapper {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.45);
 }
 
 /* ====== RIGHT ====== */
@@ -87,7 +102,7 @@
 }
 
 .nav-links li a::before {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -128,7 +143,7 @@
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
 }
 
-/* ====== RESPONSIVE DESIGN ====== */
+/* ====== RESPONSIVE ====== */
 @media (max-width: 968px) {
   .navbar {
     padding: 0 20px;
@@ -143,8 +158,14 @@
     padding: 6px 12px;
   }
 
-  .nav-logo-img {
+  .nav-logo-wrapper {
+    width: 38px;
     height: 38px;
+  }
+
+  .nav-logo-img {
+    width: 22px;
+    height: 22px;
   }
 }
 
@@ -171,8 +192,14 @@
     font-size: 13px;
   }
 
-  .nav-logo-img {
+  .nav-logo-wrapper {
+    width: 34px;
     height: 34px;
+  }
+
+  .nav-logo-img {
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -200,7 +227,13 @@
     font-size: 12px;
   }
 
+  .nav-logo-wrapper {
+    width: 32px;
+    height: 32px;
+  }
+
   .nav-logo-img {
-    height: 30px;
+    width: 18px;
+    height: 18px;
   }
 }
