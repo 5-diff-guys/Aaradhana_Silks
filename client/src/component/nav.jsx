@@ -43,7 +43,7 @@ function Navbar() {
         <Link to="/" className="nav-logo" aria-label="Kovai Stories Home">
           <div className="nav-logo-wrapper">
             <img
-              src="/kovai-icon.svg"
+              src="/kovai-icon.png"
               alt="Kovai Stories Logo"
               className="nav-logo-img"
             />
