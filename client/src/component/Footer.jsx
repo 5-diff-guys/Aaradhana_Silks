@@ -53,7 +53,7 @@ const Footer = () => {
                 </div>
                 <div className="contact-item">
                   <MapPin size={18} className="contact-icon" />
-                  <span>2nd Floor, Heaven Radha Krishna Enclave, 1741, Trichy Rd, Aryan Soap Colony, Ramasamy Nagar, Ramanathapuram, Coimbatore, Tamil Nadu 641045, India</span>
+                  <span>2nd Floor, Heaven Radha Krishna Enclave, 1741,Coimbatore, Tamil Nadu - 641045</span>
                 </div>
               </div>
             </div>
