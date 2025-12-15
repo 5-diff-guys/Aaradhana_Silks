@@ -82,6 +82,7 @@ const OrderManagement = () => {
             <tr>
               <th>Order ID</th>
               <th>Customer</th>
+              <th>Product Images</th>
               <th>Products</th>
               <th>Total</th>
               <th>Payment Method</th>
@@ -91,53 +92,80 @@ const OrderManagement = () => {
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td className="order-id">#{order.id}</td>
-                <td>{order.customerName || 'N/A'}</td>
-                <td>{order.items?.length || order.orderItems?.length || 0} items</td>
-                <td>₹{order.total || order.totalAmount}</td>
-                <td>
-                  <span className={`method-badge ${order.paymentMethod?.toLowerCase()}`}>
-                    {order.paymentMethod || 'N/A'}
-                  </span>
-                </td>
-                <td>
-                  {order.paymentStatus?.toUpperCase() !== 'COMPLETED' ? (
-                    <select
-                      value={order.paymentStatus || 'PENDING'}
-                      onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
-                      className="payment-status-select"
-                    >
-                      <option value="PENDING">Pending</option>
-                      <option value="COMPLETED">Completed</option>
-                      <option value="FAILED">Failed</option>
-                    </select>
-                  ) : (
-                    <span className={`status-badge ${order.paymentStatus?.toLowerCase()}`}>
-                      {order.paymentStatus}
+            {orders.map((order) => {
+              const orderItems = order.items || order.orderItems || [];
+              const firstItem = orderItems[0];
+              const remainingCount = orderItems.length - 1;
+
+              return (
+                <tr key={order.id}>
+                  <td className="order-id">#{order.id}</td>
+                  <td>{order.customerName || 'N/A'}</td>
+                  <td>
+                    <div className="product-images-cell">
+                      {firstItem?.image ? (
+                        <div className="product-thumbnail-container">
+                          <img
+                            src={firstItem.image}
+                            alt={firstItem.name || 'Product'}
+                            className="product-thumbnail"
+                            onError={(e) => {
+                              e.target.src = 'https://via.placeholder.com/50?text=No+Image';
+                            }}
+                          />
+                          {remainingCount > 0 && (
+                            <span className="more-products-badge">+{remainingCount}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="no-image-placeholder">No Image</div>
+                      )}
+                    </div>
+                  </td>
+                  <td>{orderItems.length || 0} items</td>
+                  <td>₹{order.total || order.totalAmount}</td>
+                  <td>
+                    <span className={`method-badge ${order.paymentMethod?.toLowerCase()}`}>
+                      {order.paymentMethod || 'N/A'}
                     </span>
-                  )}
-                </td>
-                <td>
-                  <select
-                    value={order.status || 'CONFIRMED'}
-                    onChange={(e) => handleOrderStatusChange(order.id, e.target.value)}
-                    className="order-status-select"
-                    disabled={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
-                  >
-                    <option value="PENDING"> Pending</option>
-                    <option value="CONFIRMED"> Confirmed</option>
-                    <option value="PROCESSING">Processing</option>
-                    <option value="SHIPPED"> Shipped</option>
-                    <option value="OUT_FOR_DELIVERY"> Out for Delivery</option>
-                    <option value="DELIVERED"> Delivered</option>
-                    <option value="CANCELLED"> Cancelled</option>
-                  </select>
-                </td>
-                <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : 'N/A'}</td>
-              </tr>
-            ))}
+                  </td>
+                  <td>
+                    {order.paymentStatus?.toUpperCase() !== 'COMPLETED' ? (
+                      <select
+                        value={order.paymentStatus || 'PENDING'}
+                        onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
+                        className="payment-status-select"
+                      >
+                        <option value="PENDING">Pending</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="FAILED">Failed</option>
+                      </select>
+                    ) : (
+                      <span className={`status-badge ${order.paymentStatus?.toLowerCase()}`}>
+                        {order.paymentStatus}
+                      </span>
+                    )}
+                  </td>
+                  <td>
+                    <select
+                      value={order.status || 'CONFIRMED'}
+                      onChange={(e) => handleOrderStatusChange(order.id, e.target.value)}
+                      className="order-status-select"
+                      disabled={order.status === 'DELIVERED' || order.status === 'CANCELLED'}
+                    >
+                      <option value="PENDING"> Pending</option>
+                      <option value="CONFIRMED"> Confirmed</option>
+                      <option value="PROCESSING">Processing</option>
+                      <option value="SHIPPED"> Shipped</option>
+                      <option value="OUT_FOR_DELIVERY"> Out for Delivery</option>
+                      <option value="DELIVERED"> Delivered</option>
+                      <option value="CANCELLED"> Cancelled</option>
+                    </select>
+                  </td>
+                  <td>{order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : 'N/A'}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

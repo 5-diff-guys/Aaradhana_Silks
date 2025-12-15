@@ -20,7 +20,7 @@
   font-size: 28px;
   font-weight: 700;
   margin: 0;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .refresh-orders-btn {
@@ -38,7 +38,7 @@
 .refresh-orders-btn:hover {
   background: rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
 .orders-table-container {
@@ -78,7 +78,7 @@
 .orders-table tbody tr:hover {
   background-color: #f8fafc;
   transform: scale(1.01);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .orders-table tbody tr:last-child {
@@ -184,7 +184,7 @@
 
 .payment-status:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Order status styling */
@@ -288,12 +288,13 @@
 
 /* Responsive design */
 @media (max-width: 1200px) {
+
   .orders-table th,
   .orders-table td {
     padding: 12px 8px;
     font-size: 12px;
   }
-  
+
   .order-management-title {
     font-size: 24px;
   }
@@ -303,17 +304,17 @@
   .order-management-container {
     padding: 16px;
   }
-  
+
   .order-management-header {
     flex-direction: column;
     gap: 16px;
     text-align: center;
   }
-  
+
   .orders-table-container {
     overflow-x: auto;
   }
-  
+
   .orders-table {
     min-width: 800px;
   }
@@ -325,6 +326,7 @@
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -369,7 +371,7 @@ select.payment-status {
 
 .payment-status:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Order status styling */
@@ -473,12 +475,13 @@ select.payment-status {
 
 /* Responsive design */
 @media (max-width: 1200px) {
+
   .orders-table th,
   .orders-table td {
     padding: 12px 8px;
     font-size: 12px;
   }
-  
+
   .order-management-title {
     font-size: 24px;
   }
@@ -488,17 +491,17 @@ select.payment-status {
   .order-management-container {
     padding: 16px;
   }
-  
+
   .order-management-header {
     flex-direction: column;
     gap: 16px;
     text-align: center;
   }
-  
+
   .orders-table-container {
     overflow-x: auto;
   }
-  
+
   .orders-table {
     min-width: 800px;
   }
@@ -510,6 +513,7 @@ select.payment-status {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -589,8 +593,67 @@ select.payment-status {
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ✅ Product Images Styling */
+.product-images-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-thumbnail-container {
+  position: relative;
+  display: inline-block;
+}
+
+.product-thumbnail {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.product-thumbnail:hover {
+  transform: scale(1.5);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  border-color: #667eea;
+}
+
+.more-products-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.no-image-placeholder {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  border: 2px dashed #cbd5e1;
+  border-radius: 8px;
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 600;
+  text-align: center;
 }

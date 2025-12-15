@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "./nav";
-import TrendingCarousel from "./TrendingCarousel"; // ✅ ADD THIS IMPORT ONLY
+import TrendingCarousel from "./TrendingCarousel";
 import { useCart } from "../context/CartContext";
 import "../styles/home.css";
 
@@ -9,34 +9,49 @@ import API_BASE_URL from '../config/api';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
-  const [allProducts, setAllProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [categories, setCategories] = useState([]);
-  const [displayCount, setDisplayCount] = useState(15);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [totalProducts, setTotalProducts] = useState(0);
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
+  const PRODUCTS_PER_PAGE = 15;
 
+  // ✅ Fetch initial products with server-side pagination
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchInitialProducts = async () => {
       setLoading(true);
       setError(null);
 
       try {
-        // ✅ REMOVED: No token check - everyone can view products
-        const response = await fetch(`${API_BASE_URL}/api/products?size=50`);
+        // Fetch first page of products (15 items)
+        const response = await fetch(
+          `${API_BASE_URL}/api/products?page=${page}&size=${PRODUCTS_PER_PAGE}`
+        );
 
         if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
 
         const data = await response.json();
         setProducts(data);
-        setAllProducts(data);
+        setFilteredProducts(data);
 
-        const uniqueCategories = [...new Set(data.map(p => p.category).filter(Boolean))];
-        setCategories(uniqueCategories);
+        // Fetch categories separately (lightweight request)
+        const categoriesResponse = await fetch(`${API_BASE_URL}/api/products/categories`);
+        if (categoriesResponse.ok) {
+          const categoriesData = await categoriesResponse.json();
+          setCategories(categoriesData.categories || []);
+        }
+
+        // Check if there are more products
+        setHasMore(data.length === PRODUCTS_PER_PAGE);
+        setTotalProducts(data.length);
 
       } catch (err) {
         setError(err.message);
@@ -45,12 +60,12 @@ const Home = () => {
       }
     };
 
-    fetchProducts();
+    fetchInitialProducts();
   }, []);
 
-  // Add search and filter functionality
+  // ✅ Apply search and filter on client-side (for already loaded products)
   useEffect(() => {
-    let filtered = allProducts;
+    let filtered = products;
 
     // Apply search filter
     if (searchQuery.trim()) {
@@ -68,8 +83,8 @@ const Home = () => {
       filtered = filtered.filter(product => product.category === selectedCategory);
     }
 
-    setProducts(filtered);
-  }, [searchQuery, selectedCategory, allProducts]);
+    setFilteredProducts(filtered);
+  }, [searchQuery, selectedCategory, products]);
 
   // Handle advanced search navigation
   const handleAdvancedSearch = () => {
@@ -80,19 +95,45 @@ const Home = () => {
     }
   };
 
-  // ✅ CHANGED: BUY button now redirects to product details page
+  // ✅ BUY button redirects to product details page
   const handleBuyNow = (product) => {
     navigate(`/product/${product.id}`);
   };
 
-  // ✅ NEW: Check login before viewing product details for purchase
+  // ✅ View product details
   const handleViewDetails = (productId) => {
-    // Anyone can view product details
     navigate(`/product/${productId}`);
   };
 
-  const handleLoadMore = () => {
-    setDisplayCount(prev => prev + 15);
+  // ✅ Load more products from server
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore) return;
+
+    setLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const response = await fetch(
+        `${API_BASE_URL}/api/products?page=${nextPage}&size=${PRODUCTS_PER_PAGE}`
+      );
+
+      if (!response.ok) throw new Error('Failed to load more products');
+
+      const newProducts = await response.json();
+
+      if (newProducts.length > 0) {
+        setProducts(prev => [...prev, ...newProducts]);
+        setPage(nextPage);
+        setHasMore(newProducts.length === PRODUCTS_PER_PAGE);
+        setTotalProducts(prev => prev + newProducts.length);
+      } else {
+        setHasMore(false);
+      }
+    } catch (err) {
+      console.error('Error loading more products:', err);
+      setError('Failed to load more products');
+    } finally {
+      setLoadingMore(false);
+    }
   };
 
   if (loading) return <div className="loader-container"><div className="loader"></div></div>;
@@ -141,7 +182,7 @@ const Home = () => {
           {(searchQuery || selectedCategory !== 'all') && (
             <div className="search-results-info">
               <p>
-                Showing {products.length} products
+                Showing {filteredProducts.length} products
                 {searchQuery && <> for "<strong>{searchQuery}</strong>"</>}
                 {selectedCategory !== 'all' && <> in <strong>{selectedCategory}</strong></>}
               </p>
@@ -161,7 +202,7 @@ const Home = () => {
         </div>
 
         {/* ✅ ADD CAROUSEL ONLY HERE - AFTER SEARCH SECTION */}
-        <TrendingCarousel products={allProducts} />
+        <TrendingCarousel products={products} />
 
         {/* ✅ KEEP YOUR EXISTING MAIN CONTENT - NO CHANGES */}
         <div className="main-content">
@@ -169,7 +210,7 @@ const Home = () => {
             <h2>All Products</h2>
           </div>
 
-          {products.length === 0 && !loading ? (
+          {filteredProducts.length === 0 && !loading ? (
             <div className="no-products-message">
               <h3>No products found</h3>
               <p>Try different keywords or browse all categories</p>
@@ -186,7 +227,7 @@ const Home = () => {
           ) : (
             <>
               <div className="product-grid">
-                {products.slice(0, displayCount).map((product) => {
+                {filteredProducts.map((product) => {
                   // Handle different image formats
                   let imageSrc;
                   if (Array.isArray(product.images) && product.images.length > 0) {
@@ -230,14 +271,27 @@ const Home = () => {
                   );
                 })}
               </div>
-              {displayCount < products.length && (
+              {/* ✅ Show Load More only when: no search/filter active AND there are more products */}
+              {!searchQuery && selectedCategory === 'all' && hasMore && (
                 <div className="load-more-container">
                   <p className="showing-count">
-                    Showing {displayCount} of {products.length} products
+                    Showing {totalProducts} products
                   </p>
-                  <button className="load-more-btn" onClick={handleLoadMore}>
-                    Load More Products
+                  <button
+                    className="load-more-btn"
+                    onClick={handleLoadMore}
+                    disabled={loadingMore}
+                  >
+                    {loadingMore ? 'Loading...' : 'Load More Products'}
                   </button>
+                </div>
+              )}
+              {/* ✅ Show message when all products are loaded */}
+              {!searchQuery && selectedCategory === 'all' && !hasMore && totalProducts > 0 && (
+                <div className="load-more-container">
+                  <p className="showing-count">
+                    All {totalProducts} products loaded
+                  </p>
                 </div>
               )}
             </>

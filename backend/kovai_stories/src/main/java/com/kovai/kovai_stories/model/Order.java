@@ -4,6 +4,9 @@ import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
 
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
@@ -11,20 +14,32 @@ import java.util.List;
 
 @Data
 @Document(collection = "orders")
+@CompoundIndexes({
+        @CompoundIndex(name = "user_created_idx", def = "{'userId': 1, 'createdAt': -1}"),
+        @CompoundIndex(name = "status_created_idx", def = "{'status': 1, 'createdAt': -1}"),
+        @CompoundIndex(name = "payment_status_idx", def = "{'paymentStatus': 1, 'createdAt': -1}")
+})
 public class Order {
     @Id
     private String id;
+
+    @Indexed
     private String userId;
 
     @Field("items")
     private List<OrderItem> items;
 
     private double total;
+
+    @Indexed
     private OrderStatus status;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String paymentStatus;
     private String customerName;
+
+    @Indexed
     private String customerEmail;
     private String customerPhone;
     private String shippingAddress;
