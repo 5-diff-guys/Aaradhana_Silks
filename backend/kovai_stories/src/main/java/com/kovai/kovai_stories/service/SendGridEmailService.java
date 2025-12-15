@@ -53,18 +53,18 @@ public class SendGridEmailService {
             if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
                 System.out.println("✅ Email sent successfully via SendGrid to: " + order.getCustomerEmail());
             } else {
-                System.err.println("⚠️ SendGrid returned status: " + response.getStatusCode());
+                System.err.println(" SendGrid returned status: " + response.getStatusCode());
                 System.err.println("   Response body: " + response.getBody());
             }
         } catch (IOException e) {
-            System.err.println("⚠️ Failed to send email via SendGrid: " + e.getMessage());
+            System.err.println("Failed to send email via SendGrid: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
     public void sendVerificationCode(String toEmail, String code) {
         if (sendGridApiKey == null || sendGridApiKey.trim().isEmpty()) {
-            System.err.println("⚠️ SendGrid API key not configured. Skipping email.");
+            System.err.println(" SendGrid API key not configured. Skipping email.");
             return;
         }
 
