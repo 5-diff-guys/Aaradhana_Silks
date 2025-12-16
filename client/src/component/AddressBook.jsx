@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from './nav';
-import '../styles/AddressBook.css'; // ✅ ADD THIS IMPORT
+import '../styles/AddressBook.css';
 
 
 const AddressBook = () => {
