@@ -4,7 +4,7 @@ import "../styles/WhatsAppCart.css";
 import Navbar from "./nav";
 
 function WhatsAppCart() {
-  const { cart } = useCart();
+  const { cart, removeFromCart } = useCart();
   const [selectedItems, setSelectedItems] = useState([]);
 
   const makeKey = (item) =>
@@ -16,21 +16,21 @@ function WhatsAppCart() {
     );
   };
 
-  const sendOrder = () => {
+  const sendOrder = async () => {
     if (selectedItems.length === 0) {
       alert("Please select at least one item!");
       return;
     }
 
-    let message = "Hello, I want to place an order:\n";
+    let message = "NEW ORDER\n\n";
     let total = 0;
+    const itemsToRemove = [];
 
     cart.forEach((item) => {
       const key = makeKey(item);
       if (selectedItems.includes(key)) {
         const quantity = item.quantity || 1;
 
-        // Use same discount logic as Cart.jsx
         const rawPrice = Number(item.price ?? 0);
         const displayPrice =
           item.isDiscountActive && item.discountedPrice && item.discountedPrice < item.price
@@ -38,22 +38,50 @@ function WhatsAppCart() {
             : rawPrice;
 
         total += displayPrice * quantity;
-        message += `\n${item.name} x ${quantity} = ₹${(displayPrice * quantity).toFixed(2)}`;
+
+        // Build message WITHOUT image URL
+        message += `${item.name}\n`;
+        message += `Brand: ${item.brand || "N/A"}\n`;
+        if (item.selectedSize) message += `Size: ${item.selectedSize}\n`;
+        if (item.selectedColor) message += `Color: ${item.selectedColor}\n`;
+        message += `Qty: ${quantity} | Rs.${(displayPrice * quantity).toFixed(2)}\n\n`;
+
+        itemsToRemove.push({
+          id: item.id,
+          selectedSize: item.selectedSize,
+          selectedColor: item.selectedColor
+        });
       }
     });
 
-    message += `\n\nTotal: ₹${total.toFixed(2)}`;
+    message += `------------------\n`;
+    message += `Total: Rs.${total.toFixed(2)}\n\n`;
+    message += `Please confirm this order. Thank you!`;
 
-    const phone = "+917358805222"; 
+    // WhatsApp number WITHOUT the + sign
+    const phone = "917358805222";
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+    // Open WhatsApp
     window.open(url, "_blank");
+
+    // Remove ordered items from cart
+    try {
+      for (const item of itemsToRemove) {
+        await removeFromCart(item.id, item.selectedSize, item.selectedColor);
+      }
+      setSelectedItems([]);
+      alert(`Order sent via WhatsApp! ${itemsToRemove.length} item(s) removed from cart.`);
+    } catch (error) {
+      alert("Order sent, but there was an error removing items from cart.");
+    }
   };
 
   return (
     <>
       <Navbar />
       <div className="whatsapp-cart-container">
-        <h2>🛒 Your Cart</h2>
+        <h2>Your Cart</h2>
 
         {cart.length === 0 ? (
           <p>Your cart is empty</p>
@@ -64,8 +92,9 @@ function WhatsAppCart() {
             let imageSrc = "";
             if (item.imageUrl) {
               imageSrc = item.imageUrl;
+            } else if (Array.isArray(item.images) && item.images.length > 0) {
+              imageSrc = item.images[0];
             } else if (item.images?.front) {
-              // Use Supabase URL directly
               imageSrc = item.images.front;
             } else {
               imageSrc = "https://via.placeholder.com/120";
@@ -80,22 +109,7 @@ function WhatsAppCart() {
             const hasDiscount = displayPrice < rawPrice && rawPrice > 0;
 
             return (
-              <div className="cart-item" key={key}>
-                <img
-                  src={imageSrc}
-                  alt={item.name || "Product"}
-                  className="cart-item-image"
-                />
-                <div className="cart-item-details">
-                  <span className="cart-item-name">{item.name}</span>
-                  <div className="price-row">
-                    <span className="cart-item-price">₹{displayPrice.toFixed(2)}</span>
-                    {hasDiscount && (
-                      <span className="cart-item-original">₹{rawPrice.toFixed(2)}</span>
-                    )}
-                    <span className="cart-qty">× {item.quantity || 1}</span>
-                  </div>
-                </div>
+              <div className={`cart-item ${selectedItems.includes(key) ? 'selected' : ''}`} key={key}>
                 <div className="cart-checkbox">
                   <input
                     type="checkbox"
@@ -105,6 +119,28 @@ function WhatsAppCart() {
                     aria-label={`Select ${item.name}`}
                   />
                 </div>
+                <img
+                  src={imageSrc}
+                  alt={item.name || "Product"}
+                  className="cart-item-image"
+                />
+                <div className="cart-item-details">
+                  <span className="cart-item-name">{item.name}</span>
+                  <span className="cart-item-brand">{item.brand || "Unknown Brand"}</span>
+                  {item.selectedSize && (
+                    <span className="cart-item-size">Size: {item.selectedSize}</span>
+                  )}
+                  {item.selectedColor && (
+                    <span className="cart-item-color">Color: {item.selectedColor}</span>
+                  )}
+                  <div className="price-row">
+                    <span className="cart-item-price">Rs.{displayPrice.toFixed(2)}</span>
+                    {hasDiscount && (
+                      <span className="cart-item-original">Rs.{rawPrice.toFixed(2)}</span>
+                    )}
+                    <span className="cart-qty">x {item.quantity || 1}</span>
+                  </div>
+                </div>
               </div>
             );
           })
@@ -112,7 +148,7 @@ function WhatsAppCart() {
 
         {cart.length > 0 && (
           <button className="order-btn" onClick={sendOrder}>
-            Order Selected on WhatsApp
+            Order on WhatsApp ({selectedItems.length})
           </button>
         )}
       </div>
