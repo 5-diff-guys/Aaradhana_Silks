@@ -4,6 +4,7 @@ import "../styles/WhatsAppCart.css";
 import Navbar from "./nav";
 
 function WhatsAppCart() {
+  // WhatsApp Cart with Product Selection - Updated Dec 16, 2025
   const { cart, removeFromCart } = useCart();
   const [selectedItems, setSelectedItems] = useState([]);
 
