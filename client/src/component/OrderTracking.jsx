@@ -24,7 +24,6 @@ const OrderTracking = () => {
   useEffect(() => {
     const handleStatusUpdate = (event) => {
       if (event.detail.orderId === orderId) {
-        console.log('📦 Order status updated:', event.detail);
         fetchOrderDetails(orderId); // Refresh order details
         setLastUpdated(new Date());
       }
@@ -75,7 +74,6 @@ const OrderTracking = () => {
         setError('Order not found');
       }
     } catch (error) {
-      console.error('Error fetching order:', error);
       setError('Failed to load order details');
     } finally {
       setLoading(false);

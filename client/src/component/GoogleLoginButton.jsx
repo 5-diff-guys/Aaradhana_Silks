@@ -14,7 +14,6 @@ export default function GoogleLoginButton({ onAuth }) {
         alert('Login failed: invalid server response');
       }
     } catch (err) {
-      console.error('Google login error', err);
       alert('Google Sign-In failed');
     }
   };

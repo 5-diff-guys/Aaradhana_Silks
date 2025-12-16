@@ -69,7 +69,6 @@ const MyProfile = () => {
         setMessage('Failed to update profile. Please try again.');
       }
     } catch (error) {
-      console.error('Error updating profile:', error);
       setMessage('Error updating profile. Please try again.');
     } finally {
       setLoading(false);

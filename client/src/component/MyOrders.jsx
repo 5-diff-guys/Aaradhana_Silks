@@ -43,7 +43,6 @@ const MyOrders = () => {
                 if (order.status && order.status !== 'DELIVERED' && order.status !== 'CANCELLED') {
                     // Only start if not already running
                     if (!orderStatusService.getAutomationStatus(order.id)) {
-                        console.log(`Starting automation for order ${order.id} with status: ${order.status}`);
                         orderStatusService.startAutomation(order.id, order.status);
                     }
                 }
@@ -56,10 +55,7 @@ const MyOrders = () => {
             const token = localStorage.getItem('token');
             const user = JSON.parse(localStorage.getItem('user'));
 
-            console.log('Fetching orders for user:', user?.id);
-
             if (!user || !user.id) {
-                console.error('User not found');
                 setLoading(false);
                 return;
             }
@@ -73,13 +69,12 @@ const MyOrders = () => {
 
             if (response.ok) {
                 const ordersData = await response.json();
-                console.log('Full orders data received:', ordersData);
                 setOrders(ordersData || []);
             } else {
-                console.error('Failed to fetch orders:', response.status);
+                
             }
         } catch (error) {
-            console.error('Error fetching orders:', error);
+            
         } finally {
             setLoading(false);
         }
@@ -143,9 +138,6 @@ const MyOrders = () => {
     };
 
     const getOrderTotal = (order) => {
-        // Debug: log what we're getting
-        console.log(`Order ${order.id}: total=${order.total}, totalAmount=${order.totalAmount}`);
-
         // Use totalAmount (BigDecimal) which is set correctly in backend
         if (order.totalAmount) {
             return order.totalAmount;
@@ -213,7 +205,7 @@ const MyOrders = () => {
                 alert(data.message || 'Failed to cancel order');
             }
         } catch (error) {
-            console.error('Error cancelling order:', error);
+            
             alert('Error cancelling order. Please try again.');
         } finally {
             setCancellingOrderId(null);
@@ -314,8 +306,19 @@ const MyOrders = () => {
                                 {/* Items Section */}
                                 <div className="items-section-summary">
                                     <strong>Items:</strong>
-                                    <div className="items-count">
-                                        {getItemsCount(order)}
+                                    <div className="items-list">
+                                        {(order.items || order.orderItems || []).map((item, index) => (
+                                            <div key={index} className="order-item-row">
+                                                <span className="item-name">{item.productName || item.name || 'Product'}</span>
+                                                <span className="item-details">
+                                                    <span className="item-quantity">Qty: {item.quantity}</span>
+                                                    <span className="item-price">₹{item.price}</span>
+                                                </span>
+                                            </div>
+                                        ))}
+                                        {(order.items || order.orderItems || []).length === 0 && (
+                                            <div className="no-items">No items found</div>
+                                        )}
                                     </div>
                                 </div>
 

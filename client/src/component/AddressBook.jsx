@@ -40,7 +40,6 @@ const AddressBook = () => {
         setAddresses(data);
       }
     } catch (error) {
-      console.error('Error fetching addresses:', error);
     }
   };
 
@@ -79,7 +78,6 @@ const AddressBook = () => {
         alert(editingAddress ? 'Address updated!' : 'Address added!');
       }
     } catch (error) {
-      console.error('Error saving address:', error);
     }
   };
 
@@ -121,7 +119,6 @@ const AddressBook = () => {
           alert('Address deleted!');
         }
       } catch (error) {
-        console.error('Error deleting address:', error);
       }
     }
   };

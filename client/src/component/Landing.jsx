@@ -24,7 +24,6 @@ function Landing() {
   useEffect(() => {
     const wakeUpBackend = async () => {
       try {
-        console.log('🔥 Waking up backend...');
         const startTime = Date.now();
 
         // Send lightweight ping request (fetch only 1 product)
@@ -38,13 +37,8 @@ function Landing() {
         const endTime = Date.now();
         const duration = ((endTime - startTime) / 1000).toFixed(2);
 
-        if (response.ok) {
-          console.log(`✅ Backend is awake! (${duration}s)`);
-        } else {
-          console.log(`⚠️ Backend responded but with error: ${response.status}`);
-        }
+        // Backend wake-up successful - silently continue
       } catch (error) {
-        console.log('⚠️ Backend wake-up call failed (might be sleeping):', error.message);
         // This is expected if backend is sleeping - it will wake up anyway
       }
     };

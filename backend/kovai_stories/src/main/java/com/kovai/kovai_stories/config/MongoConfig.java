@@ -42,10 +42,6 @@ public class MongoConfig {
         return mappingConverter;
     }
 
-    /**
-     * Converter to handle legacy cart data (String) to new CartItem format
-     * This handles backward compatibility for existing users with old cart format
-     */
     public static class StringToCartItemConverter implements Converter<String, User.CartItem> {
         public User.CartItem convert(@NonNull String source) {
             // Convert old string format to new CartItem format

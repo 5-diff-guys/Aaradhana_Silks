@@ -1,3 +1,5 @@
+import API_BASE_URL from '../config/api';
+
 class OrderStatusService {
   constructor() {
     this.statusUpdates = new Map();
@@ -8,7 +10,7 @@ class OrderStatusService {
   getNextStatus(currentStatus) {
     const statusFlow = {
       'PENDING': 'CONFIRMED',
-      'CONFIRMED': 'PROCESSING', 
+      'CONFIRMED': 'PROCESSING',
       'PROCESSING': 'SHIPPED',
       'SHIPPED': 'OUT_FOR_DELIVERY',
       'OUT_FOR_DELIVERY': 'DELIVERED'
@@ -32,21 +34,17 @@ class OrderStatusService {
   startAutomation(orderId, initialStatus = 'PENDING') {
     // ✅ CHECK: Don't start if already running
     if (this.intervals.has(orderId)) {
-      console.log(`⚠️ Automation already running for order ${orderId}`);
       return;
     }
-    
-    console.log(`🚀 Starting automation for order ${orderId} from status: ${initialStatus}`);
-    
+
     // Don't start automation for completed orders
     if (initialStatus === 'DELIVERED' || initialStatus === 'CANCELLED') {
-      console.log(`✅ Order ${orderId} is complete, no automation needed`);
       return;
     }
-    
+
     // Clear any existing automation for this order
     this.stopAutomation(orderId);
-    
+
     // Schedule status updates
     this.scheduleNextUpdate(orderId, initialStatus);
   }
@@ -54,21 +52,18 @@ class OrderStatusService {
   // Schedule the next status update
   scheduleNextUpdate(orderId, currentStatus) {
     const nextStatus = this.getNextStatus(currentStatus);
-    
+
     if (!nextStatus) {
-      console.log(`✅ Order ${orderId} automation complete - DELIVERED`);
       return;
     }
 
     const delay = this.getStatusDelay(nextStatus);
-    
-    console.log(`⏰ Scheduling ${nextStatus} for order ${orderId} in ${delay/1000} seconds`);
-    
+
     const timeoutId = setTimeout(() => {
       this.updateOrderStatus(orderId, nextStatus);
       this.scheduleNextUpdate(orderId, nextStatus);
     }, delay);
-    
+
     // Store timeout ID to cancel later if needed
     this.intervals.set(orderId, timeoutId);
   }
@@ -76,35 +71,29 @@ class OrderStatusService {
   // Update order status via your backend API
   async updateOrderStatus(orderId, newStatus) {
     try {
-      console.log(`📦 Updating order ${orderId} to ${newStatus}`);
-      
       const token = localStorage.getItem('token');
-      
+
       // ✅ Use your existing backend endpoint
-      const response = await fetch(`http://localhost:8089/api/admin/orders/${orderId}/update-status`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/orders/${orderId}/update-status`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           status: newStatus
         })
       });
-      
+
       if (response.ok) {
-        console.log(`✅ Order ${orderId} updated to ${newStatus}`);
-        
         // Fire custom event to notify tracking component
         window.dispatchEvent(new CustomEvent('orderStatusUpdated', {
           detail: { orderId, newStatus, timestamp: new Date().toISOString() }
         }));
-      } else {
-        console.error(`❌ Failed to update order ${orderId}:`, response.statusText);
       }
-      
+
     } catch (error) {
-      console.error(`❌ Failed to update order ${orderId}:`, error);
+      // Silent error handling
     }
   }
 
@@ -114,7 +103,6 @@ class OrderStatusService {
     if (timeoutId) {
       clearTimeout(timeoutId);
       this.intervals.delete(orderId);
-      console.log(`🛑 Stopped automation for order ${orderId}`);
     }
   }
 
@@ -127,10 +115,10 @@ class OrderStatusService {
   async manualStatusUpdate(orderId, newStatus) {
     // Stop automation
     this.stopAutomation(orderId);
-    
+
     // Update status
     await this.updateOrderStatus(orderId, newStatus);
-    
+
     // Restart automation from new status
     this.scheduleNextUpdate(orderId, newStatus);
   }

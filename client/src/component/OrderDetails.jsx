@@ -24,7 +24,6 @@ const OrderDetails = () => {
         try {
             const token = localStorage.getItem('token');
 
-            console.log('Fetching order details for ID:', orderId);
 
             const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`, {
                 headers: {
@@ -35,13 +34,10 @@ const OrderDetails = () => {
 
             if (response.ok) {
                 const orderData = await response.json();
-                console.log('Order details fetched:', orderData);
                 setOrder(orderData);
             } else {
-                console.error('Failed to fetch order details:', response.status);
             }
         } catch (error) {
-            console.error('Error fetching order details:', error);
         } finally {
             setLoading(false);
         }
@@ -75,8 +71,6 @@ const OrderDetails = () => {
 
     // ✅ FIXED - Parse shipping address into individual fields
     const parseShippingInfo = (order) => {
-        console.log('Parsing shipping info for order:', order.id);
-        console.log('Raw shipping address:', order.shippingAddress);
 
         const shippingInfo = {
             name: order.customerName || 'Not provided',
@@ -122,15 +116,11 @@ const OrderDetails = () => {
             }
         }
 
-        console.log('Parsed shipping info:', shippingInfo);
         return shippingInfo;
     };
 
     // ✅ FIXED - Show order items properly
     const getOrderItems = (order) => {
-        console.log('Getting order items for order:', order.id);
-        console.log('Order.items:', order.items);
-        console.log('Order.orderItems:', order.orderItems);
 
         const items = order.items || order.orderItems || [];
 
@@ -175,8 +165,6 @@ const OrderDetails = () => {
             } else {
                 imageSrc = "https://placehold.co/100x100/png?text=No+Image";
             }
-
-            console.log('Image source for', productName, ':', imageSrc);
 
             return (
                 <div key={`${item.id || item.productId || index}`} className="item-card">

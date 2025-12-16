@@ -20,7 +20,12 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/checkout")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"})
+@CrossOrigin(origins = {
+    "http://localhost:3000", 
+    "http://localhost:5173",
+    "https://kovai-stories.vercel.app",
+    "https://kovaistories.com"
+})
 public class CheckoutController {
     
     @Autowired

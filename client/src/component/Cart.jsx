@@ -140,7 +140,7 @@ const Cart = () => {
       setSelectedItems([]);
       alert(`✅ Order sent via WhatsApp! ${itemsToRemove.length} item(s) removed from cart.`);
     } catch (error) {
-      console.error("Error removing items from cart:", error);
+      
       alert("Order sent, but there was an error removing items from cart.");
     }
   };

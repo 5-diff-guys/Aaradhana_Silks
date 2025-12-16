@@ -23,7 +23,12 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/orders")
-@CrossOrigin(origins = { "http://localhost:3000", "http://localhost:5173" })
+@CrossOrigin(origins = {
+    "http://localhost:3000", 
+    "http://localhost:5173",
+    "https://kovai-stories.vercel.app",
+    "https://kovaistories.com"
+})
 public class OrderController {
 
     @Autowired

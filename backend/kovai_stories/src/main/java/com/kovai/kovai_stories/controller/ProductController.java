@@ -18,7 +18,12 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(origins = "*") // ⚠️ Restrict later for production (means we need to remove this line when we need to deploye)
+@CrossOrigin(origins = {
+    "http://localhost:3000", 
+    "http://localhost:5173",
+    "https://kovai-stories.vercel.app",
+    "https://kovaistories.com"
+})
 public class ProductController {
 
     @Autowired

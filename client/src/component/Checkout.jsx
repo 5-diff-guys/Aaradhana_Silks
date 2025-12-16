@@ -115,11 +115,6 @@ const Checkout = () => {
     const handleCashOnDelivery = async () => {
         setLoading(true);
         try {
-            console.log('=== CHECKOUT DEBUG - COD ===');
-            console.log('Selected item:', selectedItem);
-            console.log('Order data:', orderData);
-
-            // ✅ FIXED - Proper order payload structure
             const orderPayload = {
                 userId: user?.id,
                 customerName: orderData.shippingAddress.fullName,
@@ -138,10 +133,6 @@ const Checkout = () => {
                 }]
             };
 
-            console.log('Final order payload being sent:', JSON.stringify(orderPayload, null, 2));
-            console.log('OrderItems array:', orderPayload.orderItems);
-            console.log('OrderItems count:', orderPayload.orderItems.length);
-
             const response = await fetch(`${API_BASE_URL}/api/orders/create`, {
                 method: 'POST',
                 headers: {
@@ -153,8 +144,7 @@ const Checkout = () => {
 
             if (response.ok) {
                 const result = await response.json();
-                console.log('✅ Order creation response:', result);
-
+                
                 // Show order confirmation
                 setOrderConfirmationData({
                     orderId: result.orderId,
@@ -170,11 +160,9 @@ const Checkout = () => {
                 removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
             } else {
                 const errorData = await response.text();
-                console.error('❌ Order creation failed:', errorData);
                 setError('Failed to place order. Please try again.');
             }
         } catch (error) {
-            console.error('❌ Order error:', error);
             setError('Network error. Please check your connection.');
         } finally {
             setLoading(false);
@@ -184,9 +172,7 @@ const Checkout = () => {
     const handleOnlinePayment = async () => {
         setLoading(true);
         try {
-            console.log('=== CHECKOUT DEBUG - ONLINE ===');
-            console.log('Selected item:', selectedItem);
-
+            
             const orderPayload = {
                 userId: user?.id,
                 customerName: orderData.shippingAddress.fullName,
@@ -205,8 +191,6 @@ const Checkout = () => {
                 }]
             };
 
-            console.log('Online payment payload:', JSON.stringify(orderPayload, null, 2));
-
             const response = await fetch(`${API_BASE_URL}/api/orders/create`, {
                 method: 'POST',
                 headers: {
@@ -218,8 +202,6 @@ const Checkout = () => {
 
             if (response.ok) {
                 const result = await response.json();
-                console.log('✅ Online payment order created:', result);
-
                 setOrderConfirmationData({
                     orderId: result.orderId,
                     totalAmount: orderPayload.totalAmount,
@@ -233,11 +215,9 @@ const Checkout = () => {
                 removeFromCart(selectedItem.id, selectedItem.selectedSize, selectedItem.selectedColor);
             } else {
                 const errorData = await response.text();
-                console.error('❌ Online payment failed:', errorData);
                 setError('Payment failed. Please try again.');
             }
         } catch (error) {
-            console.error('❌ Payment error:', error);
             setError('Payment failed. Please try again.');
         } finally {
             setLoading(false);
@@ -249,11 +229,6 @@ const Checkout = () => {
 
         setLoading(true);
         try {
-            // ✅ DEBUG - Let's see what cart data looks like
-            console.log('=== CHECKOUT DEBUG ===');
-            console.log('Current cart:', cart);
-            console.log('User:', user);
-
             const orderData = {
                 userId: user.id,
                 customerName: shippingDetails.fullName,
@@ -263,7 +238,6 @@ const Checkout = () => {
                 paymentMethod: paymentMethod,
                 totalAmount: totalAmount,
                 orderItems: cart.map(item => {
-                    console.log('Processing cart item:', item); // Debug each item
                     return {
                         productId: item.id,
                         productName: item.name || item.title, // Try both name and title
@@ -274,9 +248,6 @@ const Checkout = () => {
                     };
                 })
             };
-
-            console.log('Final order data being sent:', orderData);
-            console.log('Number of items in order:', orderData.orderItems.length);
 
             const response = await fetch(`${API_BASE_URL}/api/orders/create`, {
                 method: 'POST',
@@ -289,9 +260,7 @@ const Checkout = () => {
 
             if (response.ok) {
                 const result = await response.json();
-                console.log('Order placement response:', result);
-
-                // ✅ Show order confirmation modal
+                
                 setOrderConfirmationData({
                     orderId: result.orderId,
                     totalAmount: totalAmount,
@@ -306,12 +275,10 @@ const Checkout = () => {
                 // Clear cart logic here if needed
             } else {
                 const error = await response.text();
-                console.error('Order placement failed:', error);
-                alert('Failed to place order. Please try again.');
+                setError('Failed to place order. Please try again.');
             }
         } catch (error) {
-            console.error('Error placing order:', error);
-            alert('Error placing order. Please check your connection.');
+            setError('Error placing order. Please check your connection.');
         } finally {
             setLoading(false);
         }

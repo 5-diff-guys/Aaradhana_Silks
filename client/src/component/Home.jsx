@@ -129,7 +129,6 @@ const Home = () => {
         setHasMore(false);
       }
     } catch (err) {
-      console.error('Error loading more products:', err);
       setError('Failed to load more products');
     } finally {
       setLoadingMore(false);

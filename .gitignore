@@ -5,6 +5,24 @@ backend/kovai_stories/target/
 backend/kovai_stories/.idea/
 Admin/node_modules/
 
+# Environment files - NEVER COMMIT THESE
+*.env
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+backend/kovai_stories/.env*
+application-local.properties
+application-prod.properties
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
 # Default ignored files
 /shelf/
 /workspace.xml
