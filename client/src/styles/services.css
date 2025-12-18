@@ -77,6 +77,7 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
   position: relative;
   z-index: 1;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
 }
 
 /* No margins needed when using flex alignment */
@@ -86,6 +87,16 @@
 
 .service-item.reverse .service-media img {
   margin: 0;
+}
+
+/* Clickable media styling */
+.service-media.clickable {
+  cursor: pointer;
+}
+
+.service-media.clickable:hover img {
+  transform: scale(1.05);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
 }
 
 .shape-bg {
@@ -99,6 +110,7 @@
   border-radius: 18px;
   transform: rotate(-3deg);
   z-index: 0;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
 }
 
 .service-item.reverse .shape-bg {
@@ -123,13 +135,38 @@
   line-height: 1.6;
 }
 
-/* Entrance subtle parallax on hover */
+/* Entrance subtle parallax on hover - Desktop only */
 .service-item:hover .shape-bg {
-  transform: translateY(-4px) rotate(-3deg);
+  transform: translateY(-6px) rotate(-3deg);
+  box-shadow: 0 20px 40px rgba(43, 140, 255, 0.4);
 }
 
 .service-item.reverse:hover .shape-bg {
-  transform: translateY(-4px) rotate(3deg);
+  transform: translateY(-6px) rotate(3deg);
+  box-shadow: 0 20px 40px rgba(255, 90, 95, 0.4);
+}
+
+/* Smooth fade-in animation for content */
+.service-content {
+  animation: fadeInContent 0.6s ease forwards;
+  animation-delay: 0.2s;
+  opacity: 0;
+}
+
+.service-item.reveal .service-content {
+  opacity: 1;
+}
+
+@keyframes fadeInContent {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* Responsive: keep two-column layout, bigger images, smaller text */
@@ -163,12 +200,12 @@
   .service-item.reverse .shape-bg {
     left: 50%;
     right: auto;
-    transform: translateX(-50%) rotate(-3deg);
+    transform: translateX(-50%);
     width: calc(var(--svc-img-w) + 36px);
   }
 
   .service-item.reverse .shape-bg {
-    transform: translateX(-50%) rotate(3deg);
+    transform: translateX(-50%);
   }
 
   .service-content h3 {
@@ -179,6 +216,18 @@
   .service-content p {
     font-size: 0.85rem;
     line-height: 1.35;
+  }
+
+  /* Disable hover movement on mobile - keep shapes centered */
+  .service-item:hover .shape-bg,
+  .service-item.reverse:hover .shape-bg {
+    transform: translateX(-50%);
+    box-shadow: none;
+  }
+
+  /* Keep clickable hover effect on mobile but without movement */
+  .service-media.clickable:hover img {
+    transform: scale(1.03);
   }
 }
 
