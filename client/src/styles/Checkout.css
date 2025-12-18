@@ -243,6 +243,8 @@
   z-index: 1000;
   margin-top: 0.5rem;
   animation: dropdownSlide 0.3s ease-out;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 @keyframes dropdownSlide {
@@ -270,7 +272,7 @@
 }
 
 .payment-options {
-  padding: 0;
+  padding: 1.3rem;
 }
 
 .payment-option {
@@ -324,7 +326,6 @@
 }
 
 .dropdown-overlay {
-  position: fixed;
   top: 0;
   left: 0;
   right: 0;
@@ -443,18 +444,19 @@
   }
 
   .payment-dropdown {
-    position: fixed;
-    top: auto;
-    bottom: 0;
+    /* Keep dropdown below button on mobile too */
+    position: absolute;
+    top: 100%;
     left: 0;
     right: 0;
-    margin: 0;
-    border-radius: 12px 12px 0 0;
-    animation: slideUp 0.3s ease-out;
+    margin-top: 0.5rem;
+    border-radius: 8px;
+    animation: dropdownSlide 0.3s ease-out;
   }
 
   .dropdown-arrow {
-    display: none;
+    /* Keep arrow visible on mobile */
+    display: block;
   }
 }
 

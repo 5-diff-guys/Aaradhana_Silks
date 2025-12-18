@@ -71,6 +71,12 @@ const Checkout = () => {
     };
 
     const handlePlaceOrderClick = () => {
+        // If dropdown is already open, close it (toggle behavior)
+        if (showPaymentDropdown) {
+            setShowPaymentDropdown(false);
+            return;
+        }
+
         // Validate shipping address
         const { shippingAddress } = orderData;
         if (!shippingAddress.fullName || !shippingAddress.email || !shippingAddress.phone ||
@@ -144,7 +150,7 @@ const Checkout = () => {
 
             if (response.ok) {
                 const result = await response.json();
-                
+
                 // Show order confirmation
                 setOrderConfirmationData({
                     orderId: result.orderId,
@@ -172,7 +178,7 @@ const Checkout = () => {
     const handleOnlinePayment = async () => {
         setLoading(true);
         try {
-            
+
             const orderPayload = {
                 userId: user?.id,
                 customerName: orderData.shippingAddress.fullName,
@@ -260,7 +266,7 @@ const Checkout = () => {
 
             if (response.ok) {
                 const result = await response.json();
-                
+
                 setOrderConfirmationData({
                     orderId: result.orderId,
                     totalAmount: totalAmount,
@@ -492,7 +498,12 @@ const Checkout = () => {
                                                 disabled={loading}
                                                 type="button"
                                             >
-                                                <span className="payment-icon">💵</span>
+                                                <span className="payment-icon">
+                                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="#28a745" />
+                                                        <path d="M12.31 11.14C10.9 10.62 10.5 10.12 10.5 9.44C10.5 8.64 11.21 8.06 12.37 8.06C13.6 8.06 14.1 8.66 14.16 9.5H15.67C15.6 8.18 14.73 7 13.37 6.69V5.5H11.37V6.67C10.14 6.93 9.17 7.77 9.17 9.47C9.17 11.47 10.67 12.22 12.37 12.78C13.93 13.28 14.17 13.94 14.17 14.63C14.17 15.13 13.83 15.94 12.37 15.94C11.03 15.94 10.43 15.31 10.33 14.5H8.83C8.94 16.18 10.14 17 11.37 17.26V18.5H13.37V17.27C14.61 17.04 15.5 16.31 15.5 14.62C15.5 12.27 13.72 11.66 12.31 11.14Z" fill="#28a745" />
+                                                    </svg>
+                                                </span>
                                                 <div className="payment-text">
                                                     <strong>Cash on Delivery</strong>
                                                     <small>Pay ₹{totalAmount.toFixed(2)} when order arrives</small>
@@ -505,7 +516,12 @@ const Checkout = () => {
                                                 disabled={loading}
                                                 type="button"
                                             >
-                                                <span className="payment-icon">💳</span>
+                                                <span className="payment-icon">
+                                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M20 4H4C2.89 4 2.01 4.89 2.01 6L2 18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4ZM20 18H4V12H20V18ZM20 8H4V6H20V8Z" fill="#667eea" />
+                                                        <path d="M6 14H10V16H6V14Z" fill="#667eea" />
+                                                    </svg>
+                                                </span>
                                                 <div className="payment-text">
                                                     <strong>Online Payment</strong>
                                                     <small>Pay ₹{totalAmount.toFixed(2)} with card/UPI</small>
