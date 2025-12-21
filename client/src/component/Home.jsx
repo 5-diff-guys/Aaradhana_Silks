@@ -24,34 +24,85 @@ const Home = () => {
 
   const PRODUCTS_PER_PAGE = 15;
 
-  // ✅ Fetch initial products with server-side pagination
+  // ⚡ PERFORMANCE OPTIMIZATION: Progressive product loading
+  // Fetch products in batches and display them immediately as they arrive
   useEffect(() => {
-    const fetchInitialProducts = async () => {
+    const fetchProductsProgressively = async () => {
       setLoading(true);
       setError(null);
 
       try {
-        // Fetch first page of products (15 items)
-        const response = await fetch(
-          `${API_BASE_URL}/api/products?page=${page}&size=${PRODUCTS_PER_PAGE}`
-        );
+        // Fetch products in larger batches (5 at a time) to reduce API calls
+        const BATCH_SIZE = 5;
+        const loadedProducts = [];
+        let currentBatch = 0;
 
-        if (!response.ok) throw new Error(`Failed to fetch products: ${response.status}`);
+        // Start fetching categories in parallel (don't wait for it)
+        fetch(`${API_BASE_URL}/api/products/categories`)
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data?.categories) {
+              setCategories(data.categories);
+            }
+          })
+          .catch(err => console.log('Categories fetch failed:', err));
 
-        const data = await response.json();
-        setProducts(data);
-        setFilteredProducts(data);
+        // Fetch products in batches
+        while (loadedProducts.length < PRODUCTS_PER_PAGE) {
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/api/products?page=${currentBatch}&size=${BATCH_SIZE}`
+            );
 
-        // Fetch categories separately (lightweight request)
-        const categoriesResponse = await fetch(`${API_BASE_URL}/api/products/categories`);
-        if (categoriesResponse.ok) {
-          const categoriesData = await categoriesResponse.json();
-          setCategories(categoriesData.categories || []);
+            if (!response.ok) {
+              // If we get an error, stop loading
+              if (response.status === 404 || response.status === 204) {
+                setHasMore(false);
+                break;
+              }
+              throw new Error(`Failed to fetch batch ${currentBatch}`);
+            }
+
+            const batchData = await response.json();
+
+            // If no products returned, we've reached the end
+            if (!batchData || batchData.length === 0) {
+              setHasMore(false);
+              break;
+            }
+
+            // Add batch to loaded products
+            loadedProducts.push(...batchData);
+
+            // ⚡ Update UI immediately as each batch loads
+            setProducts([...loadedProducts]);
+            setFilteredProducts([...loadedProducts]);
+            setTotalProducts(loadedProducts.length);
+
+            // If we got fewer products than requested, no more products available
+            if (batchData.length < BATCH_SIZE) {
+              setHasMore(false);
+              break;
+            }
+
+            currentBatch++;
+
+            // Stop if we've loaded enough for the first page
+            if (loadedProducts.length >= PRODUCTS_PER_PAGE) {
+              setHasMore(true);
+              break;
+            }
+
+          } catch (err) {
+            console.error(`Failed to fetch batch ${currentBatch}:`, err);
+            // If first batch fails, show error
+            if (currentBatch === 0) {
+              throw err;
+            }
+            // Otherwise, just stop loading more
+            break;
+          }
         }
-
-        // Check if there are more products
-        setHasMore(data.length === PRODUCTS_PER_PAGE);
-        setTotalProducts(data.length);
 
       } catch (err) {
         setError(err.message);
@@ -60,7 +111,7 @@ const Home = () => {
       }
     };
 
-    fetchInitialProducts();
+    fetchProductsProgressively();
   }, []);
 
   // ✅ Apply search and filter on client-side (for already loaded products)

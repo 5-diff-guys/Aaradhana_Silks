@@ -55,26 +55,41 @@ const MyOrders = () => {
             const token = localStorage.getItem('token');
             const user = JSON.parse(localStorage.getItem('user'));
 
+            // ✅ DEBUG: Log user information
+            console.log('🔍 DEBUG - User from localStorage:', user);
+            console.log('🔍 DEBUG - User ID:', user?.id);
+            console.log('🔍 DEBUG - Full user object:', JSON.stringify(user, null, 2));
+
             if (!user || !user.id) {
+                console.error('❌ No user or user.id found in localStorage');
                 setLoading(false);
                 return;
             }
 
-            const response = await fetch(`${API_BASE_URL}/api/orders/user/${user.id}`, {
+            const apiUrl = `${API_BASE_URL}/api/orders/user/${user.id}`;
+            console.log('🔍 DEBUG - Fetching from URL:', apiUrl);
+
+            const response = await fetch(apiUrl, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 }
             });
 
+            console.log('🔍 DEBUG - Response status:', response.status);
+            console.log('🔍 DEBUG - Response ok:', response.ok);
+
             if (response.ok) {
                 const ordersData = await response.json();
+                console.log('✅ DEBUG - Orders received:', ordersData);
+                console.log('✅ DEBUG - Number of orders:', ordersData?.length);
                 setOrders(ordersData || []);
             } else {
-                
+                const errorText = await response.text();
+                console.error('❌ DEBUG - Error response:', errorText);
             }
         } catch (error) {
-            
+            console.error('❌ DEBUG - Fetch error:', error);
         } finally {
             setLoading(false);
         }
@@ -205,7 +220,7 @@ const MyOrders = () => {
                 alert(data.message || 'Failed to cancel order');
             }
         } catch (error) {
-            
+
             alert('Error cancelling order. Please try again.');
         } finally {
             setCancellingOrderId(null);
