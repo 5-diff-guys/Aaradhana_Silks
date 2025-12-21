@@ -24,7 +24,6 @@ const Home = () => {
 
   const PRODUCTS_PER_PAGE = 15;
 
-  // ⚡ PERFORMANCE OPTIMIZATION: Progressive product loading
   // Fetch products in batches and display them immediately as they arrive
   useEffect(() => {
     const fetchProductsProgressively = async () => {
