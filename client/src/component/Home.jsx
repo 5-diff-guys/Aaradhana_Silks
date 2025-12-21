@@ -114,27 +114,71 @@ const Home = () => {
     fetchProductsProgressively();
   }, []);
 
-  // ✅ Apply search and filter on client-side (for already loaded products)
+  // ⚡ Server-side search - searches entire database, not just loaded products
   useEffect(() => {
-    let filtered = products;
+    // Debounce search to avoid too many API calls
+    const searchTimeout = setTimeout(async () => {
+      // If there's a search query or category filter, fetch from server
+      if (searchQuery.trim() || selectedCategory !== 'all') {
+        try {
+          setLoading(true);
 
-    // Apply search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(product =>
-        product.name.toLowerCase().includes(query) ||
-        product.description?.toLowerCase().includes(query) ||
-        product.category?.toLowerCase().includes(query) ||
-        product.brand?.toLowerCase().includes(query)
-      );
-    }
+          // Build search URL with query parameters
+          let searchUrl = `${API_BASE_URL}/api/products/search?`;
 
-    // Apply category filter
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(product => product.category === selectedCategory);
-    }
+          if (searchQuery.trim()) {
+            searchUrl += `query=${encodeURIComponent(searchQuery)}&`;
+          }
 
-    setFilteredProducts(filtered);
+          if (selectedCategory !== 'all') {
+            searchUrl += `category=${encodeURIComponent(selectedCategory)}&`;
+          }
+
+          const response = await fetch(searchUrl);
+
+          console.log('🔍 SEARCHING DATABASE with URL:', searchUrl);
+
+          if (response.ok) {
+            const searchData = await response.json();
+            // Backend returns {products: [...], totalItems: N, ...}
+            const searchResults = searchData.products || searchData;
+            console.log('✅ Database search returned', searchResults.length, 'products');
+            setFilteredProducts(searchResults);
+          } else {
+            // If search endpoint doesn't exist, fall back to client-side filtering
+            console.log('Server search not available, using client-side filter');
+            let filtered = products;
+
+            if (searchQuery.trim()) {
+              const query = searchQuery.toLowerCase();
+              filtered = filtered.filter(product =>
+                product.name.toLowerCase().includes(query) ||
+                product.description?.toLowerCase().includes(query) ||
+                product.category?.toLowerCase().includes(query) ||
+                product.brand?.toLowerCase().includes(query)
+              );
+            }
+
+            if (selectedCategory !== 'all') {
+              filtered = filtered.filter(product => product.category === selectedCategory);
+            }
+
+            setFilteredProducts(filtered);
+          }
+        } catch (err) {
+          console.error('Search failed:', err);
+          // Fall back to showing all loaded products
+          setFilteredProducts(products);
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        // No search/filter - show all loaded products
+        setFilteredProducts(products);
+      }
+    }, 3000); // Wait 1 second after user stops typing
+
+    return () => clearTimeout(searchTimeout);
   }, [searchQuery, selectedCategory, products]);
 
   // Handle advanced search navigation
@@ -266,9 +310,50 @@ const Home = () => {
               <p>Try different keywords or browse all categories</p>
               <button
                 className="browse-all-btn"
-                onClick={() => {
+                onClick={async () => {
+                  // Clear search and category
                   setSearchQuery('');
                   setSelectedCategory('all');
+
+                  // Reload products progressively
+                  setLoading(true);
+                  const BATCH_SIZE = 5;
+                  const loadedProducts = [];
+                  let currentBatch = 0;
+
+                  try {
+                    // Keep loading until no more products (load ALL products)
+                    while (true) {
+                      const response = await fetch(
+                        `${API_BASE_URL}/api/products?page=${currentBatch}&size=${BATCH_SIZE}`
+                      );
+
+                      if (!response.ok || response.status === 404) break;
+
+                      const batchData = await response.json();
+                      if (!batchData || batchData.length === 0) break;
+
+                      loadedProducts.push(...batchData);
+                      setProducts([...loadedProducts]);
+                      setFilteredProducts([...loadedProducts]);
+                      setTotalProducts(loadedProducts.length);
+
+                      // If we got fewer products than requested, we've reached the end
+                      if (batchData.length < BATCH_SIZE) {
+                        setHasMore(false);
+                        break;
+                      }
+
+                      currentBatch++;
+                    }
+
+                    // All products loaded, hide "Load More" button
+                    setHasMore(false);
+                  } catch (err) {
+                    console.error('Failed to reload products:', err);
+                  } finally {
+                    setLoading(false);
+                  }
                 }}
               >
                 Browse All Products

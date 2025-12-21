@@ -72,12 +72,6 @@ const Footer = () => {
               <li>
                 <Link to="/home">Shop All</Link>
               </li>
-              <li>
-                <Link to="/home">New Arrivals</Link>
-              </li>
-              <li>
-                <Link to="/home">Best Sellers</Link>
-              </li>
             </ul>
           </div>
 
@@ -93,8 +87,6 @@ const Footer = () => {
                 'Returns & Exchange',
                 'Track Order',
                 'FAQ\'s',
-                'Privacy Policy',
-                'Terms of Service',
                 'Contact Us'
               ].map((link) => (
                 <li key={link}>

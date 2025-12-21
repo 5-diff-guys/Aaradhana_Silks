@@ -19,10 +19,10 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/products")
 @CrossOrigin(origins = {
-    "http://localhost:3000", 
-    "http://localhost:5173",
-    "https://kovai-stories.vercel.app",
-    "https://kovaistories.com"
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://kovai-stories.vercel.app",
+        "https://kovaistories.com"
 })
 public class ProductController {
 
@@ -33,10 +33,10 @@ public class ProductController {
     private ReviewRepository reviewRepository;
 
     // ✅ Get all products
-   // @GetMapping
-   // public ResponseEntity<List<Product>> getAllProducts() {
-   //     return ResponseEntity.ok(productRepository.findAll());
-   // }
+    // @GetMapping
+    // public ResponseEntity<List<Product>> getAllProducts() {
+    // return ResponseEntity.ok(productRepository.findAll());
+    // }
 
     // ✅ Get product by ID
     @GetMapping("/{id}")
@@ -44,18 +44,18 @@ public class ProductController {
         Optional<Product> product = productRepository.findById(id);
         if (product.isPresent()) {
             Product prod = product.get();
-            
+
             // Calculate review stats
             List<Review> reviews = reviewRepository.findByProductIdOrderByCreatedAtDesc(id);
             if (!reviews.isEmpty()) {
                 double avgRating = reviews.stream()
-                    .mapToInt(Review::getRating)
-                    .average()
-                    .orElse(0.0);
+                        .mapToInt(Review::getRating)
+                        .average()
+                        .orElse(0.0);
                 prod.setAverageRating(Math.round(avgRating * 10.0) / 10.0);
                 prod.setTotalReviews(reviews.size());
             }
-            
+
             return ResponseEntity.ok(prod);
         }
         return ResponseEntity.notFound().build();
@@ -74,17 +74,16 @@ public class ProductController {
     @GetMapping
     public ResponseEntity<List<Product>> getProducts(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
+            @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
         List<Product> products = productRepository.findAll(pageable).getContent();
-        
+
         // Process products to handle base64 images properly
         products.forEach(this::processProductImages);
-        
+
         return ResponseEntity.ok(products);
     }
-    
+
     private void processProductImages(Product product) {
         // Remove base64 processing logic
         // Supabase URLs are directly stored in the `images` field
@@ -136,8 +135,7 @@ public class ProductController {
             @RequestParam(required = false, defaultValue = "name") String sortBy,
             @RequestParam(required = false, defaultValue = "asc") String sortDir,
             @RequestParam(required = false, defaultValue = "0") int page,
-            @RequestParam(required = false, defaultValue = "12") int size
-    ) {
+            @RequestParam(required = false, defaultValue = "12") int size) {
         try {
             System.out.println("=== PRODUCT SEARCH DEBUG ===");
             System.out.println("Query: " + query);
@@ -145,32 +143,48 @@ public class ProductController {
             System.out.println("Price Range: " + minPrice + " - " + maxPrice);
 
             List<Product> allProducts = productRepository.findAll();
-            
+
             // Apply filters
             List<Product> filteredProducts = allProducts.stream()
-                .filter(product -> {
-                    if (query != null && !query.trim().isEmpty()) {
-                        String searchQuery = query.toLowerCase();
-                        return product.getName().toLowerCase().contains(searchQuery) ||
-                               product.getDescription().toLowerCase().contains(searchQuery) ||
-                               (product.getCategory() != null && 
-                                product.getCategory().toLowerCase().contains(searchQuery));
-                    }
-                    return true;
-                })
-                .filter(product -> {
-                    if (category != null && !category.trim().isEmpty() && !category.equals("all")) {
-                        return product.getCategory() != null && 
-                               product.getCategory().equalsIgnoreCase(category);
-                    }
-                    return true;
-                })
-                .filter(product -> {
-                    if (minPrice != null && product.getPrice() < minPrice) return false;
-                    if (maxPrice != null && product.getPrice() > maxPrice) return false;
-                    return true;
-                })
-                .collect(Collectors.toList());
+                    .filter(product -> {
+                        if (query != null && !query.trim().isEmpty()) {
+                            String searchQuery = query.toLowerCase();
+
+                            // Check name (always exists)
+                            boolean nameMatches = product.getName() != null &&
+                                    product.getName().toLowerCase().contains(searchQuery);
+
+                            // Check description (might be null)
+                            boolean descMatches = product.getDescription() != null &&
+                                    product.getDescription().toLowerCase().contains(searchQuery);
+
+                            // Check category (might be null)
+                            boolean categoryMatches = product.getCategory() != null &&
+                                    product.getCategory().toLowerCase().contains(searchQuery);
+
+                            // Check brand (might be null)
+                            boolean brandMatches = product.getBrand() != null &&
+                                    product.getBrand().toLowerCase().contains(searchQuery);
+
+                            return nameMatches || descMatches || categoryMatches || brandMatches;
+                        }
+                        return true;
+                    })
+                    .filter(product -> {
+                        if (category != null && !category.trim().isEmpty() && !category.equals("all")) {
+                            return product.getCategory() != null &&
+                                    product.getCategory().equalsIgnoreCase(category);
+                        }
+                        return true;
+                    })
+                    .filter(product -> {
+                        if (minPrice != null && product.getPrice() < minPrice)
+                            return false;
+                        if (maxPrice != null && product.getPrice() > maxPrice)
+                            return false;
+                        return true;
+                    })
+                    .collect(Collectors.toList());
 
             // Apply sorting
             filteredProducts.sort((p1, p2) -> {
@@ -203,7 +217,7 @@ public class ProductController {
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                .body(Map.of("message", "Search failed: " + e.getMessage()));
+                    .body(Map.of("message", "Search failed: " + e.getMessage()));
         }
     }
 
@@ -213,19 +227,19 @@ public class ProductController {
         try {
             List<Product> products = productRepository.findAll();
             Set<String> categories = products.stream()
-                .map(Product::getCategory)
-                .filter(Objects::nonNull)
-                .filter(cat -> !cat.trim().isEmpty())
-                .collect(Collectors.toSet());
-            
+                    .map(Product::getCategory)
+                    .filter(Objects::nonNull)
+                    .filter(cat -> !cat.trim().isEmpty())
+                    .collect(Collectors.toSet());
+
             List<String> sortedCategories = categories.stream()
-                .sorted()
-                .collect(Collectors.toList());
+                    .sorted()
+                    .collect(Collectors.toList());
 
             return ResponseEntity.ok(Map.of("categories", sortedCategories));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                .body(Map.of("message", "Failed to fetch categories"));
+                    .body(Map.of("message", "Failed to fetch categories"));
         }
     }
 
@@ -240,26 +254,26 @@ public class ProductController {
             List<Product> products = productRepository.findAll();
             String searchQuery = query.toLowerCase().trim();
             Set<String> suggestions = new HashSet<>();
-            
+
             products.forEach(product -> {
                 if (product.getName().toLowerCase().contains(searchQuery)) {
                     suggestions.add(product.getName());
                 }
-                if (product.getCategory() != null && 
-                    product.getCategory().toLowerCase().contains(searchQuery)) {
+                if (product.getCategory() != null &&
+                        product.getCategory().toLowerCase().contains(searchQuery)) {
                     suggestions.add(product.getCategory());
                 }
             });
 
             List<String> sortedSuggestions = suggestions.stream()
-                .sorted()
-                .limit(10)
-                .collect(Collectors.toList());
+                    .sorted()
+                    .limit(10)
+                    .collect(Collectors.toList());
 
             return ResponseEntity.ok(Map.of("suggestions", sortedSuggestions));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                .body(Map.of("message", "Failed to fetch suggestions"));
+                    .body(Map.of("message", "Failed to fetch suggestions"));
         }
     }
 
@@ -268,7 +282,7 @@ public class ProductController {
     public ResponseEntity<?> getPriceRange() {
         try {
             List<Product> products = productRepository.findAll();
-            
+
             if (products.isEmpty()) {
                 return ResponseEntity.ok(Map.of("minPrice", 0, "maxPrice", 0));
             }
@@ -277,12 +291,11 @@ public class ProductController {
             double maxPrice = products.stream().mapToDouble(Product::getPrice).max().orElse(0);
 
             return ResponseEntity.ok(Map.of(
-                "minPrice", Math.floor(minPrice),
-                "maxPrice", Math.ceil(maxPrice)
-            ));
+                    "minPrice", Math.floor(minPrice),
+                    "maxPrice", Math.ceil(maxPrice)));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                .body(Map.of("message", "Failed to fetch price range"));
+                    .body(Map.of("message", "Failed to fetch price range"));
         }
     }
 
