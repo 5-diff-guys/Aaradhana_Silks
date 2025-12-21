@@ -9,7 +9,7 @@ function Navbar() {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
-  const { cart } = useCart();
+  const { cart, fetchCart } = useCart(); // ⚡ Get fetchCart for lazy loading
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");

@@ -187,9 +187,11 @@ export const CartProvider = ({ children }) => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchCart().catch((err) => console.log("Cart fetch skipped:", err));
-  }, []);
+  // ⚡ PERFORMANCE OPTIMIZATION: Don't auto-fetch cart on mount
+  // Cart will be fetched lazily when user clicks cart icon or navigates to cart page
+  // useEffect(() => {
+  //   fetchCart().catch((err) => console.log("Cart fetch skipped:", err));
+  // }, []);
 
 
   // Automatic token refresh when token is about to expire
