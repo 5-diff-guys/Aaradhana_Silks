@@ -79,6 +79,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -102,7 +103,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
   pointer-events: none;
 }
 
@@ -169,16 +170,29 @@
   padding-left: 20px;
 }
 
-.menu-item svg,
-.menu-item .icon {
-  width: 18px;
-  height: 18px;
-  opacity: 0.7;
+.menu-item .menu-icon {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  color: #667eea;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
 }
 
-.menu-item:hover svg,
-.menu-item:hover .icon {
+.menu-item:hover .menu-icon {
   opacity: 1;
+  transform: scale(1.1);
+  color: #764ba2;
+}
+
+.menu-item.logout .menu-icon {
+  color: #e53e3e;
+}
+
+.menu-item.logout:hover .menu-icon {
+  color: #c53030;
+  transform: scale(1.1) rotate(-5deg);
 }
 
 .menu-item.logout {
@@ -197,16 +211,16 @@
   .profile-name {
     max-width: 80px;
   }
-  
+
   .dropdown-menu {
     right: -10px;
     min-width: 220px;
   }
-  
+
   .user-info {
     padding: 14px;
   }
-  
+
   .user-avatar {
     width: 38px;
     height: 38px;
@@ -218,21 +232,21 @@
   .profile-name {
     display: none;
   }
-  
+
   .profile-btn {
     padding: 8px 12px;
   }
-  
+
   .profile-avatar {
     width: 32px;
     height: 32px;
   }
-  
+
   .dropdown-menu {
     right: -15px;
     min-width: 200px;
   }
-  
+
   .menu-item {
     padding: 10px 14px;
     font-size: 13px;

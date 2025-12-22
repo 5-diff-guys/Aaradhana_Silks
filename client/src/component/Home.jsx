@@ -175,7 +175,7 @@ const Home = () => {
         // No search/filter - show all loaded products
         setFilteredProducts(products);
       }
-    }, 3000); // Wait 1 second after user stops typing
+    }, 2000); // Wait 1 second after user stops typing
 
     return () => clearTimeout(searchTimeout);
   }, [searchQuery, selectedCategory, products]);
