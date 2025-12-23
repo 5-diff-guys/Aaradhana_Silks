@@ -153,7 +153,15 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       {/* ✅ Correct way to conditionally render Footer */}
-      {location.pathname !== '/login' && location.pathname !== '/cart' && location.pathname !== '/whatsapp-cart' && location.pathname !== '/my-profile' &&<Footer />}
+      {location.pathname !== '/login' &&
+       location.pathname !== '/wishlist'&&
+        location.pathname !== '/cart' &&
+         location.pathname !== '/whatsapp-cart' &&
+          location.pathname !== '/my-profile' &&
+          location.pathname !== '/my-orders' &&
+          location.pathname !== '/checkout' &&
+          location.pathname !== '/customer-support' &&
+          <Footer />}
     </CartProvider>
   );
 }
