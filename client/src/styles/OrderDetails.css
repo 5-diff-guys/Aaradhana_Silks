@@ -138,9 +138,10 @@
 .status-badges {
   display: flex;
   gap: 15px;
-  justify-content: center;
   margin-bottom: 35px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .status-badge,
@@ -162,7 +163,7 @@
 }
 
 .status-badge.confirmed {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #07df97, #059669);
   color: white;
 }
 
@@ -279,6 +280,12 @@
   gap: 8px;
 }
 
+.shipping-label svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 .shipping-label::after {
   content: ':';
   margin-left: 2px;
@@ -325,26 +332,7 @@
   color: #ef4444;
 }
 
-/* Icons for each field */
-.shipping-row:nth-child(1) .shipping-label::before {
-  content: '👤';
-  font-size: 16px;
-}
-
-.shipping-row:nth-child(2) .shipping-label::before {
-  content: '📧';
-  font-size: 16px;
-}
-
-.shipping-row:nth-child(3) .shipping-label::before {
-  content: '📱';
-  font-size: 16px;
-}
-
-.shipping-row:nth-child(4) .shipping-label::before {
-  content: '🏠';
-  font-size: 16px;
-}
+/* Icons removed - will use inline SVG in JSX instead */
 
 /* ====== ITEMS SECTION ====== */
 .items-container {
@@ -482,13 +470,16 @@
   }
 
   .status-badges {
-    flex-direction: column;
-    align-items: stretch;
+    /* Keep badges on same line even on mobile */
+    flex-direction: row;
+    overflow-x: auto;
   }
 
   .status-badge,
   .payment-badge {
     text-align: center;
+    font-size: 0.75rem;
+    padding: 10px 18px;
   }
 
   .details-section h4 {
@@ -632,8 +623,14 @@
 
 .item-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 15px;
+}
+
+.item-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 @media (max-width: 600px) {

@@ -197,7 +197,8 @@
   display: flex;
   gap: 12px;
   margin-bottom: 20px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .status-confirmed,
@@ -212,6 +213,8 @@
   letter-spacing: 0.8px;
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
   transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .order-status-badge:hover {
@@ -228,6 +231,8 @@
   letter-spacing: 0.8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .payment-status.pending {
@@ -372,7 +377,8 @@
   margin-top: 20px;
   padding-top: 20px;
   border-top: 2px solid #e2e8f0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .order-actions button,
@@ -392,6 +398,8 @@
   letter-spacing: 1px;
   position: relative;
   overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .view-details-btn {
@@ -792,6 +800,8 @@
 
   .continue-shopping-btn {
     width: 100%;
+    font-size: 0.8rem;
+    padding: 10px 20px;
   }
 
   .order-header-left {
@@ -823,7 +833,9 @@
   }
 
   .status-badges-row {
-    flex-direction: column;
+    /* Keep badges on same line even on mobile */
+    flex-direction: row;
+    overflow-x: auto;
     gap: 10px;
   }
 
@@ -831,18 +843,28 @@
   .payment-status,
   .order-status-badge {
     text-align: center;
+    font-size: 0.75rem;
+    padding: 8px 16px;
   }
 
   .order-actions-row,
   .order-actions {
-    flex-direction: column;
-    gap: 10px;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    gap: 8px;
+    justify-content: flex-start !important;
   }
 
   .view-details-btn,
   .track-order-btn,
   .cancel-order-btn {
-    width: 100%;
+    min-width: 90px !important;
+    font-size: 0.65rem !important;
+    padding: 8px 12px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    letter-spacing: 0.3px !important;
   }
 
   .order-item-row {
@@ -864,6 +886,11 @@
     font-size: 1.5rem;
   }
 
+  .continue-shopping-btn {
+    font-size: 0.75rem;
+    padding: 9px 16px;
+  }
+
   .order-card-summary,
   .order-card {
     padding: 20px;
@@ -878,9 +905,11 @@
   }
 
   .order-actions button {
-    padding: 10px 20px;
-    font-size: 0.85rem;
-    min-width: 100%;
+    padding: 7px 10px !important;
+    font-size: 0.6rem !important;
+    min-width: 80px !important;
+    flex-shrink: 0 !important;
+    letter-spacing: 0.2px !important;
   }
 
   .modal-body {

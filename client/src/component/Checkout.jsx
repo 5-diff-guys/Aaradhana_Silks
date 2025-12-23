@@ -39,13 +39,19 @@ const Checkout = () => {
             const userInfo = JSON.parse(userData);
             setUser(userInfo);
 
-            // ✅ Pre-fill user's email and name from login
+            // ✅ Auto-fill all saved profile data in checkout form
             setOrderData(prev => ({
                 ...prev,
                 shippingAddress: {
                     ...prev.shippingAddress,
                     fullName: userInfo.name || userInfo.fullName || '',
-                    email: userInfo.email || ''
+                    email: userInfo.email || '',
+                    phone: userInfo.phone || '',
+                    address: userInfo.address || '',
+                    city: userInfo.city || '',
+                    state: userInfo.state || '',
+                    pincode: userInfo.pincode || '',
+                    landmark: '' // Landmark is optional, don't auto-fill
                 }
             }));
         }

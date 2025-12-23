@@ -59,16 +59,39 @@ const MyProfile = () => {
 
       if (response.ok) {
         const updatedUser = await response.json();
-        
+        console.log('API Response:', updatedUser);
+
+        // Create merged user with data from editData (what we know we sent)
+        const mergedUser = {
+          ...user,  // Keep existing user data (id, email, createdAt, etc.)
+          name: editData.name,
+          phone: editData.phone,
+          address: editData.address,
+          city: editData.city,
+          state: editData.state,
+          pincode: editData.pincode,
+          // Preserve critical fields
+          email: user.email,
+          id: user.id
+        };
+
+        console.log('Merged User Data:', mergedUser);
+
         // Update local storage
-        localStorage.setItem('user', JSON.stringify(updatedUser));
-        setUser(updatedUser);
+        localStorage.setItem('user', JSON.stringify(mergedUser));
+        setUser(mergedUser);
         setIsEditing(false);
         setMessage('Profile updated successfully!');
+
+        // Auto-hide message after 3 seconds
+        setTimeout(() => setMessage(''), 3000);
       } else {
+        const errorText = await response.text();
+        console.error('API Error:', errorText);
         setMessage('Failed to update profile. Please try again.');
       }
     } catch (error) {
+      console.error('Error updating profile:', error);
       setMessage('Error updating profile. Please try again.');
     } finally {
       setLoading(false);
@@ -131,12 +154,12 @@ const MyProfile = () => {
                     <label>Full Name</label>
                     <p>{user.name || 'Not provided'}</p>
                   </div>
-                  
+
                   <div className="info-item">
                     <label>Email Address</label>
                     <p>{user.email}</p>
                   </div>
-                  
+
                   <div className="info-item">
                     <label>Phone Number</label>
                     <p>{user.phone || 'Not provided'}</p>
@@ -144,35 +167,35 @@ const MyProfile = () => {
                       <span className="add-info">Click edit to add phone number</span>
                     )}
                   </div>
-                  
+
                   <div className="info-item">
                     <label>Address</label>
                     <p>{user.address || 'Not provided'}</p>
                   </div>
-                  
+
                   <div className="info-item">
                     <label>City</label>
                     <p>{user.city || 'Not provided'}</p>
                   </div>
-                  
+
                   <div className="info-item">
                     <label>State</label>
                     <p>{user.state || 'Not provided'}</p>
                   </div>
-                  
+
                   <div className="info-item">
                     <label>PIN Code</label>
                     <p>{user.pincode || 'Not provided'}</p>
                   </div>
-                  
+
                   <div className="info-item">
                     <label>Member Since</label>
                     <p>{new Date(user.createdAt || Date.now()).toLocaleDateString()}</p>
                   </div>
                 </div>
-                
+
                 <div className="profile-actions">
-                  <button 
+                  <button
                     className="edit-btn"
                     onClick={() => setIsEditing(true)}
                   >
@@ -195,7 +218,7 @@ const MyProfile = () => {
                       required
                     />
                   </div>
-                  
+
                   <div className="form-group">
                     <label>Email Address</label>
                     <input
@@ -206,7 +229,7 @@ const MyProfile = () => {
                     />
                     <small>Email cannot be changed</small>
                   </div>
-                  
+
                   <div className="form-group">
                     <label>Phone Number *</label>
                     <input
@@ -219,7 +242,7 @@ const MyProfile = () => {
                       maxLength="10"
                     />
                   </div>
-                  
+
                   <div className="form-group full-width">
                     <label>Address</label>
                     <textarea
@@ -230,7 +253,7 @@ const MyProfile = () => {
                       rows="3"
                     />
                   </div>
-                  
+
                   <div className="form-group">
                     <label>City</label>
                     <input
@@ -241,7 +264,7 @@ const MyProfile = () => {
                       placeholder="Enter your city"
                     />
                   </div>
-                  
+
                   <div className="form-group">
                     <label>State</label>
                     <input
@@ -252,7 +275,7 @@ const MyProfile = () => {
                       placeholder="Enter your state"
                     />
                   </div>
-                  
+
                   <div className="form-group">
                     <label>PIN Code</label>
                     <input
@@ -266,16 +289,16 @@ const MyProfile = () => {
                     />
                   </div>
                 </div>
-                
+
                 <div className="profile-actions">
-                  <button 
+                  <button
                     className="save-btn"
                     onClick={handleSave}
                     disabled={loading}
                   >
                     {loading ? 'Saving...' : '💾 Save Changes'}
                   </button>
-                  <button 
+                  <button
                     className="cancel-btn"
                     onClick={handleCancel}
                     disabled={loading}

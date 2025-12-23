@@ -617,17 +617,30 @@ public class UserController {
         }
 
         User user = opt.get();
-        // Update fields
-        user.setName(updateRequest.getOrDefault("name", user.getName()));
-        user.setPhone(updateRequest.getOrDefault("phone", user.getPhone()));
-        user.setAddress(updateRequest.getOrDefault("address", user.getAddress()));
-        user.setCity(updateRequest.getOrDefault("city", user.getCity()));
-        user.setState(updateRequest.getOrDefault("state", user.getState()));
-        user.setPincode(updateRequest.getOrDefault("pincode", user.getPincode()));
+        // Update fields - only update if value is provided and not empty
+        if (updateRequest.containsKey("name") && !updateRequest.get("name").trim().isEmpty()) {
+            user.setName(updateRequest.get("name"));
+        }
+        if (updateRequest.containsKey("phone")) {
+            user.setPhone(updateRequest.get("phone"));
+        }
+        if (updateRequest.containsKey("address")) {
+            user.setAddress(updateRequest.get("address"));
+        }
+        if (updateRequest.containsKey("city")) {
+            user.setCity(updateRequest.get("city"));
+        }
+        if (updateRequest.containsKey("state")) {
+            user.setState(updateRequest.get("state"));
+        }
+        if (updateRequest.containsKey("pincode")) {
+            user.setPincode(updateRequest.get("pincode"));
+        }
 
-        userRepository.save(user);
-        user.setPassword(null); // Don't expose password
+        User savedUser = userRepository.save(user);
+        savedUser.setPassword(null); // Don't expose password
 
-        return ResponseEntity.ok(Map.of("message", "Profile updated successfully", "user", user));
+        // Return the user object directly (not wrapped in a Map)
+        return ResponseEntity.ok(savedUser);
     }
 }
