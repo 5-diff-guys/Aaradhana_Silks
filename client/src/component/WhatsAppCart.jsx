@@ -1,12 +1,32 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useCart } from "../context/CartContext";
 import "../styles/WhatsAppCart.css";
 import Navbar from "./nav";
+import API_BASE_URL from "../config/api";
 
 function WhatsAppCart() {
   // WhatsApp Cart with Product Selection - Updated Dec 16, 2025
-  const { cart, removeFromCart } = useCart();
+  const { cart, removeFromCart, fetchCart } = useCart();
   const [selectedItems, setSelectedItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch cart data when component mounts
+  useEffect(() => {
+    const loadCart = async () => {
+      try {
+        setLoading(true);
+        if (fetchCart) {
+          await fetchCart();
+        }
+      } catch (error) {
+        console.error('Error fetching cart:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCart();
+  }, [fetchCart]);
 
   const makeKey = (item) =>
     `${item.id}-${item.selectedSize ?? ""}-${item.selectedColor ?? ""}`;
@@ -84,7 +104,11 @@ function WhatsAppCart() {
       <div className="whatsapp-cart-container">
         <h2>Your Cart</h2>
 
-        {cart.length === 0 ? (
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '40px' }}>
+            <p>Loading cart...</p>
+          </div>
+        ) : cart.length === 0 ? (
           <p>Your cart is empty</p>
         ) : (
           cart.map((item) => {

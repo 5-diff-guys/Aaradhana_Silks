@@ -55,11 +55,6 @@ const MyOrders = () => {
             const token = localStorage.getItem('token');
             const user = JSON.parse(localStorage.getItem('user'));
 
-            // ✅ DEBUG: Log user information
-            console.log('🔍 DEBUG - User from localStorage:', user);
-            console.log('🔍 DEBUG - User ID:', user?.id);
-            console.log('🔍 DEBUG - Full user object:', JSON.stringify(user, null, 2));
-
             if (!user || !user.id) {
                 console.error('❌ No user or user.id found in localStorage');
                 setLoading(false);
@@ -67,7 +62,6 @@ const MyOrders = () => {
             }
 
             const apiUrl = `${API_BASE_URL}/api/orders/user/${user.id}`;
-            console.log('🔍 DEBUG - Fetching from URL:', apiUrl);
 
             const response = await fetch(apiUrl, {
                 headers: {
@@ -76,12 +70,8 @@ const MyOrders = () => {
                 }
             });
 
-            console.log('🔍 DEBUG - Response status:', response.status);
-            console.log('🔍 DEBUG - Response ok:', response.ok);
-
             if (response.ok) {
                 const ordersData = await response.json();
-                console.log('✅ DEBUG - Orders received:', ordersData);
                 console.log('✅ DEBUG - Number of orders:', ordersData?.length);
                 setOrders(ordersData || []);
             } else {
@@ -349,7 +339,7 @@ const MyOrders = () => {
                                         onClick={() => navigate(`/track/${order.id}`)}
                                         className="track-order-btn"
                                     >
-                                        📍 TRACK ORDER
+                                        TRACK ORDER
                                     </button>
                                     {/* ✅ ADD: Cancel Order button */}
                                     {canCancelOrder(order.status) && (
@@ -387,7 +377,7 @@ const MyOrders = () => {
                 <div className="modal-overlay" onClick={closeCancelModal}>
                     <div className="cancel-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>Cancel Order</h2>
+                            <h2>Cancel</h2>
                             <button className="modal-close-btn" onClick={closeCancelModal}>×</button>
                         </div>
                         <div className="modal-body">

@@ -1,17 +1,20 @@
-/* ====== MY ORDERS - MODERN PURPLE THEME ====== */
 .my-orders-container {
-  max-width: 1200px;
+  max-width: 100%;
+  width: 100%;
   margin: 80px auto 0;
   padding: 40px 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   min-height: 100vh;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .orders-container {
   max-width: 1000px;
-  width: 95%;
+  width: 100%;
   margin: 0 auto;
   padding: 20px;
+  box-sizing: border-box;
 }
 
 /* ====== HEADER SECTION ====== */
@@ -96,9 +99,11 @@
   border: 1px solid rgba(102, 126, 234, 0.1);
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   width: 100%;
-  max-width: none;
+  max-width: 100%;
   margin-bottom: 0;
   position: relative;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .order-card-summary::before,
@@ -366,19 +371,17 @@
   text-align: center;
 }
 
-
 /* ====== ACTION BUTTONS ====== */
 .order-actions-row,
 .order-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   gap: 12px;
   margin-top: 20px;
   padding-top: 20px;
   border-top: 2px solid #e2e8f0;
   flex-wrap: nowrap;
-  overflow-x: auto;
 }
 
 .order-actions button,
@@ -392,14 +395,12 @@
   border-radius: 25px;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  min-width: 140px;
+  width: 160px;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 1px;
   position: relative;
   overflow: hidden;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .view-details-btn {
@@ -782,7 +783,7 @@
 }
 
 /* ====== RESPONSIVE DESIGN ====== */
-@media (max-width: 768px) {
+@media (max-width: 600px) {
   .my-orders-container {
     padding: 70px 15px 20px;
   }
