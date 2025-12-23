@@ -6,7 +6,6 @@ class OrderStatusService {
     this.intervals = new Map();
   }
 
-  // Status progression mapping
   getNextStatus(currentStatus) {
     const statusFlow = {
       'PENDING': 'CONFIRMED',
