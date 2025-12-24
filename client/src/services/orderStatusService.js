@@ -17,7 +17,6 @@ class OrderStatusService {
     return statusFlow[currentStatus];
   }
 
-  // Time delays for each status (in milliseconds)
   getStatusDelay(status) {
     const delays = {
       'CONFIRMED': 3 * 60 * 1000,     // 3 minutes after PENDING
