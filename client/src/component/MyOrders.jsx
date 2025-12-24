@@ -235,9 +235,16 @@ const MyOrders = () => {
 
     if (loading) {
         return (
-            <div className="my-orders-container">
-                <div className="loading">
-                    <div className="loading-spinner">
+            <div className="orders-loading-overlay">
+                <div className="premium-loader">
+                    <div className="loader-icon">
+                        <img src="/kovai-icon.png" alt="Kovai Stories" />
+                    </div>
+                    <div className="loader-content">
+                        <h2>Fetching Your Orders</h2>
+                        <div className="progress-bar">
+                            <div className="progress-fill"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -368,7 +375,7 @@ const MyOrders = () => {
                                             className="return-exchange-btn"
                                             onClick={() => navigate(`/return-exchange/${order.id}`)}
                                         >
-                                            RETURN/EXCHANGE
+                                            RETURN /<br />EXCHANGE
                                         </button>
                                     )}
                                 </div>
