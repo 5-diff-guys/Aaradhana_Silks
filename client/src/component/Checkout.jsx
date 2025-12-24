@@ -506,8 +506,10 @@ const Checkout = () => {
                                             >
                                                 <span className="payment-icon">
                                                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="#28a745" />
-                                                        <path d="M12.31 11.14C10.9 10.62 10.5 10.12 10.5 9.44C10.5 8.64 11.21 8.06 12.37 8.06C13.6 8.06 14.1 8.66 14.16 9.5H15.67C15.6 8.18 14.73 7 13.37 6.69V5.5H11.37V6.67C10.14 6.93 9.17 7.77 9.17 9.47C9.17 11.47 10.67 12.22 12.37 12.78C13.93 13.28 14.17 13.94 14.17 14.63C14.17 15.13 13.83 15.94 12.37 15.94C11.03 15.94 10.43 15.31 10.33 14.5H8.83C8.94 16.18 10.14 17 11.37 17.26V18.5H13.37V17.27C14.61 17.04 15.5 16.31 15.5 14.62C15.5 12.27 13.72 11.66 12.31 11.14Z" fill="#28a745" />
+                                                        <rect x="2" y="6" width="20" height="12" rx="2" stroke="#28a745" strokeWidth="2" />
+                                                        <circle cx="12" cy="12" r="3" stroke="#28a745" strokeWidth="2" />
+                                                        <path d="M18 10V14" stroke="#28a745" strokeWidth="2" strokeLinecap="round" />
+                                                        <path d="M6 10V14" stroke="#28a745" strokeWidth="2" strokeLinecap="round" />
                                                     </svg>
                                                 </span>
                                                 <div className="payment-text">
@@ -524,8 +526,9 @@ const Checkout = () => {
                                             >
                                                 <span className="payment-icon">
                                                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path d="M20 4H4C2.89 4 2.01 4.89 2.01 6L2 18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4ZM20 18H4V12H20V18ZM20 8H4V6H20V8Z" fill="#667eea" />
-                                                        <path d="M6 14H10V16H6V14Z" fill="#667eea" />
+                                                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="#667eea" strokeWidth="2" />
+                                                        <path d="M3 10H21" stroke="#667eea" strokeWidth="2" />
+                                                        <path d="M7 15H11" stroke="#667eea" strokeWidth="2" strokeLinecap="round" />
                                                     </svg>
                                                 </span>
                                                 <div className="payment-text">
@@ -565,7 +568,18 @@ const Checkout = () => {
                             </button>
 
                             <div className="modal-icon">
-                                🚀
+                                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="gradShield" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stopColor="#6366f1" />
+                                            <stop offset="100%" stopColor="#4f46e5" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M12 2L4 5V11C4 16.19 7.41 20.91 12 22C16.59 20.91 20 16.19 20 11V5L12 2Z" fill="url(#gradShield)" fillOpacity="0.1" stroke="url(#gradShield)" strokeWidth="1.5" />
+                                    <path d="M12 7V13" stroke="url(#gradShield)" strokeWidth="2" strokeLinecap="round" />
+                                    <circle cx="12" cy="15" r="1" fill="url(#gradShield)" />
+                                    <path d="M9 11L11 13L15 9" stroke="url(#gradShield)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
                             </div>
 
                             <h2>Online Payment Coming Soon!</h2>
@@ -577,19 +591,46 @@ const Checkout = () => {
 
                             <div className="payment-benefits">
                                 <div className="benefit-card">
-                                    <div className="benefit-icon">💵</div>
+                                    <div className="benefit-icon">
+                                        <svg width="56" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <defs>
+                                                <linearGradient id="gradCash" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stopColor="#10b981" />
+                                                    <stop offset="100%" stopColor="#059669" />
+                                                </linearGradient>
+                                            </defs>
+                                            <rect x="2" y="5" width="20" height="14" rx="3" fill="url(#gradCash)" fillOpacity="0.1" stroke="url(#gradCash)" strokeWidth="1.5" />
+                                            <circle cx="12" cy="12" r="4" stroke="url(#gradCash)" strokeWidth="1.5" />
+                                            <path d="M5 8H7M17 8H19M5 16H7M17 16H19" stroke="url(#gradCash)" strokeWidth="1.5" strokeLinecap="round" />
+                                            <path d="M12 10V14" stroke="url(#gradCash)" strokeWidth="2" strokeLinecap="round" />
+                                        </svg>
+                                    </div>
                                     <h3>Cash on Delivery</h3>
-                                    <p>Pay when you receive your order</p>
+                                    <p>Safe & secure cash payment at door</p>
                                 </div>
 
                                 <div className="benefit-card highlight">
-                                    <div className="benefit-icon">📱</div>
-                                    <h3>Digital Payment at Delivery</h3>
-                                    <p>Pay via GPay, PhonePe, Paytm or UPI when your order arrives!</p>
+                                    <div className="benefit-icon">
+                                        <svg width="40" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="5" y="2" width="14" height="20" rx="3" stroke="white" strokeWidth="1.5" />
+                                            <rect x="7" y="4" width="10" height="13" rx="1" fill="white" fillOpacity="0.2" />
+                                            <circle cx="12" cy="19.5" r="1" fill="white" />
+                                            <path d="M9 7H15" stroke="white" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
+                                            <path d="M10 14L12 16L16 12" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                    </div>
+                                    <h3>Digital at Delivery</h3>
+                                    <p>Scan UPI or pay via GPay/Paytm when your order arrives!</p>
                                     <div className="payment-icons">
-                                        <span>💳</span>
-                                        <span>📲</span>
-                                        <span>💰</span>
+                                        <svg width="32" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="2" y="5" width="20" height="14" rx="2" fill="white" fillOpacity="0.2" stroke="white" strokeWidth="1" />
+                                            <rect x="4" y="8" width="16" height="3" fill="white" fillOpacity="0.3" />
+                                            <rect x="4" y="13" width="4" height="2" fill="white" fillOpacity="0.3" />
+                                        </svg>
+                                        <svg width="24" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 2L4 9V22H20V9L12 2Z" fill="white" fillOpacity="0.2" stroke="white" strokeWidth="1" />
+                                            <rect x="10" y="11" width="4" height="4" fill="white" fillOpacity="0.5" />
+                                        </svg>
                                     </div>
                                 </div>
                             </div>

@@ -167,6 +167,17 @@ const MyOrders = () => {
         return orderStatusService.getAutomationStatus(orderId);
     };
 
+    // ✅ ADD: Check if order can be returned (delivered and within 30 days)
+    const canReturnOrder = (order) => {
+        if (order.status !== 'DELIVERED') return false;
+
+        // Check if delivered within last 30 days
+        const deliveredDate = new Date(order.updatedAt || order.createdAt);
+        const daysSinceDelivery = Math.floor((new Date() - deliveredDate) / (1000 * 60 * 60 * 24));
+
+        return daysSinceDelivery <= 30;
+    };
+
     const openCancelModal = (order) => {
         setSelectedOrder(order);
         setShowCancelModal(true);
@@ -348,7 +359,16 @@ const MyOrders = () => {
                                             onClick={() => openCancelModal(order)}
                                             disabled={cancellingOrderId === order.id}
                                         >
-                                            {cancellingOrderId === order.id ? 'Cancelling...' : 'Cancel Order'}
+                                            {cancellingOrderId === order.id ? 'Cancelling...' : 'CANCEL'}
+                                        </button>
+                                    )}
+                                    {/* ✅ ADD: Return/Exchange button */}
+                                    {canReturnOrder(order) && (
+                                        <button
+                                            className="return-exchange-btn"
+                                            onClick={() => navigate(`/return-exchange/${order.id}`)}
+                                        >
+                                            RETURN/EXCHANGE
                                         </button>
                                     )}
                                 </div>

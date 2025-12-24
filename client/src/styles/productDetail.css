@@ -1,9 +1,9 @@
 /* Product Detail Page Styles */
 .product-detail-container {
-  max-width: 100%;
+  max-width: 100vw;
   width: 100%;
   margin: 0 auto;
-  padding: 100px 30px 40px;
+  padding: 100px 30px 0;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   position: relative;
@@ -60,7 +60,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 50px;
   margin: 0 auto 40px;
-  max-width: 1400px;
+  max-width: min(1400px, 100vw);
   position: relative;
   z-index: 1;
   animation: slideUp 0.8s ease-out;
@@ -351,13 +351,13 @@
 .color-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .color-option {
-  padding: 12px 20px;
+  padding: 8px 16px;
   border: 2px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 8px;
   background: linear-gradient(135deg, #f9fafb, #f3f4f6);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -367,20 +367,20 @@
 .color-option:hover {
   border-color: #667eea;
   background: white;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
 }
 
 .color-option.selected {
   border-color: #667eea;
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
 .color-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -398,22 +398,22 @@
 }
 
 .size-options {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(45px, max-content));
+  gap: 10px;
   margin-bottom: 15px;
 }
 
 .size-button {
-  padding: 14px 24px;
-  border: 3px solid #e5e7eb;
+  padding: 12px 20px;
+  border: 2px solid #e5e7eb;
   background: white;
   cursor: pointer;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 700;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  min-width: 60px;
+  min-width: 55px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   color: #374151;
@@ -422,16 +422,16 @@
 .size-button:hover {
   border-color: #667eea;
   background: #f0f4ff;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(102, 126, 234, 0.2);
 }
 
 .size-button.selected {
   border-color: #667eea;
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
 .size-helper {
@@ -493,9 +493,10 @@
 /* Action Buttons */
 .product-actions {
   margin: 35px 0;
-  display: flex;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-template-rows: auto auto !important;
   gap: 15px;
-  flex-wrap: wrap;
   animation: fadeInUp 0.8s ease-out 0.7s backwards;
 }
 
@@ -509,11 +510,11 @@
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  flex: 1;
-  min-width: 180px;
   box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .add-to-cart-btn:hover {
@@ -536,11 +537,11 @@
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  flex: 1;
-  min-width: 160px;
   box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .buy-now-btn:hover {
@@ -563,7 +564,9 @@
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  min-width: 180px;
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
   box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -803,7 +806,7 @@
 /* Tablet and below - Stack layout */
 @media (max-width: 1024px) {
   .product-detail-container {
-    padding: 90px 20px 30px;
+    padding: 90px 20px 0;
   }
 
   .product-detail-content {
@@ -831,7 +834,7 @@
 /* Mobile landscape and smaller tablets */
 @media (max-width: 768px) {
   .product-detail-container {
-    padding: 80px 15px 25px;
+    padding: 80px 15px 0;
   }
 
   .product-detail-content {
@@ -840,6 +843,8 @@
 
   .product-info-section {
     padding: 25px 20px;
+    max-width: 100%;
+    width: 100%;
   }
 
   .main-image-container {
@@ -868,7 +873,8 @@
   }
 
   .product-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
@@ -882,8 +888,9 @@
   }
 
   .size-options {
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    justify-content: flex-start;
+    max-width: 250px;
   }
 
   .size-button {
@@ -1078,4 +1085,20 @@
     opacity: 0.9;
     transform: scale(1.05);
   }
+}
+
+/* Comprehensive fix: Remove all bottom spacing from reviews section */
+.product-detail-container .reviews-section {
+  padding: 32px 0 0 !important;
+  /* Keep top padding, remove bottom */
+  margin-bottom: 0 !important;
+}
+
+.product-detail-container .reviews-list {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.product-detail-container .review-item:last-child {
+  margin-bottom: 0 !important;
 }

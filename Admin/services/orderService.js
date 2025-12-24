@@ -37,7 +37,7 @@ export const orderService = {
     return response.json();
   },
 
-  // ✅ Update order status (FIXED endpoint)
+  // ✅ Update order status (FIXED endpoint with auto-payment completion)
   async updateOrderStatus(orderId, status) {
     const response = await fetch(`${API_BASE_URL}/orders/${orderId}/status`, {
       method: 'PUT',
@@ -52,7 +52,18 @@ export const orderService = {
       throw new Error('Failed to update order status');
     }
 
-    return response.json();
+    const result = await response.json();
+
+    // ✅ Auto-complete payment when delivered
+    if (status === 'DELIVERED') {
+      try {
+        await this.updatePaymentStatus(orderId, 'COMPLETED', 'Auto-completed on delivery');
+      } catch (error) {
+        console.error('Failed to auto-complete payment:', error);
+      }
+    }
+
+    return result;
   },
 
   // Update payment status

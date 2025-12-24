@@ -7,6 +7,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     { path: '/admin/dashboard', label: 'Dashboard' },
     { path: '/admin/products', label: 'Products' },
     { path: '/admin/orders', label: 'Orders' },
+    { path: '/admin/return-exchange', label: 'Return/Exchange' },
     { path: '/admin/users', label: 'Users' },
     { path: '/admin/notifications', label: 'Notifications' },
     { path: '/admin/settings', label: 'Settings' },

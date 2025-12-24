@@ -7,8 +7,9 @@ import API_BASE_URL from '../config/api';
 const ReturnExchange = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
+
   const [order, setOrder] = useState(null);
-  const [requestType, setRequestType] = useState('return'); // 'return' or 'exchange'
+  const [requestType, setRequestType] = useState('return'); // Default: 'return'
   const [selectedItems, setSelectedItems] = useState([]);
   const [reason, setReason] = useState('');
   const [description, setDescription] = useState('');
@@ -29,285 +30,246 @@ const ReturnExchange = () => {
           'Content-Type': 'application/json'
         }
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         setOrder(data);
       }
     } catch (error) {
-      console.error('Error fetching order:', error);
+      console.error('Error fetching order details:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleItemSelection = (itemId, selected) => {
-    if (selected) {
-      setSelectedItems([...selectedItems, itemId]);
-    } else {
-      setSelectedItems(selectedItems.filter(id => id !== itemId));
-    }
+  const handleItemToggle = (itemId) => {
+    setSelectedItems(prev =>
+      prev.includes(itemId)
+        ? prev.filter(id => id !== itemId)
+        : [...prev, itemId]
+    );
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     if (files.length + images.length > 5) {
-      alert('Maximum 5 images allowed');
+      alert('You can upload up to 5 images only.');
       return;
     }
-    
+
     files.forEach(file => {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = (event) => {
         setImages(prev => [...prev, {
           file,
-          preview: e.target.result,
-          name: file.name
+          preview: event.target.result
         }]);
       };
       reader.readAsDataURL(file);
     });
   };
 
-  const removeImage = (index) => {
-    setImages(images.filter((_, i) => i !== index));
+  const removeImage = (idx) => {
+    setImages(prev => prev.filter((_, i) => i !== idx));
   };
 
-  const submitRequest = async () => {
-    if (selectedItems.length === 0) {
-      alert('Please select at least one item');
-      return;
-    }
-    
-    if (!reason) {
-      alert('Please select a reason');
-      return;
-    }
-    
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (selectedItems.length === 0) return alert('Select at least one item.');
+    if (!reason) return alert('Please choose a reason.');
+
     setSubmitting(true);
-    
     try {
       const token = localStorage.getItem('token');
       const formData = new FormData();
-      
       formData.append('orderId', orderId);
       formData.append('requestType', requestType);
       formData.append('items', JSON.stringify(selectedItems));
       formData.append('reason', reason);
       formData.append('description', description);
-      
-      images.forEach((image, index) => {
-        formData.append(`images`, image.file);
-      });
-      
+
+      images.forEach(img => formData.append('images', img.file));
+
       const response = await fetch(`${API_BASE_URL}/api/orders/return-exchange`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Authorization': `Bearer ${token}` },
         body: formData
       });
-      
+
       if (response.ok) {
-        alert(`${requestType} request submitted successfully!`);
+        alert(`${requestType.toUpperCase()} request submitted successfully!`);
         navigate('/my-orders');
       } else {
-        throw new Error('Failed to submit request');
+        alert('Something went wrong. Please try again.');
       }
-    } catch (error) {
-      console.error('Error submitting request:', error);
-      alert('Failed to submit request. Please try again.');
+    } catch (err) {
+      console.error('Request submission failed:', err);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const reasons = {
-    return: [
-      'Defective/Damaged product',
-      'Wrong item received',
-      'Size/fit issues',
-      'Not as described',
-      'Changed mind',
-      'Quality issues',
-      'Other'
-    ],
-    exchange: [
-      'Wrong size received',
-      'Wrong color received',
-      'Defective product',
-      'Better size needed',
-      'Different variant preferred',
-      'Other'
-    ]
+  const reasonList = {
+    return: ['Defective/Damaged', 'Wrong item', 'Size/Fit issues', 'Not as described', 'Changed mind', 'Quality issues', 'Other'],
+    exchange: ['Wrong size', 'Wrong color', 'Defective product', 'Better fit needed', 'Different variant preferred', 'Other']
   };
 
-  if (loading) {
-    return (
-      <>
-        <Navbar />
-        <div className="return-exchange-container">
-          <div className="loading">Loading order details...</div>
-        </div>
-      </>
-    );
-  }
+  if (loading) return (
+    <div className="loading-view">
+      <Navbar />
+      <p>Loading order details...</p>
+    </div>
+  );
 
-  if (!order) {
-    return (
-      <>
-        <Navbar />
-        <div className="return-exchange-container">
-          <div className="error">Order not found</div>
-        </div>
-      </>
-    );
-  }
+  if (!order) return (
+    <div className="error-view">
+      <Navbar />
+      <h3>Order Not Found</h3>
+      <button onClick={() => navigate('/my-orders')}>Back to Orders</button>
+    </div>
+  );
 
   return (
     <>
       <Navbar />
       <div className="return-exchange-container">
-        <div className="return-exchange-header">
-          <button onClick={() => navigate('/my-orders')} className="back-btn">
-            ← Back to Orders
+        <header className="return-exchange-header">
+          <button className="back-btn" onClick={() => navigate('/my-orders')}>
+            <span>←</span> Back to Orders
           </button>
-          <h1>Return/Exchange Request</h1>
-          <p>Order #{order.id}</p>
-        </div>
+          <h1>Return or Exchange</h1>
+          <span className="order-id-label">Order ID: #{order.id}</span>
+        </header>
 
-        <div className="request-type-selector">
-          <div className="type-options">
-            <label className={`type-option ${requestType === 'return' ? 'active' : ''}`}>
-              <input
-                type="radio"
-                value="return"
-                checked={requestType === 'return'}
-                onChange={(e) => setRequestType(e.target.value)}
-              />
-              <span className="type-label">
+        <form onSubmit={handleSubmit}>
+          {/* Step 1: Choose Type */}
+          <div className="form-section">
+            <h3>1. What service do you need?</h3>
+            <div className="type-selector">
+              <button
+                type="button"
+                className={`type-btn ${requestType === 'return' ? 'active' : ''}`}
+                onClick={() => setRequestType('return')}
+              >
+                <div className="selection-dot">
+                  {requestType === 'return' && <span className="tick">✓</span>}
+                </div>
                 <strong>Return</strong>
-                <small>Get refund for items</small>
-              </span>
-            </label>
-            <label className={`type-option ${requestType === 'exchange' ? 'active' : ''}`}>
-              <input
-                type="radio"
-                value="exchange"
-                checked={requestType === 'exchange'}
-                onChange={(e) => setRequestType(e.target.value)}
-              />
-              <span className="type-label">
+                <small>Send items back for a refund</small>
+              </button>
+              <button
+                type="button"
+                className={`type-btn ${requestType === 'exchange' ? 'active' : ''}`}
+                onClick={() => setRequestType('exchange')}
+              >
+                <div className="selection-dot">
+                  {requestType === 'exchange' && <span className="tick">✓</span>}
+                </div>
                 <strong>Exchange</strong>
-                <small>Replace with different items</small>
-              </span>
-            </label>
+                <small>Replace items with a new one</small>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="items-selection">
-          <h3>Select Items for {requestType === 'return' ? 'Return' : 'Exchange'}</h3>
-          <div className="items-list">
-            {(order.items || order.orderItems || []).map(item => (
-              <div key={item.id} className="item-card">
-                <label className="item-selector">
-                  <input
-                    type="checkbox"
-                    checked={selectedItems.includes(item.id)}
-                    onChange={(e) => handleItemSelection(item.id, e.target.checked)}
-                  />
-                  <div className="item-info">
-                    <img src={item.product?.imageUrl || item.imageUrl} alt={item.product?.name || item.name} />
-                    <div className="item-details">
-                      <h4>{item.product?.name || item.name}</h4>
-                      <p>Quantity: {item.quantity}</p>
-                      <p>Price: ₹{item.price}</p>
-                    </div>
+          {/* Step 2: Select Items */}
+          <div className="form-section">
+            <h3>2. Select items to {requestType === 'return' ? 'Return' : 'Exchange'}</h3>
+            <div className="items-grid">
+              {(order.items || order.orderItems || []).map(item => (
+                <div
+                  key={item.id}
+                  className={`item-selection-card ${selectedItems.includes(item.id) ? 'selected' : ''}`}
+                  onClick={() => handleItemToggle(item.id)}
+                >
+                  <div className="item-checkbox">
+                    {selectedItems.includes(item.id) && <span className="tick">✓</span>}
                   </div>
-                </label>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="reason-selection">
-          <h3>Reason for {requestType === 'return' ? 'Return' : 'Exchange'}</h3>
-          <div className="reason-options">
-            {reasons[requestType].map(reasonOption => (
-              <label key={reasonOption} className="reason-option">
-                <input
-                  type="radio"
-                  value={reasonOption}
-                  checked={reason === reasonOption}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-                {reasonOption}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className="description-section">
-          <h3>Additional Details (Optional)</h3>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Provide additional details about your request..."
-            className="description-textarea"
-            rows="4"
-          />
-        </div>
-
-        <div className="images-section">
-          <h3>Upload Images (Optional)</h3>
-          <p>Upload photos to help us understand the issue better</p>
-          
-          <div className="image-upload">
-            <input
-              type="file"
-              id="image-upload"
-              multiple
-              accept="image/*"
-              onChange={handleImageUpload}
-              style={{ display: 'none' }}
-            />
-            <label htmlFor="image-upload" className="upload-btn">
-              📷 Add Photos ({images.length}/5)
-            </label>
-          </div>
-
-          {images.length > 0 && (
-            <div className="uploaded-images">
-              {images.map((image, index) => (
-                <div key={index} className="image-preview">
-                  <img src={image.preview} alt={`Upload ${index + 1}`} />
-                  <button onClick={() => removeImage(index)} className="remove-image">
-                    ×
-                  </button>
+                  <img src={item.product?.imageUrl || item.imageUrl} alt={item.product?.name || item.name} />
+                  <div className="item-meta">
+                    <h4>{item.product?.name || item.name}</h4>
+                    <p>Qty: {item.quantity} | Price: ₹{item.price}</p>
+                  </div>
                 </div>
               ))}
             </div>
-          )}
-        </div>
-
-        <div className="submit-section">
-          <div className="submit-info">
-            <h4>What happens next?</h4>
-            <ul>
-              <li>We'll review your request within 24 hours</li>
-              <li>You'll receive pickup instructions via email/SMS</li>
-              <li>{requestType === 'return' ? 'Refund will be processed after item verification' : 'Replacement will be shipped after receiving returned item'}</li>
-            </ul>
           </div>
-          
-          <button
-            onClick={submitRequest}
-            disabled={submitting || selectedItems.length === 0 || !reason}
-            className="submit-request-btn"
-          >
-            {submitting ? 'Submitting...' : `Submit ${requestType === 'return' ? 'Return' : 'Exchange'} Request`}
-          </button>
-        </div>
+
+          {/* Step 3: Choose Reason */}
+          <div className="form-section">
+            <h3>3. What's the reason?</h3>
+            <div className="reason-grid">
+              {reasonList[requestType].map(r => (
+                <label key={r} className="reason-label">
+                  <input
+                    type="radio"
+                    name="return_reason"
+                    value={r}
+                    checked={reason === r}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                  {r}
+                </label>
+              ))}
+            </div>
+
+            <div className="description-container">
+              <h4>Tell us more (Optional)</h4>
+              <textarea
+                className="description-textarea"
+                placeholder="Share more details about your request here..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                autoFocus
+              />
+            </div>
+          </div>
+
+          {/* Step 4: Photos */}
+          <div className="form-section">
+            <h3>4. Add Photos (Recommended)</h3>
+            <p style={{ fontSize: '13px', color: '#6b7280', margin: '-15px 0 15px 0' }}>
+              Upload images showing the condition of the items.
+            </p>
+            <label className="upload-placeholder" htmlFor="img-upload">
+              <span>📷 Click to add photos ({images.length}/5)</span>
+              <input
+                id="img-upload"
+                type="file"
+                multiple
+                hidden
+                accept="image/*"
+                onChange={handleImageChange}
+              />
+            </label>
+            <div className="preview-grid">
+              {images.map((img, i) => (
+                <div key={i} className="image-preview-item">
+                  <img src={img.preview} alt="upload preview" />
+                  <button type="button" className="remove-img-btn" onClick={() => removeImage(i)}>×</button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="form-footer">
+            <button
+              type="submit"
+              className="submit-btn"
+              disabled={submitting || selectedItems.length === 0}
+            >
+              {submitting ? 'Submitting Request...' : `Submit ${requestType === 'return' ? 'Return' : 'Exchange'} Request`}
+            </button>
+
+            <div className="info-box">
+              <h4>What happens next?</h4>
+              <ul>
+                <li>Our team will review your request within 24-48 hours.</li>
+                <li>Once approved, you will receive pickup instructions.</li>
+                <li>The {requestType === 'return' ? 'refund' : 'exchange'} will be processed after the item is received and inspected.</li>
+              </ul>
+            </div>
+          </div>
+        </form>
       </div>
     </>
   );

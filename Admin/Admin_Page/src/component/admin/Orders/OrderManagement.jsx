@@ -9,6 +9,13 @@ const OrderManagement = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Check if admin is logged in
+    const adminToken = localStorage.getItem('adminToken');
+    if (!adminToken) {
+      alert('Please login to access admin panel');
+      window.location.href = '/admin/login';
+      return;
+    }
     fetchOrders();
   }, []);
 
@@ -20,6 +27,15 @@ const OrderManagement = () => {
       setOrders(fetchedOrders);
     } catch (error) {
       console.error('Error fetching orders:', error);
+
+      // Check if it's an authentication error
+      if (error.message.includes('403') || error.message.includes('Forbidden')) {
+        alert('Session expired. Please login again.');
+        localStorage.removeItem('adminToken');
+        window.location.href = '/admin/login';
+        return;
+      }
+
       setError('Failed to fetch orders: ' + error.message);
     } finally {
       setLoading(false);
@@ -45,10 +61,20 @@ const OrderManagement = () => {
     try {
       console.log(`Updating order ${orderId} to status: ${newStatus}`);
       await orderService.updateOrderStatus(orderId, newStatus);
+
+      // Update order status in UI
       setOrders(
-        orders.map((order) =>
-          order.id === orderId ? { ...order, status: newStatus } : order
-        )
+        orders.map((order) => {
+          if (order.id === orderId) {
+            // Auto-complete payment when delivered
+            const updatedOrder = { ...order, status: newStatus };
+            if (newStatus === 'DELIVERED') {
+              updatedOrder.paymentStatus = 'COMPLETED';
+            }
+            return updatedOrder;
+          }
+          return order;
+        })
       );
       alert('Order status updated successfully!');
     } catch (error) {

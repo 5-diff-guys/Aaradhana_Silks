@@ -415,18 +415,7 @@ function ProductDetail() {
             >
               {inWishlist ? '❤️ IN WISHLIST' : '♡ ADD TO WISHLIST'}
             </button>
-          </div>
-
-          {/* Share Options */}
-          <div className="share-section">
-            <span>Share</span>
-            <div className="share-icons">
-              <a href="#" className="share-icon whatsapp">📱</a>
-              <a href="#" className="share-icon facebook">📘</a>
-              <a href="#" className="share-icon twitter">🐦</a>
-              <a href="#" className="share-icon instagram">📷</a>
-            </div>
-          </div>
+          </div>  
 
           {/* Product Details */}
           <div className="product-details">
