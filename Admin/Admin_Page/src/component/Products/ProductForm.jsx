@@ -5,7 +5,7 @@ const supabase = createClient(
   "https://dtborzpwbucajcjvjmml.supabase.co", // Replace with your Supabase URL
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0Ym9yenB3YnVjYWpjanZqbW1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1MjExNzksImV4cCI6MjA3MjA5NzE3OX0.MI1LmvWeuojkGEAtIl4atJQoLIgWu34ho-TNmPVUHio" // Replace with your Supabase key
 );
-
+//hii
 const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submitText }) => {
   const [imageFile, setImageFile] = useState(null); // For image upload
   const [loading, setLoading] = useState(false);
