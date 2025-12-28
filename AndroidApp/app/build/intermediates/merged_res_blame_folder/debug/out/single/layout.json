@@ -1,0 +1,82 @@
+[
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_users.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_users.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_complaints.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_complaints.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_return_request.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_return_request.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_stat_card.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_stat_card.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_add_product.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_add_product.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_user_orders.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_user_orders.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/bottom_navigation_bar.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/bottom_navigation_bar.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_dashboard.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_dashboard.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_user.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_user.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_order_detail.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_order_detail.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_login.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_login.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_order.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_order.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_product.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_product.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_return_exchange.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_return_exchange.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_complaint.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_complaint.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_main.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_order_detail_product.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/item_order_detail_product.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_products.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_products.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/nav_header.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/nav_header.xml"
+    },
+    {
+        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_orders.xml",
+        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_orders.xml"
+    }
+]
