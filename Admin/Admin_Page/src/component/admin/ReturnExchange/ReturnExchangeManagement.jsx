@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { returnExchangeService } from '../../../../../services/returnExchangeService';
+import { returnExchangeService } from '../../../services/returnExchangeService';
 import '../../../styles/ReturnExchangeManagement.css';
 
 const ReturnExchangeManagement = () => {
