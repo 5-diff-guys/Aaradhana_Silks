@@ -65,8 +65,12 @@ public class SecurityConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        // Temporarily allow all origins for debugging - CHANGE THIS IN PRODUCTION
-        config.addAllowedOriginPattern("*");
+        // Restrict to specific origins for security
+        config.setAllowedOrigins(List.of(
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "https://kovaistories.vercel.app",
+                "https://kovaistories.com"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
 

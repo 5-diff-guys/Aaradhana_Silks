@@ -19,7 +19,12 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = {"http://localhost:5173", "https://kovaistories.com", "https://kovai-stories.onrender.com"})
+@CrossOrigin(origins = {
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://kovaistories.vercel.app",
+        "https://kovaistories.com"
+})
 public class ReturnExchangeController {
 
     @Autowired

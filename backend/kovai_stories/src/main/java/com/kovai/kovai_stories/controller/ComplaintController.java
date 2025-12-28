@@ -11,10 +11,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/complaints")
 @CrossOrigin(origins = {
-    "http://localhost:3000", 
-    "http://localhost:5173",
-    "https://kovai-stories.vercel.app",
-    "https://kovaistories.com"
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://kovaistories.vercel.app",
+        "https://kovaistories.com"
 })
 public class ComplaintController {
     @Autowired

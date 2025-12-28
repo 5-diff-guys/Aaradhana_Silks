@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @CrossOrigin(origins = {
         "http://localhost:3000",
         "http://localhost:5173",
-        "https://kovai-stories.vercel.app",
+        "https://kovaistories.vercel.app",
         "https://kovaistories.com"
 })
 public class ProductController {

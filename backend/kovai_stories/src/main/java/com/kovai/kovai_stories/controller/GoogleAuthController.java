@@ -19,10 +19,10 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = {
-    "http://localhost:3000", 
-    "http://localhost:5173",
-    "https://kovai-stories.vercel.app",
-    "https://kovaistories.com"
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "https://kovaistories.vercel.app",
+        "https://kovaistories.com"
 })
 public class GoogleAuthController {
 
@@ -57,11 +57,14 @@ public class GoogleAuthController {
             if (user.getId() == null) {
                 user.setEmail(email);
             }
-            if (name != null && (user.getName() == null || user.getName().isBlank())) user.setName(name);
+            if (name != null && (user.getName() == null || user.getName().isBlank()))
+                user.setName(name);
             user.setGoogleId(googleId);
-            if (picture != null) user.setPicture(picture);
+            if (picture != null)
+                user.setPicture(picture);
             // Ensure no password requirement for Google accounts
-            if (user.getPassword() == null) user.setPassword("");
+            if (user.getPassword() == null)
+                user.setPassword("");
             user.setEmailVerified(true);
 
             User saved = userRepository.save(user);
@@ -73,10 +76,8 @@ public class GoogleAuthController {
                             "id", saved.getId(),
                             "email", saved.getEmail(),
                             "name", saved.getName(),
-                            "picture", saved.getPicture()
-                    ),
-                    "token", token
-            ));
+                            "picture", saved.getPicture()),
+                    "token", token));
         } catch (Exception e) {
             return ResponseEntity.status(401).body(Map.of("message", "Google token verification failed"));
         }
