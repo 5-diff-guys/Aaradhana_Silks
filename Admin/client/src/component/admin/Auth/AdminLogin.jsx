@@ -61,6 +61,7 @@ const AdminLogin = () => {
     <div className="admin-login-container">
       <div className="login-card">
         <div className="login-header">
+          <img src="/logo.png" alt="Kovai Stories" className="login-logo" />
           <h1>🛡️ Admin Login</h1>
           <p>Access your admin dashboard</p>
         </div>

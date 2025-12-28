@@ -18,7 +18,10 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     <>
       <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
         <div className="sidebar-header">
-          <h2>Admin Panel</h2>
+          <div className="sidebar-logo-container">
+            <img src="/logo.png" alt="Kovai Stories" className="sidebar-logo" />
+            {isOpen && <h2 className="admin-title">Kovai Stories</h2>}
+          </div>
           <button className="close-btn" onClick={toggleSidebar}>
             {isOpen ? '✕' : '☰'}
           </button>

@@ -16,17 +16,31 @@
 }
 
 .sidebar-header {
-  padding: 20px;
+  padding: 15px 20px;
   background: #1a252f;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.sidebar-header h2 {
+.sidebar-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.admin-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .close-btn {

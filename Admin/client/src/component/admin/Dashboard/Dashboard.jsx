@@ -24,22 +24,16 @@ const Dashboard = () => {
     <div>
       {/* Top bar */}
       <div className="top-bar">
-        <div className="logo-title">
-          <img
-            src="/logo.jpg" // Change to your logo path if needed
-            alt="Logo"
-            className="logo-img"
-          />
-          <h2 className="admin-title">Admin Panel</h2>
-        </div>
-        <div
-          className="admin-profile-trigger"
-          onClick={() => setShowProfile(!showProfile)}
-        >
-          <div className="admin-avatar">
-            {admin?.name?.[0] || 'A'}
+        <div className="dashboard-header-right">
+          <div
+            className="admin-profile-trigger"
+            onClick={() => setShowProfile(!showProfile)}
+          >
+            <div className="admin-avatar">
+              {admin?.name?.[0] || 'A'}
+            </div>
+            <span className="admin-name">{admin?.name || 'Admin'}</span>
           </div>
-          <span className="admin-name">{admin?.name || 'Admin'}</span>
         </div>
       </div>
 
