@@ -15,10 +15,16 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
-public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHolder> {
+public class ProductAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private static final int VIEW_TYPE_ITEM = 0;
+    private static final int VIEW_TYPE_FOOTER = 1;
+
     private List<Product> products;
     private OnProductClickListener clickListener;
     private OnDeleteClickListener deleteListener;
+    private OnLoadMoreClickListener loadMoreListener;
+    private boolean showFooter = false;
+    private boolean isFooterLoading = false;
 
     public interface OnProductClickListener {
         void onProductClick(Product product);
@@ -28,56 +34,96 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         void onDeleteClick(Product product);
     }
 
-    public ProductAdapter(List<Product> products, OnProductClickListener clickListener, OnDeleteClickListener deleteListener) {
+    public interface OnLoadMoreClickListener {
+        void onLoadMoreClick();
+    }
+
+    public ProductAdapter(List<Product> products, OnProductClickListener clickListener, OnDeleteClickListener deleteListener, OnLoadMoreClickListener loadMoreListener) {
         this.products = products;
         this.clickListener = clickListener;
         this.deleteListener = deleteListener;
+        this.loadMoreListener = loadMoreListener;
+    }
+
+    public void setShowFooter(boolean showFooter) {
+        this.showFooter = showFooter;
+        notifyDataSetChanged();
+    }
+
+    public void setFooterLoading(boolean loading) {
+        this.isFooterLoading = loading;
+        notifyDataSetChanged();
     }
 
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == VIEW_TYPE_FOOTER) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_load_more, parent, false);
+            return new FooterViewHolder(view);
+        }
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_product, parent, false);
-        return new ViewHolder(view);
+        return new ProductViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Product product = products.get(position);
-        NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        
-        holder.tvName.setText(product.getName());
-        holder.tvPrice.setText("₹" + product.getPrice());
-        holder.tvStock.setText("Stock: " + product.getStock());
-        holder.tvCategory.setText(product.getCategory());
-        
-        if (product.getImages() != null && !product.getImages().isEmpty()) {
-            Glide.with(holder.itemView.getContext())
-                    .load(product.getImages().get(0))
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .error(android.R.drawable.ic_menu_report_image)
-                    .into(holder.ivImage);
-        } else {
-            holder.ivImage.setImageResource(android.R.drawable.ic_menu_gallery);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        if (holder instanceof ProductViewHolder) {
+            Product product = products.get(position);
+            ProductViewHolder productHolder = (ProductViewHolder) holder;
+            
+            productHolder.tvName.setText(product.getName());
+            productHolder.tvPrice.setText("₹" + product.getPrice());
+            productHolder.tvStock.setText("Stock: " + product.getStock());
+            productHolder.tvCategory.setText(product.getCategory());
+            
+            if (product.getImages() != null && !product.getImages().isEmpty()) {
+                Glide.with(productHolder.itemView.getContext())
+                        .load(product.getImages().get(0))
+                        .placeholder(android.R.drawable.ic_menu_gallery)
+                        .error(android.R.drawable.ic_menu_report_image)
+                        .into(productHolder.ivImage);
+            } else {
+                productHolder.ivImage.setImageResource(android.R.drawable.ic_menu_gallery);
+            }
+            
+            productHolder.cardView.setOnClickListener(v -> clickListener.onProductClick(product));
+            productHolder.btnDelete.setOnClickListener(v -> deleteListener.onDeleteClick(product));
+        } else if (holder instanceof FooterViewHolder) {
+            FooterViewHolder footerHolder = (FooterViewHolder) holder;
+            if (isFooterLoading) {
+                footerHolder.btnLoadMore.setVisibility(View.GONE);
+                footerHolder.progressBar.setVisibility(View.VISIBLE);
+            } else {
+                footerHolder.btnLoadMore.setVisibility(View.VISIBLE);
+                footerHolder.progressBar.setVisibility(View.GONE);
+                footerHolder.btnLoadMore.setOnClickListener(v -> loadMoreListener.onLoadMoreClick());
+            }
         }
-        
-        holder.cardView.setOnClickListener(v -> clickListener.onProductClick(product));
-        holder.btnDelete.setOnClickListener(v -> deleteListener.onDeleteClick(product));
     }
 
     @Override
     public int getItemCount() {
-        return products.size();
+        return products.size() + (showFooter ? 1 : 0);
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    @Override
+    public int getItemViewType(int position) {
+        if (showFooter && position == products.size()) {
+            return VIEW_TYPE_FOOTER;
+        }
+        return VIEW_TYPE_ITEM;
+    }
+
+    static class ProductViewHolder extends RecyclerView.ViewHolder {
         CardView cardView;
         ImageView ivImage;
         TextView tvName, tvPrice, tvStock, tvCategory;
         TextView btnDelete;
 
-        ViewHolder(@NonNull View itemView) {
+        ProductViewHolder(@NonNull View itemView) {
             super(itemView);
             cardView = itemView.findViewById(R.id.cardView);
             ivImage = itemView.findViewById(R.id.ivImage);
@@ -88,5 +134,15 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             btnDelete = itemView.findViewById(R.id.btnDelete);
         }
     }
-}
 
+    static class FooterViewHolder extends RecyclerView.ViewHolder {
+        com.google.android.material.button.MaterialButton btnLoadMore;
+        android.widget.ProgressBar progressBar;
+
+        FooterViewHolder(@NonNull View itemView) {
+            super(itemView);
+            btnLoadMore = itemView.findViewById(R.id.btnLoadMore);
+            progressBar = itemView.findViewById(R.id.progressBarLoadMore);
+        }
+    }
+}

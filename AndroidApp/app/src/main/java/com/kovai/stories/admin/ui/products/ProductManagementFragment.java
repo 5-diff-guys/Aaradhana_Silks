@@ -50,7 +50,7 @@ public class ProductManagementFragment extends Fragment {
         fabAdd = view.findViewById(R.id.fabAdd);
         
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new ProductAdapter(products, this::onProductClick, this::onDeleteClick);
+        adapter = new ProductAdapter(products, this::onProductClick, this::onDeleteClick, this::onLoadMoreClick);
         recyclerView.setAdapter(adapter);
         
         swipeRefresh.setOnRefreshListener(() -> {
@@ -67,7 +67,9 @@ public class ProductManagementFragment extends Fragment {
     private void loadProducts() {
         if (isLoading) return;
         isLoading = true;
-        progressBar.setVisibility(View.VISIBLE);
+        if (currentPage == 0) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
         
         ApiService apiService = ApiClient.getClient(requireContext()).create(ApiService.class);
         Call<List<Product>> call = apiService.getProducts(currentPage, 10);
@@ -79,17 +81,22 @@ public class ProductManagementFragment extends Fragment {
                 isLoading = false;
                 if (progressBar != null) progressBar.setVisibility(View.GONE);
                 if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+                adapter.setFooterLoading(false);
                 
                 if (response.isSuccessful() && response.body() != null) {
-                    products.addAll(response.body());
-                    adapter.notifyDataSetChanged();
-                    if (response.body().size() < 10) {
-                        // No more data
-                    } else {
+                    List<Product> newProducts = response.body();
+                    products.addAll(newProducts);
+                    
+                    boolean hasMore = newProducts.size() >= 10;
+                    if (hasMore) {
                         currentPage++;
                     }
+                    
+                    adapter.setShowFooter(hasMore);
+                    adapter.notifyDataSetChanged();
                 } else {
                     Toast.makeText(requireContext(), "Failed to load products: " + response.code(), Toast.LENGTH_SHORT).show();
+                    adapter.setShowFooter(false); // Hide footer on error or ensure proper state
                 }
             }
 
@@ -99,9 +106,15 @@ public class ProductManagementFragment extends Fragment {
                 isLoading = false;
                 if (progressBar != null) progressBar.setVisibility(View.GONE);
                 if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+                adapter.setFooterLoading(false);
                 Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void onLoadMoreClick() {
+        adapter.setFooterLoading(true);
+        loadProducts();
     }
 
     private void onProductClick(Product product) {
@@ -147,8 +160,135 @@ public class ProductManagementFragment extends Fragment {
     }
 
     private void showEditProductDialog(Product product) {
-        // Implement edit product dialog if needed
-        Toast.makeText(requireContext(), "Edit product feature coming soon", Toast.LENGTH_SHORT).show();
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(requireContext());
+        View view = getLayoutInflater().inflate(R.layout.dialog_edit_product, null);
+        builder.setView(view);
+
+        android.app.AlertDialog dialog = builder.create();
+
+        com.google.android.material.textfield.TextInputEditText etName = view.findViewById(R.id.etName);
+        com.google.android.material.textfield.TextInputEditText etPrice = view.findViewById(R.id.etPrice);
+        com.google.android.material.textfield.TextInputEditText etDescription = view.findViewById(R.id.etDescription);
+        com.google.android.material.checkbox.MaterialCheckBox cbDiscountActive = view.findViewById(R.id.cbDiscountActive);
+        com.google.android.material.textfield.TextInputEditText etDiscountPercentage = view.findViewById(R.id.etDiscountPercentage);
+        com.google.android.material.textfield.TextInputLayout tilDiscountPercentage = view.findViewById(R.id.tilDiscountPercentage);
+        android.widget.TextView tvDiscountedPrice = view.findViewById(R.id.tvDiscountedPrice);
+        com.google.android.material.button.MaterialButton btnSave = view.findViewById(R.id.btnSave);
+
+        // Pre-fill data
+        etName.setText(product.getName());
+        etPrice.setText(String.valueOf(product.getPrice()));
+        etDescription.setText(product.getDescription());
+        
+        boolean isDiscountActive = product.getIsDiscountActive() != null && product.getIsDiscountActive();
+        cbDiscountActive.setChecked(isDiscountActive);
+        tilDiscountPercentage.setVisibility(isDiscountActive ? View.VISIBLE : View.GONE);
+        
+        if (product.getDiscountPercentage() != null) {
+            etDiscountPercentage.setText(String.valueOf(product.getDiscountPercentage()));
+        }
+
+        Runnable updateDiscountPrice = () -> {
+            try {
+                double price = Double.parseDouble(etPrice.getText().toString());
+                double discount = 0;
+                if (cbDiscountActive.isChecked()) {
+                    String discountStr = etDiscountPercentage.getText().toString();
+                    if (!discountStr.isEmpty()) {
+                        discount = Double.parseDouble(discountStr);
+                    }
+                }
+                
+                if (cbDiscountActive.isChecked() && discount > 0) {
+                    double discountedPrice = price - (price * discount / 100);
+                    tvDiscountedPrice.setText(String.format("Discounted Price: ₹%.2f", discountedPrice));
+                    tvDiscountedPrice.setVisibility(View.VISIBLE);
+                } else {
+                    tvDiscountedPrice.setVisibility(View.GONE);
+                }
+            } catch (NumberFormatException e) {
+                tvDiscountedPrice.setVisibility(View.GONE);
+            }
+        };
+
+        // Listeners for dynamic updates
+        cbDiscountActive.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            tilDiscountPercentage.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+            updateDiscountPrice.run();
+        });
+
+        android.text.TextWatcher textWatcher = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                updateDiscountPrice.run();
+            }
+            @Override
+            public void afterTextChanged(android.text.Editable s) {}
+        };
+
+        etPrice.addTextChangedListener(textWatcher);
+        etDiscountPercentage.addTextChangedListener(textWatcher);
+        
+        // Initial calculation
+        updateDiscountPrice.run();
+
+        btnSave.setOnClickListener(v -> {
+            String name = etName.getText().toString();
+            String priceStr = etPrice.getText().toString();
+            String description = etDescription.getText().toString();
+            
+            if (name.isEmpty() || priceStr.isEmpty()) {
+                Toast.makeText(requireContext(), "Name and Price are required", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            double price = Double.parseDouble(priceStr);
+            product.setName(name);
+            product.setPrice(price);
+            product.setDescription(description);
+            
+            product.setIsDiscountActive(cbDiscountActive.isChecked());
+            if (cbDiscountActive.isChecked()) {
+                String discountStr = etDiscountPercentage.getText().toString();
+                if (!discountStr.isEmpty()) {
+                    product.setDiscountPercentage(Double.parseDouble(discountStr));
+                } else {
+                    product.setDiscountPercentage(0.0);
+                }
+            } else {
+                product.setDiscountPercentage(0.0);
+            }
+            
+            // Call API
+            updateProduct(product, dialog);
+        });
+
+        dialog.show();
+    }
+
+    private void updateProduct(Product product, android.app.AlertDialog dialog) {
+        ApiService apiService = ApiClient.getClient(requireContext()).create(ApiService.class);
+        Call<Product> call = apiService.updateProduct(product.getId(), product);
+        
+        call.enqueue(new Callback<Product>() {
+            @Override
+            public void onResponse(Call<Product> call, Response<Product> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "Product updated successfully", Toast.LENGTH_SHORT).show();
+                    adapter.notifyDataSetChanged(); // Refresh list to show changes
+                    dialog.dismiss();
+                } else {
+                    Toast.makeText(requireContext(), "Failed to update: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Product> call, Throwable t) {
+                Toast.makeText(requireContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
 

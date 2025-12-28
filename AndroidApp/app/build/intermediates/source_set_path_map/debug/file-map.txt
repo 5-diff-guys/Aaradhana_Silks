@@ -41,10 +41,10 @@ com.kovai.stories.admin.app-jetified-lifecycle-livedata-core-ktx-2.7.0-39 C:\Use
 com.kovai.stories.admin.app-jetified-window-1.0.0-40 C:\Users\GenOn\.gradle\caches\9.0-milestone-1\transforms\e0e3d7d2af12e3898f4867c7a4e30a6f\transformed\jetified-window-1.0.0\res
 com.kovai.stories.admin.app-jetified-savedstate-ktx-1.2.1-41 C:\Users\GenOn\.gradle\caches\9.0-milestone-1\transforms\e177cf6de359b76298525e03c42dce36\transformed\jetified-savedstate-ktx-1.2.1\res
 com.kovai.stories.admin.app-jetified-activity-ktx-1.8.0-42 C:\Users\GenOn\.gradle\caches\9.0-milestone-1\transforms\eb0c69e31c63ff956b22dc1f0ea7c578\transformed\jetified-activity-ktx-1.8.0\res
-com.kovai.stories.admin.app-pngs-43 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\build\generated\res\pngs\debug
-com.kovai.stories.admin.app-resValues-44 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\build\generated\res\resValues\debug
-com.kovai.stories.admin.app-packageDebugResources-45 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
-com.kovai.stories.admin.app-packageDebugResources-46 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
-com.kovai.stories.admin.app-merged_res-47 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\build\intermediates\merged_res\debug
-com.kovai.stories.admin.app-debug-48 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\src\debug\res
-com.kovai.stories.admin.app-main-49 D:\Projects\Working\Kovai_stories\Admin\AndroidApp\app\src\main\res
+com.kovai.stories.admin.app-pngs-43 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\generated\res\pngs\debug
+com.kovai.stories.admin.app-resValues-44 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\generated\res\resValues\debug
+com.kovai.stories.admin.app-packageDebugResources-45 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.kovai.stories.admin.app-packageDebugResources-46 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.kovai.stories.admin.app-merged_res-47 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\intermediates\merged_res\debug
+com.kovai.stories.admin.app-debug-48 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\src\debug\res
+com.kovai.stories.admin.app-main-49 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\src\main\res

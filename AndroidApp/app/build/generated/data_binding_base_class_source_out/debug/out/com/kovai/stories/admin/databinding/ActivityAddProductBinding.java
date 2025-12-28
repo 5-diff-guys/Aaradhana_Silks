@@ -29,7 +29,10 @@ public final class ActivityAddProductBinding implements ViewBinding {
   public final MaterialButton btnAddProduct;
 
   @NonNull
-  public final MaterialCardView cardImage;
+  public final MaterialCardView cardImage1;
+
+  @NonNull
+  public final MaterialCardView cardImage2;
 
   @NonNull
   public final TextInputEditText etCategory;
@@ -47,10 +50,16 @@ public final class ActivityAddProductBinding implements ViewBinding {
   public final TextInputEditText etStock;
 
   @NonNull
-  public final ImageView ivProduct;
+  public final ImageView ivProduct1;
 
   @NonNull
-  public final LinearLayout layoutUpload;
+  public final ImageView ivProduct2;
+
+  @NonNull
+  public final LinearLayout layoutUpload1;
+
+  @NonNull
+  public final LinearLayout layoutUpload2;
 
   @NonNull
   public final ProgressBar progressBar;
@@ -59,22 +68,26 @@ public final class ActivityAddProductBinding implements ViewBinding {
   public final MaterialToolbar toolbar;
 
   private ActivityAddProductBinding(@NonNull CoordinatorLayout rootView,
-      @NonNull MaterialButton btnAddProduct, @NonNull MaterialCardView cardImage,
-      @NonNull TextInputEditText etCategory, @NonNull TextInputEditText etDescription,
-      @NonNull TextInputEditText etName, @NonNull TextInputEditText etPrice,
-      @NonNull TextInputEditText etStock, @NonNull ImageView ivProduct,
-      @NonNull LinearLayout layoutUpload, @NonNull ProgressBar progressBar,
-      @NonNull MaterialToolbar toolbar) {
+      @NonNull MaterialButton btnAddProduct, @NonNull MaterialCardView cardImage1,
+      @NonNull MaterialCardView cardImage2, @NonNull TextInputEditText etCategory,
+      @NonNull TextInputEditText etDescription, @NonNull TextInputEditText etName,
+      @NonNull TextInputEditText etPrice, @NonNull TextInputEditText etStock,
+      @NonNull ImageView ivProduct1, @NonNull ImageView ivProduct2,
+      @NonNull LinearLayout layoutUpload1, @NonNull LinearLayout layoutUpload2,
+      @NonNull ProgressBar progressBar, @NonNull MaterialToolbar toolbar) {
     this.rootView = rootView;
     this.btnAddProduct = btnAddProduct;
-    this.cardImage = cardImage;
+    this.cardImage1 = cardImage1;
+    this.cardImage2 = cardImage2;
     this.etCategory = etCategory;
     this.etDescription = etDescription;
     this.etName = etName;
     this.etPrice = etPrice;
     this.etStock = etStock;
-    this.ivProduct = ivProduct;
-    this.layoutUpload = layoutUpload;
+    this.ivProduct1 = ivProduct1;
+    this.ivProduct2 = ivProduct2;
+    this.layoutUpload1 = layoutUpload1;
+    this.layoutUpload2 = layoutUpload2;
     this.progressBar = progressBar;
     this.toolbar = toolbar;
   }
@@ -112,9 +125,15 @@ public final class ActivityAddProductBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.cardImage;
-      MaterialCardView cardImage = ViewBindings.findChildViewById(rootView, id);
-      if (cardImage == null) {
+      id = R.id.cardImage1;
+      MaterialCardView cardImage1 = ViewBindings.findChildViewById(rootView, id);
+      if (cardImage1 == null) {
+        break missingId;
+      }
+
+      id = R.id.cardImage2;
+      MaterialCardView cardImage2 = ViewBindings.findChildViewById(rootView, id);
+      if (cardImage2 == null) {
         break missingId;
       }
 
@@ -148,15 +167,27 @@ public final class ActivityAddProductBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.ivProduct;
-      ImageView ivProduct = ViewBindings.findChildViewById(rootView, id);
-      if (ivProduct == null) {
+      id = R.id.ivProduct1;
+      ImageView ivProduct1 = ViewBindings.findChildViewById(rootView, id);
+      if (ivProduct1 == null) {
         break missingId;
       }
 
-      id = R.id.layoutUpload;
-      LinearLayout layoutUpload = ViewBindings.findChildViewById(rootView, id);
-      if (layoutUpload == null) {
+      id = R.id.ivProduct2;
+      ImageView ivProduct2 = ViewBindings.findChildViewById(rootView, id);
+      if (ivProduct2 == null) {
+        break missingId;
+      }
+
+      id = R.id.layoutUpload1;
+      LinearLayout layoutUpload1 = ViewBindings.findChildViewById(rootView, id);
+      if (layoutUpload1 == null) {
+        break missingId;
+      }
+
+      id = R.id.layoutUpload2;
+      LinearLayout layoutUpload2 = ViewBindings.findChildViewById(rootView, id);
+      if (layoutUpload2 == null) {
         break missingId;
       }
 
@@ -172,9 +203,9 @@ public final class ActivityAddProductBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityAddProductBinding((CoordinatorLayout) rootView, btnAddProduct, cardImage,
-          etCategory, etDescription, etName, etPrice, etStock, ivProduct, layoutUpload, progressBar,
-          toolbar);
+      return new ActivityAddProductBinding((CoordinatorLayout) rootView, btnAddProduct, cardImage1,
+          cardImage2, etCategory, etDescription, etName, etPrice, etStock, ivProduct1, ivProduct2,
+          layoutUpload1, layoutUpload2, progressBar, toolbar);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

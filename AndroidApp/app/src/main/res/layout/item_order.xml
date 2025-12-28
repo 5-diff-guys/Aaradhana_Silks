@@ -116,6 +116,8 @@
             android:id="@+id/spinnerPaymentStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_spinner_white"
+            android:popupBackground="#FFFFFF"
             android:layout_marginTop="4dp" />
 
         <TextView
@@ -130,6 +132,8 @@
             android:id="@+id/spinnerStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_spinner_white"
+            android:popupBackground="#FFFFFF"
             android:layout_marginTop="4dp" />
 
     </LinearLayout>
