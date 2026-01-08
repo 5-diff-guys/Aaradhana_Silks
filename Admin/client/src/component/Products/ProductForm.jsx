@@ -88,7 +88,16 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
       <input
         type="file"
         accept="image/*"
-        onChange={(e) => setImageFile(e.target.files[0])}
+        onChange={(e) => {
+          const file = e.target.files[0];
+          if (file && file.size > 300 * 1024) {
+            alert('Image size must be less than 300KB');
+            e.target.value = null;
+            setImageFile(null);
+            return;
+          }
+          setImageFile(file);
+        }}
         required
       />
       <button type="submit" disabled={loading}>

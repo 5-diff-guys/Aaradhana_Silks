@@ -14,6 +14,7 @@ public class Product {
     private Double discountPercentage;
     private Boolean isDiscountActive;
     private Double discountedPrice;
+    private List<String> size;
 
     public String getId() {
         return id;
@@ -102,5 +103,12 @@ public class Product {
     public void setDiscountedPrice(Double discountedPrice) {
         this.discountedPrice = discountedPrice;
     }
-}
 
+    public List<String> getSize() {
+        return size;
+    }
+
+    public void setSize(List<String> size) {
+        this.size = size;
+    }
+}

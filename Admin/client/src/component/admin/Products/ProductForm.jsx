@@ -30,6 +30,11 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
   const handleFrontImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (file.size > 300 * 1024) {
+        alert('Image size must be less than 300KB');
+        e.target.value = null;
+        return;
+      }
       setFrontImageFile(file);
       // Create preview
       const reader = new FileReader();
@@ -43,6 +48,11 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
   const handleBackImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (file.size > 300 * 1024) {
+        alert('Image size must be less than 300KB');
+        e.target.value = null;
+        return;
+      }
       setBackImageFile(file);
       // Create preview
       const reader = new FileReader();
@@ -90,6 +100,26 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Check if at least one image is present (either new file or existing preview)
+    const hasFrontImage = frontImageFile || (frontImagePreview && frontImagePreview.startsWith('http'));
+    const hasBackImage = backImageFile || (backImagePreview && backImagePreview.startsWith('http'));
+
+    if (!hasFrontImage) {
+      alert('Front image is mandatory');
+      return;
+    }
+
+    if (!formState.description || formState.description.trim() === '') {
+      alert('Description is mandatory');
+      return;
+    }
+
+    if (!sizesInput || sizesInput.trim() === '') {
+      alert('At least one size is mandatory');
+      return;
+    }
+
     setUploading(true);
 
     try {
@@ -127,6 +157,7 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
       const productData = {
         ...formState,
         availableSizes: selectedSizes,
+        size: sizesInput.split(',').map(s => s.trim()).filter(Boolean),
         images: imageUrls.length > 0 ? imageUrls : undefined
       };
 
@@ -146,7 +177,7 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
 
         {/* Basic Product Info */}
         <div className="form-group">
-          <label className="form-label">Product Name</label>
+          <label className="form-label">Product Name <span style={{ color: 'red' }}>*</span></label>
           <input
             className="form-input"
             type="text"
@@ -158,7 +189,7 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
 
         <div className="form-row">
           <div className="form-group">
-            <label className="form-label">Price</label>
+            <label className="form-label">Price <span style={{ color: 'red' }}>*</span></label>
             <input
               className="form-input"
               type="number"
@@ -169,7 +200,7 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Stock</label>
+            <label className="form-label">Stock <span style={{ color: 'red' }}>*</span></label>
             <input
               className="form-input"
               type="number"
@@ -181,7 +212,7 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
         </div>
 
         <div className="form-group">
-          <label className="form-label">Category</label>
+          <label className="form-label">Category <span style={{ color: 'red' }}>*</span></label>
           <input
             className="form-input"
             type="text"
@@ -192,61 +223,63 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
           />
         </div>
         <div className="form-group">
-        <label className="form-label">Brand</label>
-        <input
-          className="form-input"
-          type="text"
-          value={formState.brand || ''}
-          onChange={e => setFormState({ ...formState, brand: e.target.value })}
-          placeholder="e.g. Nike, Adidas, Puma"
-        />
+          <label className="form-label">Brand</label>
+          <input
+            className="form-input"
+            type="text"
+            value={formState.brand || ''}
+            onChange={e => setFormState({ ...formState, brand: e.target.value })}
+            placeholder="e.g. Nike, Adidas, Puma"
+          />
         </div>
         {/* Size Selection */}
         <div className="form-group">
-          <label className="form-label">Available Sizes (comma separated)</label>
+          <label className="form-label">Available Sizes (comma separated) <span style={{ color: 'red' }}>*</span></label>
           <input
             type="text"
             value={sizesInput}
             onChange={handleSizesChange}
             placeholder="e.g. S,M,L,XL"
             className="form-input"
+            required
           />
         </div>
 
         <div className="form-group">
-          <label className="form-label">Description</label>
+          <label className="form-label">Description <span style={{ color: 'red' }}>*</span></label>
           <textarea
             className="form-textarea"
             value={formState.description || ''}
             onChange={e => setFormState({ ...formState, description: e.target.value })}
             rows="4"
+            required
           />
         </div>
-                  {/* Material & Care Section */}
-          <div className="form-group">
-            <label className="form-label">Material</label>
-            <input
-              className="form-input"
-              type="text"
-              value={formState.material || '100% Cotton'}
-              onChange={e => setFormState({ ...formState, material: e.target.value })}
-              placeholder="e.g. 100% Cotton, Polyester Blend"
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Care Instructions</label>
-            <input
-              className="form-input"
-              type="text"
-              value={formState.care || 'Machine Wash'}
-              onChange={e => setFormState({ ...formState, care: e.target.value })}
-              placeholder="e.g. Machine Wash, Hand Wash Only"
-            />
-          </div>
+        {/* Material & Care Section */}
+        <div className="form-group">
+          <label className="form-label">Material</label>
+          <input
+            className="form-input"
+            type="text"
+            value={formState.material || '100% Cotton'}
+            onChange={e => setFormState({ ...formState, material: e.target.value })}
+            placeholder="e.g. 100% Cotton, Polyester Blend"
+          />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Care Instructions</label>
+          <input
+            className="form-input"
+            type="text"
+            value={formState.care || 'Machine Wash'}
+            onChange={e => setFormState({ ...formState, care: e.target.value })}
+            placeholder="e.g. Machine Wash, Hand Wash Only"
+          />
+        </div>
 
         {/* Product Image Upload - Front */}
         <div className="form-group">
-          <label className="form-label">Product Image (Front) - Upload to Supabase</label>
+          <label className="form-label">Product Image (Front) <span style={{ color: 'red' }}>*</span></label>
           <input
             type="file"
             accept="image/*"
