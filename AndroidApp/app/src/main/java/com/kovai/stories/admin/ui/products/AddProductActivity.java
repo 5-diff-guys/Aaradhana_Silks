@@ -28,7 +28,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class AddProductActivity extends AppCompatActivity {
-    private EditText etName, etPrice, etStock, etCategory, etDescription;
+    private EditText etName, etPrice, etStock, etCategory, etDescription, etSizes;
     private ImageView ivProduct;
     private View layoutUpload;
     private ProgressBar progressBar;
@@ -39,13 +39,29 @@ public class AddProductActivity extends AppCompatActivity {
             new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri != null) {
+                    try {
+                        android.database.Cursor cursor = getContentResolver().query(uri, null, null, null, null);
+                        if (cursor != null) {
+                            int sizeIndex = cursor.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                            cursor.moveToFirst();
+                            long fileSize = cursor.getLong(sizeIndex);
+                            cursor.close();
+
+                            if (fileSize > 300 * 1024) {
+                                Toast.makeText(this, "Image size must be less than 300KB", Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
                     selectedImageUri = uri;
                     ivProduct.setImageURI(uri);
                     ivProduct.setVisibility(View.VISIBLE);
                     layoutUpload.setVisibility(View.GONE);
                 }
-            }
-    );
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +79,7 @@ public class AddProductActivity extends AppCompatActivity {
         etStock = findViewById(R.id.etStock);
         etCategory = findViewById(R.id.etCategory);
         etDescription = findViewById(R.id.etDescription);
+        etSizes = findViewById(R.id.etSizes);
         ivProduct = findViewById(R.id.ivProduct);
         layoutUpload = findViewById(R.id.layoutUpload);
         progressBar = findViewById(R.id.progressBar);
@@ -86,9 +103,12 @@ public class AddProductActivity extends AppCompatActivity {
         String stockStr = etStock.getText().toString().trim();
         String category = etCategory.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
+        final String sizes = etSizes.getText().toString().trim();
 
-        if (name.isEmpty() || priceStr.isEmpty() || stockStr.isEmpty() || category.isEmpty() || selectedImageUri == null) {
-            Toast.makeText(this, "Please fill all fields and select an image", Toast.LENGTH_SHORT).show();
+        if (name.isEmpty() || priceStr.isEmpty() || stockStr.isEmpty() || category.isEmpty() ||
+                description.isEmpty() || sizes.isEmpty() || selectedImageUri == null) {
+            Toast.makeText(this, "All fields (Name, Price, Stock, Category, Sizes, Description, Image) are mandatory",
+                    Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -103,7 +123,7 @@ public class AddProductActivity extends AppCompatActivity {
             @Override
             public void onSuccess(String publicUrl) {
                 // 2. Create Product in Backend
-                createProductInBackend(name, price, stock, category, description, publicUrl);
+                createProductInBackend(name, price, stock, category, description, sizes, publicUrl);
             }
 
             @Override
@@ -111,20 +131,34 @@ public class AddProductActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     findViewById(R.id.btnAddProduct).setEnabled(true);
-                    Toast.makeText(AddProductActivity.this, "Image upload failed: " + message, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(AddProductActivity.this, "Image upload failed: " + message, Toast.LENGTH_SHORT)
+                            .show();
                 });
             }
         });
     }
 
-    private void createProductInBackend(String name, double price, int stock, String category, String description, String imageUrl) {
+    private void createProductInBackend(String name, double price, int stock, String category, String description,
+            String sizes, String imageUrl) {
         Product product = new Product();
         product.setName(name);
         product.setPrice(price);
         product.setStock(stock);
         product.setCategory(category);
         product.setDescription(description);
-        
+
+        if (sizes != null && !sizes.isEmpty()) {
+            ArrayList<String> sizeList = new ArrayList<>();
+            String[] sizeArray = sizes.split(",");
+            for (String s : sizeArray) {
+                String trimmed = s.trim();
+                if (!trimmed.isEmpty()) {
+                    sizeList.add(trimmed);
+                }
+            }
+            product.setSize(sizeList);
+        }
+
         List<String> images = new ArrayList<>();
         images.add(imageUrl);
         product.setImages(images);
@@ -140,7 +174,8 @@ public class AddProductActivity extends AppCompatActivity {
                     finish();
                 } else {
                     findViewById(R.id.btnAddProduct).setEnabled(true);
-                    Toast.makeText(AddProductActivity.this, "Failed to create product: " + response.code(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(AddProductActivity.this, "Failed to create product: " + response.code(),
+                            Toast.LENGTH_SHORT).show();
                 }
             }
 

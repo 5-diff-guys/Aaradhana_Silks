@@ -1,0 +1,421 @@
+.payment-methods-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  margin-top: 80px;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.payment-header {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.back-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.back-btn:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+}
+
+.payment-header h1 {
+  margin: 0;
+  color: #333;
+  font-size: 2rem;
+  flex: 1;
+  text-align: center;
+}
+
+.add-payment-btn {
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.add-payment-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+}
+
+/* Payment Form Overlay */
+.payment-form-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.payment-form {
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.form-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+.close-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: #c82333;
+  transform: scale(1.1);
+}
+
+.payment-type-selector {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+}
+
+.type-option:hover {
+  border-color: #667eea;
+  background: white;
+}
+
+.type-option.active {
+  border-color: #667eea;
+  background: #e7f3ff;
+  color: #667eea;
+  font-weight: 600;
+}
+
+.type-option input[type="radio"] {
+  margin-right: 12px;
+  transform: scale(1.2);
+}
+
+.card-form,
+.upi-form,
+.netbanking-form {
+  display: grid;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.payment-form input,
+.payment-form select {
+  padding: 12px 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+.payment-form input:focus,
+.payment-form select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.default-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  cursor: pointer;
+}
+
+.default-checkbox input[type="checkbox"] {
+  transform: scale(1.2);
+}
+
+.form-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.cancel-btn,
+.save-btn {
+  flex: 1;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancel-btn {
+  background: #6c757d;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background: #5a6268;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+/* Payment Methods List */
+.payment-methods-list {
+  display: grid;
+  gap: 20px;
+}
+
+.no-payment-methods {
+  background: white;
+  padding: 60px 30px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.no-payment-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.no-payment-methods h3 {
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 1.5rem;
+}
+
+.no-payment-methods p {
+  color: #666;
+  margin: 0;
+}
+
+.payment-method-card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.payment-method-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.default-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.payment-method-info {
+  margin-bottom: 20px;
+}
+
+.card-info,
+.upi-info,
+.netbanking-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.card-icon,
+.upi-icon,
+.netbanking-icon {
+  font-size: 2.5rem;
+}
+
+.card-details h4,
+.upi-details h4,
+.netbanking-details h4 {
+  margin: 0 0 5px 0;
+  color: #333;
+  font-size: 1.2rem;
+}
+
+.card-details p,
+.upi-details p,
+.netbanking-details p {
+  margin: 0 0 5px 0;
+  color: #666;
+  font-size: 1rem;
+}
+
+.card-details span {
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.payment-method-actions {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.set-default-btn,
+.delete-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.set-default-btn {
+  background: #007bff;
+  color: white;
+  flex: 1;
+}
+
+.set-default-btn:hover {
+  background: #0056b3;
+  transform: translateY(-2px);
+}
+
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #c82333;
+  transform: translateY(-2px);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .payment-methods-container {
+    padding: 15px;
+    margin-top: 70px;
+  }
+  
+  .payment-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .payment-header h1 {
+    order: -1;
+    margin-bottom: 15px;
+  }
+  
+  .payment-form {
+    padding: 25px 20px;
+    margin: 10px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .payment-method-actions {
+    flex-direction: column;
+  }
+  
+  .card-info,
+  .upi-info,
+  .netbanking-info {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .payment-method-card {
+    padding: 20px 15px;
+  }
+  
+  .default-badge {
+    position: static;
+    margin-bottom: 15px;
+    display: inline-block;
+  }
+}
