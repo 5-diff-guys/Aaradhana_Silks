@@ -103,6 +103,7 @@ const ProductForm = ({ formState, setFormState, onSubmit, onClose, title, submit
 
     // Check if at least one image is present (either new file or existing preview)
     const hasFrontImage = frontImageFile || (frontImagePreview && frontImagePreview.startsWith('http'));
+    const hasBackImage = backImageFile || (backImagePreview && backImagePreview.startsWith('http'));
 
     if (!hasFrontImage) {
       alert('Front image is mandatory');
