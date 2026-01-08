@@ -28,7 +28,6 @@ class OrderStatusService {
     return delays[status] || 0;
   }
 
-  // Start automation for an order
   startAutomation(orderId, initialStatus = 'PENDING') {
     // ✅ CHECK: Don't start if already running
     if (this.intervals.has(orderId)) {
