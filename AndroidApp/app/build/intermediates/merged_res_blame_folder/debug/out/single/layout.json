@@ -1,82 +1,106 @@
 [
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_users.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_users.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\dialog_edit_product.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\dialog_edit_product.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_complaints.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_complaints.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_user.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_user.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_return_request.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_return_request.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\fragment_orders.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\fragment_orders.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_stat_card.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_stat_card.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\fragment_return_exchange.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\fragment_return_exchange.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_product.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_product.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\fragment_dashboard.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\fragment_dashboard.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_spinner_white.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_spinner_white.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\fragment_complaints.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\fragment_complaints.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_return_request.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_return_request.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_spinner_text_black.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_spinner_text_black.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\nav_header.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\nav_header.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_order_detail_product.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_order_detail_product.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\activity_login.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\activity_login.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_stat_card.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_stat_card.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\bottom_navigation_bar.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\bottom_navigation_bar.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\activity_add_product.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\activity_add_product.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\fragment_products.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\fragment_products.xml"
+    },
+    {
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\fragment_users.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\fragment_users.xml"
     },
     {
         "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_add_product.xml",
         "source": "com.kovai.stories.admin.app-main-49:/layout/activity_add_product.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_user_orders.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_user_orders.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_complaint.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_complaint.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/bottom_navigation_bar.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/bottom_navigation_bar.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_load_more.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_load_more.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_dashboard.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_dashboard.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_order.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_order.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_user.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_user.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\activity_order_detail.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\activity_order_detail.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_order_detail.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_order_detail.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\item_spinner_selected.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\item_spinner_selected.xml"
     },
     {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_login.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_login.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_order.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_order.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_product.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_product.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_return_exchange.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_return_exchange.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_complaint.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_complaint.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/activity_main.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/activity_main.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/item_order_detail_product.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/item_order_detail_product.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_products.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_products.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/nav_header.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/nav_header.xml"
-    },
-    {
-        "merged": "com.kovai.stories.admin.app-mergeDebugResources-46:/layout/fragment_orders.xml",
-        "source": "com.kovai.stories.admin.app-main-49:/layout/fragment_orders.xml"
+        "merged": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-mergeDebugResources-46:\\layout\\activity_user_orders.xml",
+        "source": "C:\\Users\\GenOn\\.gradle\\daemon\\9.0-milestone-1\\com.kovai.stories.admin.app-main-49:\\layout\\activity_user_orders.xml"
     }
 ]

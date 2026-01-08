@@ -67,8 +67,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         // Setup status spinner
         String[] statuses = {"PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"};
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(holder.itemView.getContext(), 
-                android.R.layout.simple_spinner_item, statuses);
-        statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                R.layout.item_spinner_text_black, statuses);
+        statusAdapter.setDropDownViewResource(R.layout.item_spinner_text_black);
         holder.spinnerStatus.setAdapter(statusAdapter);
         
         if (order.getStatus() != null) {
@@ -100,8 +100,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         // Setup payment status spinner
         String[] paymentStatuses = {"PENDING", "COMPLETED", "FAILED"};
         ArrayAdapter<String> paymentAdapter = new ArrayAdapter<>(holder.itemView.getContext(), 
-                android.R.layout.simple_spinner_item, paymentStatuses);
-        paymentAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                R.layout.item_spinner_text_black, paymentStatuses);
+        paymentAdapter.setDropDownViewResource(R.layout.item_spinner_text_black);
         holder.spinnerPaymentStatus.setAdapter(paymentAdapter);
         
         if (order.getPaymentStatus() != null) {

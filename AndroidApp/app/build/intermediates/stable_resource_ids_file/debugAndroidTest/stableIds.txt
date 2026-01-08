@@ -1,0 +1,2 @@
+com.kovai.stories.admin.test:style/WhiteBackgroundTheme = 0x7f010001
+com.kovai.stories.admin.test:style/WhiteBackgroundDialogTheme = 0x7f010000

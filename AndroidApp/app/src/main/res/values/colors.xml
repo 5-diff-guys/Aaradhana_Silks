@@ -1,35 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Basic Material Colors (Red/Coral Theme) -->
+    <color name="purple_200">#FF8A80</color>
+    <color name="purple_500">#FF5252</color>
+    <color name="purple_700">#D32F2F</color>
+    <color name="teal_200">#FF8A80</color>
+    <color name="teal_700">#D32F2F</color>
+    <color name="black">#1E293B</color>
+    <color name="white">#FFFFFF</color>
     
-    <!-- Modern Admin Panel Colors -->
-    <color name="primary">#38BDF8</color>
-    <color name="primary_dark">#0EA5E9</color>
-    <color name="primary_light">#7DD3FC</color>
-    <color name="secondary">#10B981</color>
-    <color name="background">#020617</color>
-    <color name="surface">#0F172A</color>
-    <color name="error">#EF4444</color>
+    <!-- App Theme Colors -->
+    <color name="primary">#FF5252</color>      <!-- Vibrant Red -->
+    <color name="primary_dark">#D32F2F</color> <!-- Darker Red -->
+    <color name="primary_light">#FFEBEB</color> <!-- Very Light Pink (For card backgrounds/accents) -->
+    
+    <color name="secondary">#FF5252</color>    <!-- Same as primary for consistency -->
+    
+    <!-- Backgrounds -->
+    <color name="background">#FAFAFA</color>   <!-- Off-white background -->
+    <color name="surface">#FFFFFF</color>      <!-- Pure white surface -->
+    
+    <!-- State Colors -->
+    <color name="error">#FF5252</color>
     <color name="success">#10B981</color>
     <color name="warning">#F59E0B</color>
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="divider">#1E293B</color>
-    <color name="card_background">#1E293B</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#1E293B</color>   <!-- Dark Slate -->
+    <color name="text_secondary">#64748B</color> <!-- Slate Grey -->
+    <color name="text_on_primary">#FFFFFF</color> <!-- White text on red buttons -->
+    
+    <!-- UI Elements -->
+    <color name="divider">#E2E8F0</color>
+    <color name="card_background">#FFFFFF</color>
+    
+    <!-- Stat Cards Colors (Updated to be softer) -->
     <color name="stat_blue">#38BDF8</color>
     <color name="stat_green">#34D399</color>
     <color name="stat_orange">#FBBF24</color>
     <color name="stat_purple">#A78BFA</color>
     
-    <!-- Bottom Navigation Bar Colors (Premium Midnight) -->
-    <color name="nav_bar_background">#0F172A</color>
+    <!-- Bottom Navigation -->
+    <color name="nav_bar_background">#FFFFFF</color>
     <color name="nav_icon_color">#94A3B8</color>
-    <color name="nav_selected_background">#38BDF8</color>
-    <color name="nav_wave_color">#38BDF8</color>
+    <color name="nav_selected_background">#FFEBEB</color>
+    <color name="nav_wave_color">#FF5252</color>
 </resources>

@@ -1,0 +1,6 @@
+com.kovai.stories.admin.test.app-jetified-core-1.5.0-0 C:\Users\GenOn\.gradle\caches\9.0-milestone-1\transforms\11002ac07326a2637ef980944d8bafec\transformed\jetified-core-1.5.0\res
+com.kovai.stories.admin.test.app-jetified-annotation-experimental-1.3.0-1 C:\Users\GenOn\.gradle\caches\9.0-milestone-1\transforms\3dbfee5916922fadd62d062e83728464\transformed\jetified-annotation-experimental-1.3.0\res
+com.kovai.stories.admin.test.app-androidTest-2 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\generated\res\resValues\androidTest\debug
+com.kovai.stories.admin.test.app-mergeDebugAndroidTestResources-3 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.kovai.stories.admin.test.app-mergeDebugAndroidTestResources-4 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.kovai.stories.admin.test.app-merged_res-5 D:\Projects\Completed\Projects\Kovai_stories\AndroidApp\app\build\intermediates\merged_res\debugAndroidTest
