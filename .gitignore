@@ -4,6 +4,20 @@ node_modules/
 backend/kovai_stories/target/
 backend/kovai_stories/.idea/
 Admin/node_modules/
+# AndroidApp specific ignores
+AndroidApp/.gradle/
+AndroidApp/build/
+AndroidApp/app/build/
+AndroidApp/local.properties
+AndroidApp/.idea/
+AndroidApp/captures/
+AndroidApp/*.iml
+AndroidApp/.externalNativeBuild
+AndroidApp/.cxx
+AndroidApp/bin
+AndroidApp/gen
+AndroidApp/out
+AndroidApp/.navigation/
 
 # Environment files - NEVER COMMIT THESE
 *.env
