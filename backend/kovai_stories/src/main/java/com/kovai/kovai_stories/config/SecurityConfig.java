@@ -23,6 +23,9 @@ import java.util.List;
 public class SecurityConfig {
 
     @Autowired
+    private RateLimitFilter rateLimitFilter;
+
+    @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
@@ -54,6 +57,8 @@ public class SecurityConfig {
                         .permitAll()
                         // ⚠️ All other requests require authentication (including cart operations)
                         .anyRequest().authenticated())
+                // Add Rate Limiting filter
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 // Add JWT filter before UsernamePasswordAuthenticationFilter
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
