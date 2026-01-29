@@ -36,6 +36,9 @@ public class ReturnExchangeController {
     @Autowired
     private JavaMailSender mailSender;
 
+    @org.springframework.beans.factory.annotation.Value("${admin.email}")
+    private String adminEmail;
+
     /**
      * Submit a return/exchange request (User side)
      */
@@ -148,7 +151,7 @@ public class ReturnExchangeController {
     private void sendAdminNotification(String orderId, String requestType, String reason) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo("kovaistories@gmail.com");
+            message.setTo(adminEmail);
             message.setSubject("🔄 New " + requestType.toUpperCase() + " Request - Order #" + orderId);
             message.setText(
                     "A new " + requestType + " request has been submitted.\n\n" +
