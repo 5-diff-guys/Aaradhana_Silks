@@ -35,6 +35,9 @@ public class SecurityConfig {
                 .cors(cors -> {
                 })
                 .authorizeHttpRequests(auth -> auth
+                        // ✅ Health check endpoints for monitoring (UptimeRobot, etc.)
+                        .requestMatchers("/api/health/**").permitAll()
+
                         // ✅ Allow specific public endpoints first
                         .requestMatchers("/api/users/login", "/api/users/create").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()

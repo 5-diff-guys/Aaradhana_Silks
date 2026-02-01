@@ -161,6 +161,7 @@ function App() {
           location.pathname !== '/my-orders' &&
           location.pathname !== '/checkout' &&
           location.pathname !== '/customer-support' &&
+          location.pathname !== "/NotFound" &&
           <Footer />}
     </CartProvider>
   );
