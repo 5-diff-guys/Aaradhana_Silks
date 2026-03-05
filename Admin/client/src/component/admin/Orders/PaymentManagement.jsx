@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import '../../../styles/PaymentManagement.css';
+import '../../../styles/GlobalAdmin.css';
 import ADMIN_API_BASE_URL from '../../../config/api';
+import { TrendingUp, Clock, CheckCircle } from 'lucide-react';
+
+const formatCurrency = (amount) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount || 0);
 
 const PaymentManagement = () => {
   const [orders, setOrders] = useState([]);
   const [paymentSummary, setPaymentSummary] = useState({});
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, pending, completed, failed
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
     fetchOrders();
@@ -15,257 +19,154 @@ const PaymentManagement = () => {
 
   const fetchOrders = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
       let url = `${ADMIN_API_BASE_URL}/api/admin/orders/list`;
-
-      if (filter === 'pending') {
-        url = `${ADMIN_API_BASE_URL}/api/admin/orders/pending-payments`;
-      }
-
+      if (filter === 'pending') url = `${ADMIN_API_BASE_URL}/api/admin/orders/pending-payments`;
       const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-
       if (response.ok) {
         const data = await response.json();
-        let filteredOrders = data;
-
-        if (filter !== 'all' && filter !== 'pending') {
-          filteredOrders = data.filter(order =>
-            order.paymentStatus?.toLowerCase() === filter.toLowerCase()
-          );
-        }
-
-        setOrders(filteredOrders);
+        const filtered = filter !== 'all' && filter !== 'pending'
+          ? data.filter(o => o.paymentStatus?.toLowerCase() === filter) : data;
+        setOrders(filtered);
       }
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-    } finally {
-      setLoading(false);
-    }
+    } catch (e) { console.error(e); }
+    finally { setLoading(false); }
   };
 
   const fetchPaymentSummary = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
       const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/orders/payment-summary`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setPaymentSummary(data);
-      }
-    } catch (error) {
-      console.error('Error fetching payment summary:', error);
-    }
+      if (response.ok) setPaymentSummary(await response.json());
+    } catch (e) { console.error(e); }
   };
 
-  // Enhanced payment status update handler
-  const handlePaymentStatusChange = async (orderId, newPaymentStatus, remarks = '') => {
+  const handlePaymentStatusChange = async (orderId, newStatus, remarks = '') => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
       const response = await fetch(`${ADMIN_API_BASE_URL}/api/admin/orders/${orderId}/update-payment-status`, {
         method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          paymentStatus: newPaymentStatus,
-          remarks: remarks
-        })
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentStatus: newStatus, remarks })
       });
-
       if (response.ok) {
-        // Update local state
-        setOrders(orders.map(order =>
-          order.id === orderId
-            ? { ...order, paymentStatus: newPaymentStatus }
-            : order
-        ));
-
-        // Refresh payment summary
+        setOrders(orders.map(o => o.id === orderId ? { ...o, paymentStatus: newStatus } : o));
         fetchPaymentSummary();
-
-        alert(`Payment status updated to ${newPaymentStatus} successfully!`);
-      } else {
-        throw new Error('Failed to update payment status');
-      }
-    } catch (error) {
-      console.error('Error updating payment status:', error);
-      alert('Failed to update payment status: ' + error.message);
-    }
+      } else throw new Error();
+    } catch { alert('Failed to update payment status'); }
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'completed': return 'status-completed';
-      case 'pending': return 'status-pending';
-      case 'failed': return 'status-failed';
-      default: return 'status-unknown';
-    }
-  };
+  const summaryCards = [
+    { label: 'Total Revenue', value: formatCurrency(paymentSummary.totalRevenue), icon: <TrendingUp size={20} />, color: 'icon-indigo' },
+    { label: 'Pending Amount', value: formatCurrency(paymentSummary.pendingAmount), sub: `${paymentSummary.pendingPayments || 0} orders`, icon: <Clock size={20} />, color: 'icon-amber' },
+    { label: 'Completed Payments', value: paymentSummary.completedPayments || 0, sub: 'orders paid', icon: <CheckCircle size={20} />, color: 'icon-green' },
+  ];
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR'
-    }).format(amount);
+  const payStatus = (s) => {
+    const l = (s || '').toLowerCase();
+    if (l === 'completed') return 'badge-green';
+    if (l === 'failed') return 'badge-red';
+    return 'badge-yellow';
   };
-
-  if (loading) {
-    return <div className="loading">Loading payment data...</div>;
-  }
 
   return (
-    <div className="payment-management-container">
-      <div className="payment-header">
-        <h2 className="page-title">Payment Management</h2>
-
-        {/* Payment Summary Cards */}
-        <div className="payment-summary-grid">
-          <div className="summary-card total-revenue">
-            <div className="card-content">
-              <h3>Total Revenue</h3>
-              <p className="amount">{formatCurrency(paymentSummary.totalRevenue || 0)}</p>
-            </div>
-            <div className="card-icon">💰</div>
-          </div>
-
-          <div className="summary-card pending-payments">
-            <div className="card-content">
-              <h3>Pending Payments</h3>
-              <p className="amount">{formatCurrency(paymentSummary.pendingAmount || 0)}</p>
-              <span className="count">({paymentSummary.pendingPayments || 0} orders)</span>
-            </div>
-            <div className="card-icon">⏳</div>
-          </div>
-
-          <div className="summary-card completed-payments">
-            <div className="card-content">
-              <h3>Completed Payments</h3>
-              <p className="count">{paymentSummary.completedPayments || 0} orders</p>
-            </div>
-            <div className="card-icon">✅</div>
-          </div>
+    <div className="page-wrap">
+      <div className="page-header-bar">
+        <div>
+          <h2 className="page-heading">Payment Management</h2>
+          <p className="page-heading-sub">Manage and track all payment transactions</p>
         </div>
       </div>
 
-      {/* Filter Buttons */}
-      <div className="filter-buttons">
-        <button
-          className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
-          onClick={() => setFilter('all')}
-        >
-          All Orders
-        </button>
-        <button
-          className={`filter-btn ${filter === 'pending' ? 'active' : ''}`}
-          onClick={() => setFilter('pending')}
-        >
-          Pending Payments
-        </button>
-        <button
-          className={`filter-btn ${filter === 'completed' ? 'active' : ''}`}
-          onClick={() => setFilter('completed')}
-        >
-          Completed
-        </button>
-        <button
-          className={`filter-btn ${filter === 'failed' ? 'active' : ''}`}
-          onClick={() => setFilter('failed')}
-        >
-          Failed
-        </button>
+      {/* Summary Cards */}
+      <div className="summary-cards" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}>
+        {summaryCards.map((c, i) => (
+          <div className="summary-card" key={i}>
+            <div className="summary-card-info">
+              <h4>{c.label}</h4>
+              <p>{c.value}</p>
+              {c.sub && <span style={{ fontSize: 12, color: '#94a3b8' }}>{c.sub}</span>}
+            </div>
+            <div className={`summary-card-icon ${c.color}`}>{c.icon}</div>
+          </div>
+        ))}
       </div>
 
-      {/* Orders Table */}
-      <div className="payment-table-container">
-        <table className="payment-table">
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Amount</th>
-              <th>Payment Method</th>
-              <th>Payment Status</th>
-              <th>Order Date</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.length === 0 ? (
+      {/* Filter Tabs */}
+      <div className="filter-tabs">
+        {['all', 'pending', 'completed', 'failed'].map(f => (
+          <button key={f} className={`filter-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
+            {f.charAt(0).toUpperCase() + f.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* Table */}
+      <div className="data-card">
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan="7" className="no-data">No orders found</td>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Payment Status</th>
+                <th>Order Date</th>
+                <th>Actions</th>
               </tr>
-            ) : (
-              orders.map(order => (
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan="7"><div className="state-loading">Loading payments...</div></td></tr>
+              ) : orders.length === 0 ? (
+                <tr><td colSpan="7"><div className="state-empty"><p>No orders found</p></div></td></tr>
+              ) : orders.map(order => (
                 <tr key={order.id}>
-                  <td className="order-id">#{order.id}</td>
-                  <td className="customer-info">
-                    <div className="customer-name">{order.customerName}</div>
-                    <div className="customer-email">{order.customerEmail}</div>
-                  </td>
-                  <td className="order-amount">{formatCurrency(order.total)}</td>
-                  <td className="payment-method">
-                    <span className={`method-badge ${order.paymentMethod?.toLowerCase()}`}>
-                      {order.paymentMethod}
-                    </span>
-                  </td>
+                  <td><span style={{ color: '#6366f1', fontWeight: 700 }}>#{order.id}</span></td>
                   <td>
-                    <span className={`status-badge ${getStatusBadgeClass(order.paymentStatus)}`}>
+                    <div className="cust-name">{order.customerName}</div>
+                    <div className="cust-email">{order.customerEmail}</div>
+                  </td>
+                  <td><strong style={{ color: '#059669' }}>{formatCurrency(order.total)}</strong></td>
+                  <td><span className="badge badge-blue">{order.paymentMethod}</span></td>
+                  <td>
+                    <span className={`badge ${payStatus(order.paymentStatus)}`}>
                       {order.paymentStatus || 'PENDING'}
                     </span>
                   </td>
-                  <td className="order-date">
+                  <td style={{ color: '#94a3b8', fontSize: 12 }}>
                     {new Date(order.createdAt).toLocaleDateString('en-IN')}
                   </td>
-                  <td className="payment-actions">
-                    {order.paymentStatus === 'PENDING' && (
-                      <>
-                        <button
-                          className="action-btn confirm-btn"
-                          onClick={() => handlePaymentStatusChange(order.id, 'COMPLETED', 'Payment confirmed by admin')}
-                          title="Confirm Payment"
-                        >
+                  <td>
+                    <div className="actions-cell">
+                      {order.paymentStatus === 'PENDING' && (<>
+                        <button className="btn-edit" style={{ fontSize: 12, padding: '6px 12px', background: '#ecfdf5', color: '#059669', borderColor: '#d1fae5' }}
+                          onClick={() => handlePaymentStatusChange(order.id, 'COMPLETED', 'Confirmed by admin')}>
                           ✅ Confirm
                         </button>
-                        <button
-                          className="action-btn reject-btn"
-                          onClick={() => {
-                            const reason = prompt('Reason for payment failure:');
-                            if (reason) {
-                              handlePaymentStatusChange(order.id, 'FAILED', reason);
-                            }
-                          }}
-                          title="Mark as Failed"
-                        >
-                          ❌ Failed
+                        <button className="btn-danger" style={{ fontSize: 12, padding: '6px 12px' }}
+                          onClick={() => { const r = prompt('Reason:'); if (r) handlePaymentStatusChange(order.id, 'FAILED', r); }}>
+                          ❌ Fail
                         </button>
-                      </>
-                    )}
-                    {order.paymentStatus === 'COMPLETED' && (
-                      <button
-                        className="action-btn revert-btn"
-                        onClick={() => handlePaymentStatusChange(order.id, 'PENDING', 'Reverted by admin')}
-                        title="Revert to Pending"
-                      >
-                        🔄 Revert
-                      </button>
-                    )}
+                      </>)}
+                      {order.paymentStatus === 'COMPLETED' && (
+                        <button className="btn-secondary" style={{ fontSize: 12, padding: '6px 12px' }}
+                          onClick={() => handlePaymentStatusChange(order.id, 'PENDING', 'Reverted')}>
+                          🔄 Revert
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

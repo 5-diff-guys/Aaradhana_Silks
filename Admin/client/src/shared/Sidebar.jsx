@@ -1,28 +1,36 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+  LayoutDashboard, Package, ShoppingCart, RefreshCcw,
+  Users, MessageCircleWarning, CreditCard
+} from 'lucide-react';
 import '../styles/Sidebar.css';
 
-const Sidebar = ({ isOpen, toggleSidebar }) => {
-  const menuItems = [
-    { path: '/admin/dashboard', label: 'Dashboard' },
-    { path: '/admin/products', label: 'Products' },
-    { path: '/admin/orders', label: 'Orders' },
-    { path: '/admin/return-exchange', label: 'Return/Exchange' },
-    { path: '/admin/users', label: 'Users' },
-    { path: '/admin/notifications', label: 'Notifications' },
-    { path: '/admin/settings', label: 'Settings' },
-    { path: '/admin/complaints', label: 'User Issues & Complaints' },
-  ];
+const menuItems = [
+  { path: '/admin/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+  { path: '/admin/products', label: 'Products', icon: <Package size={18} /> },
+  { path: '/admin/orders', label: 'Orders', icon: <ShoppingCart size={18} /> },
+  { path: '/admin/return-exchange', label: 'Returns', icon: <RefreshCcw size={18} /> },
+  { path: '/admin/users', label: 'Users', icon: <Users size={18} /> },
+  { path: '/admin/payments', label: 'Payments', icon: <CreditCard size={18} /> },
+  { path: '/admin/complaints', label: 'Complaints', icon: <MessageCircleWarning size={18} /> },
+];
 
+const Sidebar = ({ isOpen, toggleSidebar }) => {
   return (
     <>
       <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
         <div className="sidebar-header">
           <div className="sidebar-logo-container">
-            <img src="/logo.png" alt="Kovai Stories" className="sidebar-logo" />
-            {isOpen && <h2 className="admin-title">Kovai Stories</h2>}
+            <div className="sidebar-logo-circle">KS</div>
+            {isOpen && (
+              <div className="sidebar-brand">
+                <span className="sidebar-brand-name">Kovai Stories</span>
+                <span className="sidebar-brand-sub">Admin Panel</span>
+              </div>
+            )}
           </div>
-          <button className="close-btn" onClick={toggleSidebar}>
+          <button className="sidebar-toggle-btn" onClick={toggleSidebar}>
             {isOpen ? '✕' : '☰'}
           </button>
         </div>
@@ -33,13 +41,21 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               key={item.path}
               to={item.path}
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              title={!isOpen ? item.label : undefined}
             >
+              <span className="nav-icon">{item.icon}</span>
               {isOpen && <span className="nav-label">{item.label}</span>}
             </NavLink>
           ))}
         </nav>
+
+        {isOpen && (
+          <div className="sidebar-footer">
+            <div className="sidebar-footer-text">Kovai Stories © 2025</div>
+          </div>
+        )}
       </aside>
-      {isOpen && <div className="sidebar-overlay" onClick={toggleSidebar}></div>}
+      {isOpen && <div className="sidebar-overlay" onClick={toggleSidebar} />}
     </>
   );
 };

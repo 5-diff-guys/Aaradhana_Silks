@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import '../../../styles/AdminComplaints.css';
+import '../../../styles/GlobalAdmin.css';
 import ADMIN_API_BASE_URL from '../../../config/api';
+import { MessageCircleWarning } from 'lucide-react';
 
 const AdminComplaints = () => {
   const [complaints, setComplaints] = useState([]);
@@ -9,56 +10,36 @@ const AdminComplaints = () => {
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     fetch(`${ADMIN_API_BASE_URL}/api/complaints`, {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
+      headers: { 'Authorization': `Bearer ${token}` }
     })
-      .then(res => {
-        if (!res.ok) throw new Error('Forbidden');
-        return res.json();
-      })
-      .then(data => {
-        setComplaints(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        alert('Failed to fetch complaints: ' + err.message);
-        setComplaints([]);
-        setLoading(false);
-      });
+      .then(res => { if (!res.ok) throw new Error('Forbidden'); return res.json(); })
+      .then(data => { setComplaints(data); setLoading(false); })
+      .catch(err => { setComplaints([]); setLoading(false); });
   }, []);
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  const formatDate = (d) => new Date(d).toLocaleString('en-IN', {
+    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
 
-  const getStatusClass = (status) => {
-    const statusLower = status.toLowerCase();
-    if (statusLower === 'open') return 'status-open';
-    if (statusLower === 'closed') return 'status-closed';
-    return 'status-pending';
+  const statusBadge = (s) => {
+    const l = (s || '').toLowerCase();
+    if (l === 'open') return 'badge-red';
+    if (l === 'closed') return 'badge-green';
+    return 'badge-yellow';
   };
 
   return (
-    <div className="admin-complaints-container">
-      <div className="admin-complaints-header">
-        <h2 className="admin-complaints-title">User Issues & Complaints</h2>
+    <div className="page-wrap">
+      <div className="page-header-bar">
+        <div>
+          <h2 className="page-heading">User Complaints</h2>
+          <p className="page-heading-sub">{complaints.length} total complaints received</p>
+        </div>
       </div>
 
-      <div className="complaints-table-wrapper">
-        {loading ? (
-          <div className="no-complaints">Loading complaints...</div>
-        ) : complaints.length === 0 ? (
-          <div className="no-complaints">No complaints found</div>
-        ) : (
-          <table className="admin-complaints-table">
+      <div className="data-card">
+        <div className="table-scroll">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>User</th>
@@ -67,28 +48,33 @@ const AdminComplaints = () => {
                 <th>Subject</th>
                 <th>Message</th>
                 <th>Status</th>
-                <th>Created At</th>
+                <th>Date</th>
               </tr>
             </thead>
             <tbody>
-              {complaints.map(c => (
+              {loading ? (
+                <tr><td colSpan="7"><div className="state-loading">Loading complaints...</div></td></tr>
+              ) : complaints.length === 0 ? (
+                <tr><td colSpan="7">
+                  <div className="state-empty">
+                    <MessageCircleWarning size={40} />
+                    <p>No complaints found 🎉</p>
+                  </div>
+                </td></tr>
+              ) : complaints.map(c => (
                 <tr key={c.id}>
-                  <td className="user-cell">{c.name}</td>
-                  <td className="email-cell">{c.email}</td>
-                  <td className="order-cell">{c.orderNumber}</td>
-                  <td className="subject-cell">{c.subject}</td>
-                  <td className="message-cell" title={c.message}>{c.message}</td>
-                  <td>
-                    <span className={`status-badge ${getStatusClass(c.status)}`}>
-                      {c.status}
-                    </span>
-                  </td>
-                  <td className="created-cell">{formatDate(c.createdAt)}</td>
+                  <td><strong>{c.name}</strong></td>
+                  <td style={{ color: '#6366f1', fontSize: 12 }}>{c.email}</td>
+                  <td><span className="badge badge-indigo">{c.orderNumber || 'N/A'}</span></td>
+                  <td style={{ fontWeight: 600 }}>{c.subject}</td>
+                  <td className="msg-cell" title={c.message}>{c.message}</td>
+                  <td><span className={`badge ${statusBadge(c.status)}`}>{c.status}</span></td>
+                  <td style={{ color: '#94a3b8', fontSize: 12 }}>{formatDate(c.createdAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
+        </div>
       </div>
     </div>
   );

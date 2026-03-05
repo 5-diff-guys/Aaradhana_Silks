@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { returnExchangeService } from '../../../services/returnExchangeService';
-import '../../../styles/ReturnExchangeManagement.css';
+import '../../../styles/GlobalAdmin.css';
+import { RefreshCw, ArrowLeftRight } from 'lucide-react';
 
 const ReturnExchangeManagement = () => {
     const [requests, setRequests] = useState([]);
@@ -9,107 +10,109 @@ const ReturnExchangeManagement = () => {
 
     useEffect(() => {
         const adminToken = localStorage.getItem('adminToken');
-        if (!adminToken) {
-            alert('Please login to access admin panel');
-            window.location.href = '/admin/login';
-            return;
-        }
+        if (!adminToken) { window.location.href = '/admin/login'; return; }
         fetchRequests();
     }, []);
 
     const fetchRequests = async () => {
         try {
-            setLoading(true);
-            setError(null);
+            setLoading(true); setError(null);
             const data = await returnExchangeService.getAllRequests();
             setRequests(data);
-        } catch (err) {
-            console.error('Fetch error:', err);
-            setError('Failed to load requests. Please check your connection or login again.');
-        } finally {
-            setLoading(false);
-        }
+        } catch { setError('Failed to load requests. Please check your connection.'); }
+        finally { setLoading(false); }
     };
 
     const handleUpdateStatus = async (id, status) => {
         try {
             await returnExchangeService.updateRequestStatus(id, status);
-            setRequests(prev => prev.map(req => req.id === id ? { ...req, status } : req));
-            alert(`Request marked as ${status}`);
-        } catch (err) {
-            console.error('Update error:', err);
-            alert('Failed to update status.');
-        }
+            setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+        } catch { alert('Failed to update status.'); }
     };
 
-    if (loading) return (
-        <div className="admin-view-state">
-            <p>Loading requests...</p>
-        </div>
-    );
+    const statusBadge = (s) => {
+        const l = (s || '').toLowerCase();
+        if (l === 'approved') return 'badge-green';
+        if (l === 'rejected') return 'badge-red';
+        if (l === 'completed') return 'badge-blue';
+        return 'badge-yellow';
+    };
 
     return (
-        <div className="return-mgmt-container">
-            <div className="mgmt-header">
-                <h2>Return/Exchange Management</h2>
-                <button className="refresh-btn" onClick={fetchRequests}>Refresh Records</button>
+        <div className="page-wrap">
+            <div className="page-header-bar">
+                <div>
+                    <h2 className="page-heading">Return &amp; Exchange</h2>
+                    <p className="page-heading-sub">{requests.length} total requests</p>
+                </div>
+                <button className="btn-secondary" onClick={fetchRequests}>
+                    <RefreshCw size={14} /> Refresh
+                </button>
             </div>
 
-            {error && <div className="admin-error">{error}</div>}
-
-            <div className="table-wrapper">
-                <table className="mgmt-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Order</th>
-                            <th>Customer</th>
-                            <th>Type</th>
-                            <th>Reason</th>
-                            <th>Status</th>
-                            <th>Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {requests.length === 0 ? (
-                            <tr><td colSpan="8" style={{ textAlign: 'center', padding: '40px' }}>No requests found.</td></tr>
-                        ) : (
-                            requests.map(req => (
+            <div className="data-card">
+                <div className="table-scroll">
+                    <table className="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {loading ? (
+                                <tr><td colSpan="8"><div className="state-loading">Loading requests...</div></td></tr>
+                            ) : error ? (
+                                <tr><td colSpan="8">
+                                    <div className="state-error">
+                                        <p>{error}</p>
+                                        <button className="btn-primary" onClick={fetchRequests}>Retry</button>
+                                    </div>
+                                </td></tr>
+                            ) : requests.length === 0 ? (
+                                <tr><td colSpan="8">
+                                    <div className="state-empty"><ArrowLeftRight size={40} /><p>No return/exchange requests</p></div>
+                                </td></tr>
+                            ) : requests.map(req => (
                                 <tr key={req.id}>
-                                    <td>#{req.id.toString().slice(-6)}</td>
-                                    <td>#{req.orderId}</td>
-                                    <td>{req.customerName || 'N/A'}</td>
+                                    <td><span style={{ color: '#6366f1', fontWeight: 700 }}>#{req.id.toString().slice(-6)}</span></td>
+                                    <td><span className="badge badge-indigo">#{req.orderId}</span></td>
+                                    <td><strong>{req.customerName || 'N/A'}</strong></td>
                                     <td>
-                                        <span className={`tag tag-${req.requestType.toLowerCase()}`}>
-                                            {req.requestType.toUpperCase()}
+                                        <span className={`badge ${req.requestType?.toLowerCase() === 'return' ? 'badge-red' : 'badge-blue'}`}>
+                                            {req.requestType?.toUpperCase()}
                                         </span>
                                     </td>
-                                    <td className="reason-text">{req.reason}</td>
-                                    <td>
-                                        <span className={`status-pill pill-${req.status.toLowerCase()}`}>
-                                            {req.status}
-                                        </span>
+                                    <td className="reason-text" title={req.reason}>{req.reason}</td>
+                                    <td><span className={`badge ${statusBadge(req.status)}`}>{req.status}</span></td>
+                                    <td style={{ color: '#94a3b8', fontSize: 12 }}>
+                                        {new Date(req.createdAt).toLocaleDateString('en-IN')}
                                     </td>
-                                    <td>{new Date(req.createdAt).toLocaleDateString()}</td>
                                     <td>
-                                        <div className="action-row">
-                                            {req.status === 'PENDING' && (
-                                                <>
-                                                    <button className="act-btn approve" onClick={() => handleUpdateStatus(req.id, 'APPROVED')}>Approve</button>
-                                                    <button className="act-btn reject" onClick={() => handleUpdateStatus(req.id, 'REJECTED')}>Reject</button>
-                                                </>
-                                            )}
+                                        <div className="actions-cell">
+                                            {req.status === 'PENDING' && (<>
+                                                <button className="btn-edit" style={{ fontSize: 12, padding: '6px 12px', background: '#ecfdf5', color: '#059669', borderColor: '#d1fae5' }}
+                                                    onClick={() => handleUpdateStatus(req.id, 'APPROVED')}>Approve</button>
+                                                <button className="btn-danger" style={{ fontSize: 12, padding: '6px 12px' }}
+                                                    onClick={() => handleUpdateStatus(req.id, 'REJECTED')}>Reject</button>
+                                            </>)}
                                             {req.status === 'APPROVED' && (
-                                                <button className="act-btn complete" onClick={() => handleUpdateStatus(req.id, 'COMPLETED')}>Complete</button>
+                                                <button className="btn-primary" style={{ fontSize: 12, padding: '6px 12px' }}
+                                                    onClick={() => handleUpdateStatus(req.id, 'COMPLETED')}>Complete</button>
                                             )}
                                         </div>
                                     </td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );

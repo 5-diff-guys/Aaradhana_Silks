@@ -1,439 +1,333 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import Navbar from "./nav";
-import TrendingCarousel from "./TrendingCarousel";
 import { useCart } from "../context/CartContext";
+import API_BASE_URL from "../config/api";
 import "../styles/home.css";
 
-import API_BASE_URL from '../config/api';
+const PRODUCTS_PER_PAGE = 16;
 
-const Home = () => {
+export default function Home() {
   const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
   const [categories, setCategories] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
-  const [totalProducts, setTotalProducts] = useState(0);
-  const { addToCart } = useCart();
+  const [totalCount, setTotalCount] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortBy, setSortBy] = useState("default");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { addToCart } = useCart();
 
-  const PRODUCTS_PER_PAGE = 15;
-
-  // Fetch products in batches and display them immediately as they arrive
+  // Read URL params
   useEffect(() => {
-    const fetchProductsProgressively = async () => {
+    const search = searchParams.get("search") || "";
+    const cat = searchParams.get("cat") || "all";
+    setSearchQuery(search);
+    setSelectedCategory(cat);
+  }, [searchParams]);
+
+  useEffect(() => {
+    const fetchInitial = async () => {
       setLoading(true);
-      setError(null);
-
       try {
-        // Fetch products in larger batches (5 at a time) to reduce API calls
-        const BATCH_SIZE = 5;
-        const loadedProducts = [];
-        let currentBatch = 0;
-
-        // Start fetching categories in parallel (don't wait for it)
-        fetch(`${API_BASE_URL}/api/products/categories`)
-          .then(res => res.ok ? res.json() : null)
-          .then(data => {
-            if (data?.categories) {
-              setCategories(data.categories);
-            }
-          })
-          .catch(err => console.log('Categories fetch failed:', err));
-
-        // Fetch products in batches
-        while (loadedProducts.length < PRODUCTS_PER_PAGE) {
-          try {
-            const response = await fetch(
-              `${API_BASE_URL}/api/products?page=${currentBatch}&size=${BATCH_SIZE}`
-            );
-
-            if (!response.ok) {
-              // If we get an error, stop loading
-              if (response.status === 404 || response.status === 204) {
-                setHasMore(false);
-                break;
-              }
-              throw new Error(`Failed to fetch batch ${currentBatch}`);
-            }
-
-            const batchData = await response.json();
-
-            // If no products returned, we've reached the end
-            if (!batchData || batchData.length === 0) {
-              setHasMore(false);
-              break;
-            }
-
-            // Add batch to loaded products
-            loadedProducts.push(...batchData);
-
-            // ⚡ Update UI immediately as each batch loads
-            setProducts([...loadedProducts]);
-            setFilteredProducts([...loadedProducts]);
-            setTotalProducts(loadedProducts.length);
-
-            // If we got fewer products than requested, no more products available
-            if (batchData.length < BATCH_SIZE) {
-              setHasMore(false);
-              break;
-            }
-
-            currentBatch++;
-
-            // Stop if we've loaded enough for the first page
-            if (loadedProducts.length >= PRODUCTS_PER_PAGE) {
-              setHasMore(true);
-              break;
-            }
-
-          } catch (err) {
-            console.error(`Failed to fetch batch ${currentBatch}:`, err);
-            // If first batch fails, show error
-            if (currentBatch === 0) {
-              throw err;
-            }
-            // Otherwise, just stop loading more
-            break;
-          }
+        const [productsRes, catsRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/api/products?page=0&size=${PRODUCTS_PER_PAGE}`),
+          fetch(`${API_BASE_URL}/api/products/categories`).catch(() => null)
+        ]);
+        if (productsRes.ok) {
+          const data = await productsRes.json();
+          const arr = Array.isArray(data) ? data : [];
+          setProducts(arr);
+          setFiltered(arr);
+          setTotalCount(arr.length);
+          setHasMore(arr.length === PRODUCTS_PER_PAGE);
         }
-
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
+        if (catsRes?.ok) {
+          const catData = await catsRes.json();
+          setCategories(catData?.categories || []);
+        }
+      } catch { }
+      setLoading(false);
     };
-
-    fetchProductsProgressively();
+    fetchInitial();
   }, []);
 
-  // ⚡ Server-side search - searches entire database, not just loaded products
+  // Filter + sort
   useEffect(() => {
-    // Debounce search to avoid too many API calls
-    const searchTimeout = setTimeout(async () => {
-      // If there's a search query or category filter, fetch from server
-      if (searchQuery.trim() || selectedCategory !== 'all') {
+    const timeout = setTimeout(async () => {
+      if (searchQuery.trim() || selectedCategory !== "all") {
         try {
           setLoading(true);
-
-          // Build search URL with query parameters
-          let searchUrl = `${API_BASE_URL}/api/products/search?`;
-
-          if (searchQuery.trim()) {
-            searchUrl += `query=${encodeURIComponent(searchQuery)}&`;
-          }
-
-          if (selectedCategory !== 'all') {
-            searchUrl += `category=${encodeURIComponent(selectedCategory)}&`;
-          }
-
-          const response = await fetch(searchUrl);
-
-          console.log('🔍 SEARCHING DATABASE with URL:', searchUrl);
-
-          if (response.ok) {
-            const searchData = await response.json();
-            // Backend returns {products: [...], totalItems: N, ...}
-            const searchResults = searchData.products || searchData;
-            console.log('✅ Database search returned', searchResults.length, 'products');
-            setFilteredProducts(searchResults);
+          let url = `${API_BASE_URL}/api/products/search?`;
+          if (searchQuery.trim()) url += `query=${encodeURIComponent(searchQuery)}&`;
+          if (selectedCategory !== "all") url += `category=${encodeURIComponent(selectedCategory)}&`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            let results = data.products || data;
+            results = applySort(results, sortBy);
+            setFiltered(results);
           } else {
-            // If search endpoint doesn't exist, fall back to client-side filtering
-            console.log('Server search not available, using client-side filter');
-            let filtered = products;
-
+            let f = products;
             if (searchQuery.trim()) {
-              const query = searchQuery.toLowerCase();
-              filtered = filtered.filter(product =>
-                product.name.toLowerCase().includes(query) ||
-                product.description?.toLowerCase().includes(query) ||
-                product.category?.toLowerCase().includes(query) ||
-                product.brand?.toLowerCase().includes(query)
+              const q = searchQuery.toLowerCase();
+              f = f.filter(p =>
+                p.name?.toLowerCase().includes(q) ||
+                p.category?.toLowerCase().includes(q) ||
+                p.brand?.toLowerCase().includes(q)
               );
             }
-
-            if (selectedCategory !== 'all') {
-              filtered = filtered.filter(product => product.category === selectedCategory);
+            if (selectedCategory !== "all") {
+              f = f.filter(p => p.category?.toLowerCase() === selectedCategory.toLowerCase());
             }
-
-            setFilteredProducts(filtered);
+            setFiltered(applySort(f, sortBy));
           }
-        } catch (err) {
-          console.error('Search failed:', err);
-          // Fall back to showing all loaded products
-          setFilteredProducts(products);
-        } finally {
-          setLoading(false);
-        }
+        } catch { }
+        setLoading(false);
       } else {
-        // No search/filter - show all loaded products
-        setFilteredProducts(products);
+        setFiltered(applySort([...products], sortBy));
       }
-    }, 2000); // Wait 1 second after user stops typing
+    }, 600);
+    return () => clearTimeout(timeout);
+  }, [searchQuery, selectedCategory, sortBy, products]);
 
-    return () => clearTimeout(searchTimeout);
-  }, [searchQuery, selectedCategory, products]);
+  function applySort(arr, sort) {
+    if (sort === "price-asc") return [...arr].sort((a, b) => (a.discountedPrice || a.price) - (b.discountedPrice || b.price));
+    if (sort === "price-desc") return [...arr].sort((a, b) => (b.discountedPrice || b.price) - (a.discountedPrice || a.price));
+    if (sort === "discount") return [...arr].sort((a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0));
+    return arr;
+  }
 
-  // Handle advanced search navigation
-  const handleAdvancedSearch = () => {
-    if (searchQuery.trim()) {
-      navigate(`/search?query=${encodeURIComponent(searchQuery)}`);
-    } else {
-      navigate('/search');
-    }
-  };
-
-  // ✅ BUY button redirects to product details page
-  const handleBuyNow = (product) => {
-    navigate(`/product/${product.id}`);
-  };
-
-  // ✅ View product details
-  const handleViewDetails = (productId) => {
-    navigate(`/product/${productId}`);
-  };
-
-  // ✅ Load more products from server
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore) return;
-
     setLoadingMore(true);
+    const nextPage = page + 1;
     try {
-      const nextPage = page + 1;
-      const response = await fetch(
-        `${API_BASE_URL}/api/products?page=${nextPage}&size=${PRODUCTS_PER_PAGE}`
-      );
-
-      if (!response.ok) throw new Error('Failed to load more products');
-
-      const newProducts = await response.json();
-
-      if (newProducts.length > 0) {
-        setProducts(prev => [...prev, ...newProducts]);
-        setPage(nextPage);
-        setHasMore(newProducts.length === PRODUCTS_PER_PAGE);
-        setTotalProducts(prev => prev + newProducts.length);
-      } else {
-        setHasMore(false);
+      const res = await fetch(`${API_BASE_URL}/api/products?page=${nextPage}&size=${PRODUCTS_PER_PAGE}`);
+      if (res.ok) {
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : [];
+        if (arr.length > 0) {
+          setProducts(prev => [...prev, ...arr]);
+          setPage(nextPage);
+          setHasMore(arr.length === PRODUCTS_PER_PAGE);
+          setTotalCount(prev => prev + arr.length);
+        } else {
+          setHasMore(false);
+        }
       }
-    } catch (err) {
-      setError('Failed to load more products');
-    } finally {
-      setLoadingMore(false);
-    }
+    } catch { }
+    setLoadingMore(false);
   };
 
-  if (loading) return <div className="loader-container"><div className="loader"></div></div>;
-  if (error) return <div className="error-container"><h2>Error</h2><p>{error}</p></div>;
+  const handleAddToCart = async (product, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login", { state: { from: `/product/${product.id}` } });
+      return;
+    }
+    const success = await addToCart({ ...product, quantity: 1 });
+    if (!success) navigate("/login");
+  };
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("all");
+    setSortBy("default");
+    navigate("/home");
+  };
+
+  const getImg = (product) => {
+    if (Array.isArray(product.images) && product.images.length > 0) return product.images[0];
+    if (product.images?.front) return product.images.front;
+    return "https://via.placeholder.com/300x400?text=No+Image";
+  };
+
+  const isFiltered = searchQuery || selectedCategory !== "all" || sortBy !== "default";
 
   return (
     <>
       <Navbar />
-      <div className="home">
+      <main className="shop-page page-content">
+        {/* Shop Header */}
+        <div className="shop-header">
+          <div className="container">
+            <div className="shop-header-inner">
+              <div>
+                <h1 className="shop-title">
+                  {selectedCategory !== "all" ? selectedCategory : "All Products"}
+                </h1>
+                <p className="shop-count">
+                  {filtered.length} products {searchQuery && `for "${searchQuery}"`}
+                </p>
+              </div>
+              <div className="shop-controls">
+                {/* Search */}
+                <div className="shop-search-wrap">
+                  <svg className="shop-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+                    <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+                  </svg>
+                  <input
+                    type="text"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    className="shop-search-input"
+                  />
+                  {searchQuery && (
+                    <button className="shop-search-clear" onClick={() => setSearchQuery("")}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
 
-        {/* ✅ KEEP YOUR EXISTING PURPLE SEARCH SECTION - NO CHANGES */}
-        <div className="home-search-section">
-          <div className="search-header">
-            <h1>Discover Amazing Products</h1>
-            <p>Find exactly what you're looking for</p>
-          </div>
+                {/* Sort */}
+                <div className="sort-wrap">
+                  <select
+                    className="sort-select"
+                    value={sortBy}
+                    onChange={e => setSortBy(e.target.value)}
+                  >
+                    <option value="default">Sort: Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="discount">Best Discount</option>
+                  </select>
+                  <svg className="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </div>
 
-          <div className="quick-search-container">
-            <div className="search-input-wrapper">
-              <input
-                type="text"
-                placeholder="Search products, brands, categories..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="quick-search-input"
-                onKeyPress={(e) => e.key === 'Enter' && handleAdvancedSearch()}
-              />
-
-            </div>
-
-            <div className="quick-filters">
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="category-filter"
-              >
-                <option value="all">All Categories</option>
-                {categories.map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Search Results Info */}
-          {(searchQuery || selectedCategory !== 'all') && (
-            <div className="search-results-info">
-              <p>
-                Showing {filteredProducts.length} products
-                {searchQuery && <> for "<strong>{searchQuery}</strong>"</>}
-                {selectedCategory !== 'all' && <> in <strong>{selectedCategory}</strong></>}
-              </p>
-              {(searchQuery || selectedCategory !== 'all') && (
-                <button
-                  className="clear-search-btn"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('all');
-                  }}
-                >
-                  Clear filters
+                {/* Filter btn */}
+                <button className="filter-btn" onClick={() => setFiltersOpen(!filtersOpen)}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+                    <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
+                  </svg>
+                  Filters
                 </button>
-              )}
+
+                {/* Clear */}
+                {isFiltered && (
+                  <button className="clear-btn" onClick={clearFilters}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                    Clear
+                  </button>
+                )}
+              </div>
             </div>
-          )}
+
+            {/* Category pills */}
+            {categories.length > 0 && (
+              <div className="category-pills">
+                <button
+                  className={`pill ${selectedCategory === "all" ? "active" : ""}`}
+                  onClick={() => { setSelectedCategory("all"); navigate("/home"); }}
+                >All</button>
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    className={`pill ${selectedCategory === cat ? "active" : ""}`}
+                    onClick={() => { setSelectedCategory(cat); navigate(`/home?cat=${cat}`); }}
+                  >{cat}</button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* ✅ ADD CAROUSEL ONLY HERE - AFTER SEARCH SECTION */}
-        <TrendingCarousel products={products} />
-
-        {/* ✅ KEEP YOUR EXISTING MAIN CONTENT - NO CHANGES */}
-        <div className="main-content">
-          <div className="section-title">
-            <h2>All Products</h2>
-          </div>
-
-          {filteredProducts.length === 0 && !loading ? (
-            <div className="no-products-message">
+        {/* Products */}
+        <div className="container shop-body">
+          {loading ? (
+            <div className="products-grid">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="product-skeleton">
+                  <div className="skel-img" />
+                  <div className="skel-text" />
+                  <div className="skel-text short" />
+                </div>
+              ))}
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" width="48" height="48">
+                <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+              </svg>
               <h3>No products found</h3>
               <p>Try different keywords or browse all categories</p>
-              <button
-                className="browse-all-btn"
-                onClick={async () => {
-                  // Clear search and category
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-
-                  // Reload products progressively
-                  setLoading(true);
-                  const BATCH_SIZE = 5;
-                  const loadedProducts = [];
-                  let currentBatch = 0;
-
-                  try {
-                    // Keep loading until no more products (load ALL products)
-                    while (true) {
-                      const response = await fetch(
-                        `${API_BASE_URL}/api/products?page=${currentBatch}&size=${BATCH_SIZE}`
-                      );
-
-                      if (!response.ok || response.status === 404) break;
-
-                      const batchData = await response.json();
-                      if (!batchData || batchData.length === 0) break;
-
-                      loadedProducts.push(...batchData);
-                      setProducts([...loadedProducts]);
-                      setFilteredProducts([...loadedProducts]);
-                      setTotalProducts(loadedProducts.length);
-
-                      // If we got fewer products than requested, we've reached the end
-                      if (batchData.length < BATCH_SIZE) {
-                        setHasMore(false);
-                        break;
-                      }
-
-                      currentBatch++;
-                    }
-
-                    // All products loaded, hide "Load More" button
-                    setHasMore(false);
-                  } catch (err) {
-                    console.error('Failed to reload products:', err);
-                  } finally {
-                    setLoading(false);
-                  }
-                }}
-              >
-                Browse All Products
-              </button>
+              <button className="btn-primary" onClick={clearFilters}>Browse All</button>
             </div>
           ) : (
             <>
-              <div className="product-grid">
-                {filteredProducts.map((product) => {
-                  // Handle different image formats
-                  let imageSrc;
-                  if (Array.isArray(product.images) && product.images.length > 0) {
-                    imageSrc = product.images[0]; // New format
-                  } else if (product.images?.front) {
-                    imageSrc = product.images.front; // Old format
-                  } else {
-                    imageSrc = "https://via.placeholder.com/300x300?text=No+Image";
-                  }
+              <div className="products-grid">
+                {filtered.map(product => {
+                  const imgSrc = getImg(product);
+                  const hasDiscount = product.isDiscountActive && product.discountedPrice && product.discountedPrice < product.price;
                   return (
-                    <div key={product.id} className="product-card">
-                      <div className="product-image-container" onClick={() => handleViewDetails(product.id)}>
-                        <img src={imageSrc} alt={product.name} className="product-image" loading="lazy" />
-                        <div className="image-overlay">
-                          <span>View Details</span>
-                        </div>
-                      </div>
-                      <div className="product-info">
-                        <h3 onClick={() => handleViewDetails(product.id)} className="product-title-clickable">{product.name}</h3>
-                        <p className="product-brand">{product.brand}</p>
-                        {/* <p className="product-category">Category: {product.category}</p> */}
-
-
-                        <div className="product-bottom">
-                          <div className="product-price-section">
-                            <span className="original-price">₹{product.price}</span>
-                            <span className="discounted-price">₹{product.discountedPrice}</span>
-                          </div>
-                          <div className="discount-badges-wrapper">
-                            <span className="discount-badge">{product.discountPercentage}%</span>
-                            <span className="off-badge">OFF</span>
-                          </div>
-                          <div className="product-card-actions">
-                            <button className="buy-btn" onClick={() => handleBuyNow(product)}>
-                              BUY
+                    <Link to={`/product/${product.id}`} key={product.id} className="product-card-link">
+                      <div className="product-card-v2">
+                        <div className="pc-img-wrap">
+                          <img src={imgSrc} alt={product.name} loading="lazy"
+                            onError={e => { e.target.src = "https://via.placeholder.com/300x400?text=No+Image"; }}
+                          />
+                          {hasDiscount && <span className="pc-discount">{product.discountPercentage}% OFF</span>}
+                          <div className="pc-actions">
+                            <button
+                              className="pc-cart-btn"
+                              onClick={(e) => handleAddToCart(product, e)}
+                              title="Add to cart"
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
+                                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18" />
+                                <path d="M16 10a4 4 0 01-8 0" />
+                              </svg>
                             </button>
                           </div>
                         </div>
+                        <div className="pc-info">
+                          <p className="pc-brand">{product.brand || product.category}</p>
+                          <h3 className="pc-name">{product.name}</h3>
+                          <div className="pc-price">
+                            <span className="pc-price-current">
+                              ₹{hasDiscount ? product.discountedPrice : product.price}
+                            </span>
+                            {hasDiscount && (
+                              <span className="pc-price-original">₹{product.price}</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
-              {/* ✅ Show Load More only when: no search/filter active AND there are more products */}
-              {!searchQuery && selectedCategory === 'all' && hasMore && (
-                <div className="load-more-container">
-                  <p className="showing-count">
-                    Showing {totalProducts} products
-                  </p>
-                  <button
-                    className="load-more-btn"
-                    onClick={handleLoadMore}
-                    disabled={loadingMore}
-                  >
-                    {loadingMore ? 'Loading...' : 'Load More Products'}
+
+              {/* Load more */}
+              {!searchQuery && selectedCategory === "all" && hasMore && (
+                <div className="load-more-wrap">
+                  <button className="btn-outline" onClick={handleLoadMore} disabled={loadingMore}>
+                    {loadingMore ? "Loading..." : "Load More Products"}
                   </button>
                 </div>
               )}
-              {/* ✅ Show message when all products are loaded */}
-              {!searchQuery && selectedCategory === 'all' && !hasMore && totalProducts > 0 && (
-                <div className="load-more-container">
-                  <p className="showing-count">
-                    All {totalProducts} products loaded
-                  </p>
-                </div>
+              {!hasMore && totalCount > 0 && !searchQuery && selectedCategory === "all" && (
+                <p className="all-loaded">You've seen all {totalCount} products ✓</p>
               )}
             </>
           )}
         </div>
-
-      </div>
+      </main>
     </>
   );
-};
-export default Home;
+}

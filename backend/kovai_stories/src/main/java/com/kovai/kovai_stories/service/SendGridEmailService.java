@@ -26,11 +26,11 @@ public class SendGridEmailService {
     @Value("${app.url:http://localhost:3000}")
     private String appUrl;
 
-    public void sendOrderStatusEmail(Order order, String previousStatus) {
+    public boolean sendOrderStatusEmail(Order order, String previousStatus) {
         // Check if SendGrid is configured
         if (sendGridApiKey == null || sendGridApiKey.trim().isEmpty()) {
             System.err.println("⚠️ SendGrid API key not configured. Skipping email.");
-            return;
+            return false;
         }
 
         try {
@@ -52,13 +52,16 @@ public class SendGridEmailService {
 
             if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
                 System.out.println("✅ Email sent successfully via SendGrid to: " + order.getCustomerEmail());
+                return true;
             } else {
-                System.err.println(" SendGrid returned status: " + response.getStatusCode());
+                System.err.println("❌ SendGrid returned status: " + response.getStatusCode());
                 System.err.println("   Response body: " + response.getBody());
+                return false;
             }
         } catch (IOException e) {
-            System.err.println("Failed to send email via SendGrid: " + e.getMessage());
+            System.err.println("❌ Failed to send email via SendGrid: " + e.getMessage());
             e.printStackTrace();
+            return false;
         }
     }
 

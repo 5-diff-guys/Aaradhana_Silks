@@ -1,26 +1,51 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { LogOut, Menu } from 'lucide-react';
 import '../styles/Header.css';
 
+const pageTitles = {
+  '/admin/dashboard': 'Dashboard',
+  '/admin/products': 'Product Management',
+  '/admin/orders': 'Order Management',
+  '/admin/return-exchange': 'Return & Exchange',
+  '/admin/users': 'User Management',
+  '/admin/payments': 'Payment Management',
+  '/admin/complaints': 'Complaints',
+};
+
 const Header = ({ onLogout, toggleSidebar }) => {
-  const adminEmail = localStorage.getItem('adminEmail') || 'admin@gmail.com';
   const adminName = localStorage.getItem('adminName') || 'Admin';
+  const adminEmail = localStorage.getItem('adminEmail') || 'admin@kovai.com';
+  const location = useLocation();
+  const pageTitle = pageTitles[location.pathname] || 'Admin Panel';
+  const initials = adminName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
+  const [showDropdown, setShowDropdown] = useState(false);
 
   return (
     <header className="admin-header">
       <div className="header-left">
-        <button className="menu-toggle" onClick={toggleSidebar}>
-          ☰
+        <button className="menu-toggle" onClick={toggleSidebar} title="Toggle Sidebar">
+          <Menu size={20} />
         </button>
-        <h1>Admin Dashboard</h1>
+        <div className="header-page-info">
+          <h1 className="header-page-title">{pageTitle}</h1>
+          <span className="header-breadcrumb">Kovai Stories Admin</span>
+        </div>
       </div>
 
       <div className="header-right">
-        <div className="admin-info">
-          <span className="admin-name">{adminName}</span>
-          <span className="admin-email">{adminEmail}</span>
+        <div className="header-profile" onClick={() => setShowDropdown(!showDropdown)}>
+          <div className="header-avatar">{initials}</div>
+          <div className="header-user-info">
+            <span className="header-name">{adminName}</span>
+            <span className="header-email">{adminEmail}</span>
+          </div>
         </div>
-        <button className="logout-btn" onClick={onLogout}>
-          Logout
+
+        <button className="logout-btn" onClick={onLogout} title="Logout">
+          <LogOut size={16} />
+          <span>Logout</span>
         </button>
       </div>
     </header>

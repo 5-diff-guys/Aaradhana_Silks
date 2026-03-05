@@ -129,10 +129,14 @@ public class OrderController {
 
             // ✅ Send confirmation email
             try {
-                emailService.sendOrderStatusEmail(savedOrder, "NEW");
-                System.out.println("✅ Order confirmation email sent to: " + customerEmail);
+                boolean emailSent = emailService.sendOrderStatusEmail(savedOrder, "NEW");
+                if (emailSent) {
+                    System.out.println("✅ Order confirmation email sent to: " + customerEmail);
+                } else {
+                    System.err.println("❌ Failed to send order confirmation email to: " + customerEmail);
+                }
             } catch (Exception e) {
-                System.err.println("⚠️ Failed to send email: " + e.getMessage());
+                System.err.println("⚠️ Exception while sending email: " + e.getMessage());
             }
 
             // ✅ Send admin notification
@@ -262,10 +266,14 @@ public class OrderController {
 
             // ✅ Send status update email
             try {
-                emailService.sendOrderStatusEmail(updatedOrder, previousStatus);
-                System.out.println("✅ Status update email sent for order: " + orderId);
+                boolean emailSent = emailService.sendOrderStatusEmail(updatedOrder, previousStatus);
+                if (emailSent) {
+                    System.out.println("✅ Status update email sent for order: " + orderId);
+                } else {
+                    System.err.println("❌ Failed to send status update email for order: " + orderId);
+                }
             } catch (Exception e) {
-                System.err.println("⚠️ Failed to send email: " + e.getMessage());
+                System.err.println("⚠️ Exception while sending email: " + e.getMessage());
             }
 
             return ResponseEntity.ok(Map.of(
@@ -338,10 +346,14 @@ public class OrderController {
 
             // ✅ Send cancellation email
             try {
-                emailService.sendOrderStatusEmail(cancelledOrder, previousStatus);
-                System.out.println("✅ Cancellation email sent for order: " + orderId);
+                boolean emailSent = emailService.sendOrderStatusEmail(cancelledOrder, previousStatus);
+                if (emailSent) {
+                    System.out.println("✅ Cancellation email sent for order: " + orderId);
+                } else {
+                    System.err.println("❌ Failed to send cancellation email for order: " + orderId);
+                }
             } catch (Exception e) {
-                System.err.println("⚠️ Failed to send email: " + e.getMessage());
+                System.err.println("⚠️ Exception while sending email: " + e.getMessage());
             }
 
             return ResponseEntity.ok(Map.of(
