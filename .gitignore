@@ -4,7 +4,7 @@ node_modules/
 backend/kovai_stories/target/
 backend/kovai_stories/.idea/
 Admin/node_modules/
-
+//never
 # Environment files - NEVER COMMIT THESE
 *.env
 .env
