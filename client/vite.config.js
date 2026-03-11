@@ -9,7 +9,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'https://aaradhana.onrender.com',
-        changeOrigin: true,
+        changeOrigin: true, 
         secure: false,
       }
     }

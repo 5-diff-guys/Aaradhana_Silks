@@ -617,6 +617,93 @@
   }
 }
 
+/* ==================== OUR SERVICES ==================== */
+.services-section {
+  padding: 80px 0;
+  background-color: #fef3c7; /* Soft yellow matching screenshot */
+}
+
+.services-main-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  text-align: center;
+  color: #1e293b;
+  margin-bottom: 60px;
+}
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.service-item {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+}
+
+.service-reverse {
+  flex-direction: row-reverse;
+}
+
+.service-image-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 300px;
+}
+
+.service-image-wrap img {
+  position: relative;
+  z-index: 1;
+  width: 280px;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 40px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+
+.service-bg-shape {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 60px;
+  z-index: 0;
+}
+
+.shape-blue {
+  background: linear-gradient(135deg, #60a5fa, #3b82f6);
+  transform: rotate(-6deg);
+}
+
+.shape-red {
+  background: linear-gradient(135deg, #fb7185, #f43f5e);
+  transform: rotate(6deg);
+}
+
+.service-text-content {
+  flex: 1.2;
+}
+
+.service-text-content h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  color: #1a202c;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.service-text-content p {
+  font-size: 1.1rem;
+  color: #4a5568;
+  line-height: 1.7;
+}
+
 /* ==================== NEWSLETTER ==================== */
 .newsletter-section {
   background: linear-gradient(135deg, var(--primary-dark), var(--primary));
@@ -733,6 +820,31 @@
     flex-direction: column;
     padding: 40px 32px;
     text-align: center;
+  }
+
+  /* Services responsive */
+  .service-item, .service-reverse {
+    flex-direction: column;
+    text-align: center;
+    gap: 40px;
+  }
+
+  .service-image-wrap {
+    min-width: unset;
+  }
+
+  .service-bg-shape {
+    width: 250px;
+    height: 250px;
+  }
+
+  .service-image-wrap img {
+    width: 230px;
+    height: 230px;
+  }
+
+  .service-text-content p {
+    max-width: 100%;
   }
 
   .promo-text p {

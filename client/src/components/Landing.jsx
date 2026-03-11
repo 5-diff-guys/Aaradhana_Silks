@@ -5,6 +5,10 @@ import Footer from "./Footer";
 import heroCard1 from "../assets/hero-card-1.png";
 import heroCard2 from "../assets/hero-card-2.png";
 import "./Landing.css";
+import adShootsImg from "../assets/ad_shoots_service.png";
+import mediaProductionsImg from "../assets/media_productions_service.png";
+import merchandiseImg from "../assets/merchandise_service.png";
+import designServicesImg from "../assets/design_services_service.png";
 
 const COMMANDS = [
   {
@@ -20,6 +24,29 @@ const COMMANDS = [
     img: heroCard2,
     link: "/home",
     cta: "Explore Accessories",
+  },
+];
+
+const SERVICES = [
+  {
+    title: "Ad Shoots & Social Media Marketing",
+    desc: "Professional ad shoots and comprehensive social media campaigns to amplify your brand's reach and engagement.",
+    img: adShootsImg,
+  },
+  {
+    title: "Kovai Media Productions",
+    desc: "Engaging vlogs, industrial podcasts, local news coverage, and entertainment content celebrating Coimbatore.",
+    img: mediaProductionsImg,
+  },
+  {
+    title: "Clothing Merchandise",
+    desc: "Custom-designed T-shirts and apparel that tell your story. Quality merchandise with creative designs.",
+    img: merchandiseImg,
+  },
+  {
+    title: "Design Services",
+    desc: "Complete design solutions for events, branding, and marketing materials tailored to your brand's needs.",
+    img: designServicesImg,
   },
 ];
 
@@ -88,6 +115,27 @@ export default function Landing() {
                 <div className="promo-circle c3"></div>
                 <span className="promo-emoji">💍</span>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Our Services Section */}
+        <section className="services-section">
+          <div className="container">
+            <h2 className="services-main-heading">Our Services</h2>
+            <div className="services-list">
+              {SERVICES.map((item, idx) => (
+                <div key={item.title} className={`service-item ${idx % 2 === 1 ? 'service-reverse' : ''}`}>
+                  <div className="service-image-wrap">
+                    <div className={`service-bg-shape ${idx % 2 === 0 ? 'shape-blue' : 'shape-red'}`} />
+                    <img src={item.img} alt={item.title} />
+                  </div>
+                  <div className="service-text-content">
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
